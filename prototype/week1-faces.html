@@ -1,0 +1,318 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway (wayfinder ticket #17, map #10): the Week 1 "Count the faces that remain" lab in layout C with its draft guide script.
+     Never merged. Guide completion is kept in memory only (the real build remembers it in the browser). -->
+<html lang="en" data-text="tips">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE count-faces lab · Week 1 | Probability for AI</title>
+<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+#faces {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head" "stage side" "guide guide";
+}
+#faces .lab-head { grid-area: head; }
+#faces .stage { grid-area: stage; position: relative; min-height: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: .4rem; background: var(--card); }
+/* Docked toolbar along the top edge of the main view (Q3). */
+#faces .toolbar { display: flex; gap: .8rem; align-items: center; height: 44px; padding: 0 .55rem; border-bottom: 1px solid var(--line); flex: none; }
+#faces .toolbar .piece { display: flex; gap: .35rem; align-items: center; padding: .15rem .3rem; border-radius: .4rem; }
+#faces .toolbar label { display: flex; gap: .35rem; align-items: center; font-weight: 600; }
+#faces .diagram { position: relative; flex: 1; min-height: 0; }
+#die-grid { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); display: block; }
+#faces .side { grid-area: side; display: flex; flex-direction: column; gap: .55rem; min-height: 0; }
+#compare { margin: 0; padding: .45rem .6rem; line-height: 1.45; min-height: 3.4em; } /* fixed 2 lines */
+#compare .before { color: var(--muted); }
+#compare .after { font-weight: 700; }
+#rows-wrap { position: relative; }
+#rows { margin: 0; width: 100%; font-size: .82rem; }
+#rows th, #rows td { padding: .14rem .45rem; }
+#rows caption { text-align: left; font-size: .8rem; color: var(--muted); padding-bottom: .2rem; }
+#rows caption .info { width: 1.25rem; height: 1.25rem; margin-left: .3rem; vertical-align: middle; }
+#relation, #status { margin: 0; font-size: .8rem; line-height: 1.35; min-height: 2.7em; } /* fixed 2 lines */
+#relation { color: var(--ink); }
+#status { color: var(--muted); }
+/* Die diagram (from lessons/week1.html) */
+.set-e { fill: var(--chart-2); fill-opacity: .1; stroke: var(--chart-2); stroke-width: 2.5; }
+.set-f { fill: var(--chart-3); fill-opacity: .1; stroke: var(--chart-3); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.set-label { font: 700 18px var(--sans); fill: var(--ink); text-anchor: middle; }
+.set-label-e { fill: var(--chart-2); }
+.set-label-f { fill: var(--chart-3); }
+.set-note { font: 15px var(--sans); fill: var(--muted); text-anchor: middle; }
+.die-body { fill: #fffdf8; stroke: #262b23; stroke-width: 2; }
+.die-pip { fill: #262b23; }
+.die.ruled-out .die-face { opacity: .45; }
+.die-strike { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+/* Guide strip (same as the lantern prototype) */
+.strip { grid-area: guide; display: flex; align-items: center; gap: .6rem; height: 57px; padding: .3rem .7rem;
+  border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); overflow: hidden; }
+.strip .count { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.strip .chips { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
+.strip .chips button { padding: .1rem .55rem; font-size: .8rem; border-radius: 999px; }
+.strip .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .text { margin: 0; flex: 1; min-width: 0; line-height: 1.3; }
+.strip .text b { font-weight: 650; }
+.strip .btns { display: flex; gap: .35rem; flex: none; }
+.strip .btns .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .free { display: flex; align-items: center; gap: .7rem; width: 100%; }
+.strip .free .words { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; }
+.strip .free .open { color: var(--muted); }
+.strip [hidden] { display: none !important; }
+/* Highlight and dim, nothing locked */
+#faces.guided .piece { transition: opacity .2s; }
+#faces.guided .piece.dim { opacity: .4; }
+#faces.guided .piece.spot { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .4rem; }
+.tag { position: absolute; z-index: 21; padding: .2rem .6rem; font: 800 .9rem/1.2 system-ui, sans-serif; pointer-events: none;
+  background: var(--chart-4); color: var(--card); border-radius: .4rem; box-shadow: 0 3px 10px rgba(0,0,0,.3); animation: bob .9s ease-in-out infinite; }
+#faces.guided .piece.act { outline: 3px solid var(--chart-4); outline-offset: 3px; animation: ring 1.4s ease-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-4) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { #faces.guided .piece { transition: none; } .tag, #faces.guided .piece.act { animation: none !important; } #faces.guided .piece.act { box-shadow: 0 0 0 6px color-mix(in srgb, var(--chart-4) 35%, transparent); } }
+#faces { position: relative; }
+#proto-bar { top: 70px; bottom: auto; left: 6px; transform: none; width: 148px; font-size: 11px; line-height: 1.4; white-space: normal; flex-direction: column; align-items: flex-start; border-radius: .6rem; }
+#proto-bar .proto-state { white-space: pre-line; }
+.proto-size { white-space: pre-line; }
+.proto-state { color: #cfc; font-variant-numeric: tabular-nums; max-width: 46rem; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to lesson</a>
+<header class="lesson-bar">
+<div class="series"><a class="brand" href="../index.html">Probability for AI</a><span class="muted eyebrow">PROTOTYPE · Week 1 of 6</span></div>
+<div class="bar-controls">
+<label class="bar-control" for="theme-select">Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label class="bar-control" for="palette-select">Palette <select id="palette-select"><option value="default">Standard</option><option value="cb">High-contrast</option></select></label>
+</div>
+</header>
+<main id="main-content" class="lesson proto" tabindex="-1">
+<section class="model reading-prose"><h2>Count the faces that remain</h2>
+<p><strong>The lab:</strong> a fair die has six faces. Event E is what we ask about; event F, an even roll, is fixed. Given an event, count only the faces it leaves.</p>
+<p class="muted">(Prototype: you arrive here from the lantern lab's "Next lab" link. Scroll down: the guide opens by itself the first time the whole lab is on screen.)</p>
+</section>
+<div style="height: 30vh"></div>
+
+<section class="interactive lab" id="faces" aria-labelledby="faces-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="faces-title">Count the faces that remain</h2></div>
+
+  <div class="stage">
+    <div class="toolbar">
+      <div id="event-select" class="piece">
+        <label>Event E <select id="event"><option value="six">Roll a six</option><option value="three">Roll a multiple of three</option><option value="odd">Roll an odd number</option><option value="four">Roll a 1, 2, 3, or 4</option></select></label>
+        <button type="button" class="info" popovertarget="tip-event" aria-label="About event E">i</button>
+        <div popover id="tip-event" class="info-pop">E is the event we ask about. Each die sits inside the circle of every event it belongs to.</div>
+      </div>
+      <div id="given-select" class="piece">
+        <label>Given <select id="given"><option value="all">Nothing (all six faces)</option><option value="even">F: even</option><option value="odd">Not F: odd</option></select></label>
+        <button type="button" class="info" popovertarget="tip-given" aria-label="About the given event">i</button>
+        <div popover id="tip-given" class="info-pop">The given event is one we're told happened. Faces outside it are crossed out. The circles never move.</div>
+      </div>
+    </div>
+    <div class="diagram"><svg id="die-grid" class="piece" viewBox="0 0 480 410" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+    <table class="sr-only" id="die-table"><caption>The six faces</caption><thead><tr><th>Face</th><th>In E</th><th>In F (even)</th><th>Still possible</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="side">
+    <div id="compare" class="card piece"></div>
+    <div id="rows-wrap" class="piece">
+      <table id="rows" class="data-table"><caption>Out of all six faces <button type="button" class="info" popovertarget="tip-rows" aria-label="About these counts">i</button></caption><tbody></tbody></table>
+      <div popover id="tip-rows" class="info-pop">These count all six faces, whatever is given. "E or F" counts a face in both only once.</div>
+    </div>
+    <p id="relation" class="piece"></p>
+    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="strip" role="region" aria-label="Lab guide">
+    <span class="count"></span>
+    <span class="chips"></span>
+    <p class="text"></p>
+    <div class="btns"><button type="button" data-a="back">Back</button><button type="button" data-a="next">Skip step</button><button type="button" data-a="skip">Skip guide</button></div>
+    <div class="free" hidden><div class="words"><div class="fnotice"></div><div class="open"></div></div>
+      <button type="button" data-a="replay" title="Replay resets the lab">Replay guide</button></div>
+  </div>
+  <div class="tag" id="tag" aria-hidden="true" hidden>▼ here</div>
+</section>
+
+<section class="check reading-prose"><h2>Predict, then reveal</h2><p class="muted">(Checks section stays as a recap; not part of this prototype.)</p></section>
+<div style="height: 40vh"></div>
+</main>
+
+<div class="proto-bar" id="proto-bar"><b>PROTOTYPE</b> <span class="proto-size" id="proto-size"></span> <span class="proto-state" id="proto-state"></span> <button type="button" id="proto-fresh">Forget guide</button> <a href="week1-lantern.html">← lantern lab</a> <span style="color:#aaa">h hides</span></div>
+
+<script src="../shared/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const EVENTS = { six: [6], three: [3, 6], odd: [1, 3, 5], four: [1, 2, 3, 4] };
+  const EVENT_NAME = { six: 'roll a six', three: 'roll a multiple of three', odd: 'roll an odd number', four: 'roll a 1, 2, 3, or 4' };
+  const GIVEN = { all: [1, 2, 3, 4, 5, 6], even: [2, 4, 6], odd: [1, 3, 5] };
+  const GIVEN_NAME = { all: 'nothing', even: 'F (even)', odd: 'not F (odd)' };
+  const faces = [1, 2, 3, 4, 5, 6];
+  const S = { event: 'six', given: 'all' };
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const frac = (n, d) => n === 0 ? '0' : n === d ? '1' : (n / gcd(n, d)) + '/' + (d / gcd(n, d));
+  const count = (n, d) => `${n} of ${d} = ${frac(n, d)}`;
+
+  // ---------- Lab ----------
+  function dieSvg(n, x, y, possible) {
+    const P = [[], [[0, 0]], [[-12, -12], [12, 12]], [[-12, -12], [0, 0], [12, 12]], [[-12, -12], [12, -12], [-12, 12], [12, 12]], [[-12, -12], [12, -12], [0, 0], [-12, 12], [12, 12]], [[-12, -12], [12, -12], [-12, 0], [12, 0], [-12, 12], [12, 12]]];
+    const pips = P[n].map(p => `<circle class="die-pip" cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('');
+    return `<g class="die${possible ? '' : ' ruled-out'}" transform="translate(${x} ${y})"><g class="die-face"><rect class="die-body" x="-23" y="-23" width="46" height="46" rx="7"/>${pips}</g>${possible ? '' : '<path class="die-strike" d="M-25 25 L25 -25"/>'}</g>`;
+  }
+  function render() {
+    const E = EVENTS[S.event], G = GIVEN[S.given], inE = n => E.includes(n), even = n => n % 2 === 0;
+    const regions = [[], [], [], []];
+    faces.forEach(n => regions[inE(n) ? (even(n) ? 1 : 0) : (even(n) ? 2 : 3)].push(n));
+    const dice = regions.map((r, i) => r.map((n, j) => {
+      const x = i === 3 ? 240 + (j - (r.length - 1) / 2) * 60 : [100, 240, 380][i];
+      const y = i === 3 ? 375 : 200 + (j - (r.length - 1) / 2) * 60;
+      return dieSvg(n, x, y, G.includes(n));
+    }).join('')).join('');
+    $('die-grid').innerHTML = `<text x="240" y="24" class="set-note">S · all six faces</text><circle cx="170" cy="180" r="140" class="set-e"/><circle cx="310" cy="180" r="140" class="set-f"/><text x="100" y="80" class="set-label set-label-e">E</text><text x="380" y="80" class="set-label set-label-f">F · even</text><text x="240" y="109" class="set-note">E and F</text><text x="240" y="127" class="set-note">both</text><text x="100" y="103" class="set-note">E only</text><text x="380" y="103" class="set-note">F only</text><text x="240" y="340" class="set-note">Neither</text>` + dice;
+    $('die-table').tBodies[0].innerHTML = faces.map(n => `<tr><th>${n}</th><td>${inE(n) ? 'yes' : 'no'}</td><td>${even(n) ? 'yes' : 'no'}</td><td>${G.includes(n) ? 'yes' : 'crossed out'}</td></tr>`).join('');
+
+    // Before → after, matching forms (Q4)
+    const k = G.filter(inE).length;
+    $('compare').innerHTML = `<div class="before">Chance of E: ${count(E.length, 6)}</div>` +
+      `<div class="after">${S.given === 'all' ? 'Given nothing: still ' + count(E.length, 6) : 'Given ' + GIVEN_NAME[S.given] + ': ' + count(k, G.length)}</div>`;
+    const both = E.filter(even).length, either = faces.filter(n => inE(n) || even(n)).length;
+    $('rows').tBodies[0].innerHTML = [['E', E.length], ['Not E', 6 - E.length], ['E and F (both)', both], ['E or F', either], ['F', 3]]
+      .map(([l, c]) => `<tr><th scope="row">${l}</th><td class="num">${count(c, 6)}</td></tr>`).join('');
+
+    // Relationship to the chosen given event; blank while nothing is given, so step 1's prediction isn't spoiled.
+    if (S.given === 'all') $('relation').innerHTML = 'Choose a given event to compare E with it.<br>&nbsp;';
+    else {
+      const gName = S.given === 'even' ? 'F' : 'not F', share = G.filter(inE);
+      const same = frac(k, G.length) === frac(E.length, 6);
+      $('relation').innerHTML = (share.length ? `E and ${gName} share ${share.length === 1 ? 'face' : 'faces'} ${share.join(', ')}.` : `E and ${gName} share no faces.`) + '<br>' +
+        (same ? `Independent: given ${gName}, E stays ${frac(k, G.length)}.` : `Dependent: given ${gName}, E goes ${frac(E.length, 6)} → ${frac(k, G.length)}.`);
+    }
+    $('event').value = S.event; $('given').value = S.given;
+    proto();
+  }
+  function announce() {
+    const E = EVENTS[S.event], G = GIVEN[S.given], k = G.filter(n => E.includes(n)).length;
+    $('status').textContent = `E: ${EVENT_NAME[S.event]}. Given ${GIVEN_NAME[S.given]}. ${S.given === 'all' ? count(E.length, 6) : `${k} of ${G.length} faces left: ${frac(k, G.length)}`}.`;
+  }
+  $('event').onchange = e => { S.event = e.target.value; render(); announce(); Gd.event({ type: 'event' }); };
+  $('given').onchange = e => { S.given = e.target.value; render(); announce(); Gd.event({ type: 'given' }); };
+
+  // ---------- Guide (draft script, ticket #17 round 2) ----------
+  const SCRIPT = {
+    start: { event: 'six', given: 'all' },
+    steps: [
+      { id: 'given-even', predict: { q: 'Given an even roll, a six?', choices: ['Stays 1/6', 'Becomes 1/3'], answer: 'Becomes 1/3' },
+        text: "Last lab, a word's chance hung on the word before. Set Given to F: even.",
+        target: 'given-select', highlight: ['given-select', 'die-grid', 'compare'],
+        done: e => e.type === 'given' && S.given === 'even',
+        notice: 'Odd faces are crossed out. A six is 1 of the 3 faces left: 1/6 became 1/3.' },
+      { id: 'three', setup: () => S.given === 'even', setupTarget: 'given-select', setupText: 'First, set Given to F: even.',
+        predict: { q: 'Given F, a multiple of three?', choices: ['Changes', 'Stays 1/3'], answer: 'Stays 1/3' },
+        text: 'Set Event E to Roll a multiple of three.',
+        target: 'event-select', highlight: ['event-select', 'die-grid', 'compare', 'relation'],
+        done: e => e.type === 'event' && S.event === 'three',
+        notice: "1 of 3 faces left, same as 2 of 6. F doesn't change E's chance: they're independent." },
+      { id: 'odd', setup: () => S.given === 'even', setupTarget: 'given-select', setupText: 'First, set Given to F: even.',
+        predict: { q: 'Odd and even share no face. Independent?', choices: ['Yes', 'No'], answer: 'No' },
+        text: 'Set Event E to Roll an odd number.',
+        target: 'event-select', highlight: ['event-select', 'die-grid', 'compare', 'relation'],
+        done: e => e.type === 'event' && S.event === 'odd',
+        notice: "0 of 3: given F, E can't happen. Sharing no faces makes them dependent, not independent." },
+    ],
+    open: 'Try Roll a 1, 2, 3, or 4 with each Given. Does knowing even or odd ever change its chance?',
+  };
+  const strip = document.querySelector('.strip'), lab = $('faces');
+  const Gd = { i: -1, done: [], choice: [], finished: false, seen: false };
+  const q = s => strip.querySelector(s);
+
+  function start() {
+    Object.assign(S, SCRIPT.start); render(); announce();
+    Gd.done = SCRIPT.steps.map(() => false); Gd.choice = SCRIPT.steps.map(() => null); Gd.finished = false;
+    lab.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    show(0);
+  }
+  function show(n) { Gd.i = n; lab.classList.add('guided'); paint(); }
+  function setupMet(st) { return !st.setup || st.setup(); }
+  function paint() {
+    const st = SCRIPT.steps[Gd.i], d = Gd.done[Gd.i];
+    q('.free').hidden = true;
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = false);
+    q('.count').textContent = `Step ${Gd.i + 1} of ${SCRIPT.steps.length}`;
+    const ch = q('.chips');
+    if (st.predict && !d) ch.innerHTML = `<span>${st.predict.q}</span>` + st.predict.choices.map(c => `<button type="button" data-chip="${c}" aria-pressed="${Gd.choice[Gd.i] === c}">${c}</button>`).join('');
+    else ch.innerHTML = '';
+    ch.hidden = !ch.innerHTML;
+    const met = setupMet(st);
+    q('.text').innerHTML = d ? '<b>' + noticeText(st) + '</b>' : (met ? st.text : st.setupText);
+    q('[data-a=back]').disabled = Gd.i === 0;
+    const nx = q('[data-a=next]'); nx.textContent = d ? 'Next' : 'Skip step'; nx.classList.toggle('primary', d);
+    lab.querySelectorAll('.piece').forEach(p => { const on = st.highlight.includes(p.id) || (!met && p.id === st.setupTarget); p.classList.toggle('dim', !on); p.classList.toggle('spot', on); });
+    placeTag(d ? null : (met ? st.target : st.setupTarget));
+    proto();
+  }
+  function noticeText(st) {
+    const c = Gd.choice[SCRIPT.steps.indexOf(st)];
+    return (st.predict && c ? `You said ${c}${c === st.predict.answer ? ' ✓' : ''}. ` : '') + st.notice;
+  }
+  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; return Gd.done[Gd.i] ? null : (setupMet(st) ? st.target : st.setupTarget); }
+  function placeTag(id) {
+    const t = $('tag');
+    lab.querySelectorAll('.piece.act').forEach(p => p.classList.remove('act'));
+    if (!id) { t.hidden = true; return; }
+    $(id).classList.add('act');
+    const L = lab.getBoundingClientRect(), A = $(id).getBoundingClientRect();
+    t.hidden = false;
+    t.style.left = (A.left - L.left + 10) + 'px'; t.style.top = (A.top - L.top - 30) + 'px';
+  }
+  function finish() {
+    const last = SCRIPT.steps[SCRIPT.steps.length - 1];
+    Gd.i = -1; Gd.finished = true; Gd.seen = true;
+    lab.classList.remove('guided');
+    lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act'));
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = true);
+    q('.free').hidden = false;
+    q('.fnotice').textContent = Gd.done[SCRIPT.steps.length - 1] ? noticeText(last) : 'Explore freely: every control is yours.';
+    q('.open').textContent = SCRIPT.open;
+    $('tag').hidden = true; proto();
+  }
+  Gd.event = e => {
+    if (Gd.i < 0) return;
+    const st = SCRIPT.steps[Gd.i];
+    if (!Gd.done[Gd.i] && setupMet(st) && st.done(e)) {
+      Gd.done[Gd.i] = true;
+      if (Gd.i === SCRIPT.steps.length - 1) { finish(); return; }
+    }
+    paint();
+  };
+  strip.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
+    if (chip) { Gd.choice[Gd.i] = chip.dataset.chip; paint(); return; }
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'back' && Gd.i > 0) show(Gd.i - 1);
+    else if (a === 'next') { if (Gd.i === SCRIPT.steps.length - 1) finish(); else show(Gd.i + 1); }
+    else if (a === 'skip') finish();
+    else if (a === 'replay') { start(); q('[data-a=next]').focus(); }
+  });
+  addEventListener('resize', () => Gd.i >= 0 && paint());
+  addEventListener('scroll', () => Gd.i >= 0 && placeTag(currentTarget()), { passive: true });
+  // Auto-open at 90% visible, as in the lantern prototype (the exact rule is ticket #23). Focus is not moved (#12).
+  new IntersectionObserver(es => es.forEach(en => { if (en.intersectionRatio >= 0.9 && !Gd.seen && Gd.i < 0) { Gd.seen = true; start(); } }), { threshold: [0.9, 0.95, 1] }).observe(lab);
+
+  // ---------- Prototype bar ----------
+  function proto() {
+    const r = lab.getBoundingClientRect(), d = $('die-grid').getBoundingClientRect();
+    $('proto-size').textContent = `lab ${Math.round(r.width)}×${Math.round(r.height)}\ndiagram ${Math.round(d.width)}×${Math.round(d.height)}\nwindow ${innerWidth}×${innerHeight}`;
+    const st = Gd.i >= 0 ? SCRIPT.steps[Gd.i] : null;
+    $('proto-state').textContent = `event=${S.event}\ngiven=${S.given}\nguide=${st ? st.id + (Gd.done[Gd.i] ? ' (done)' : setupMet(st) ? '' : ' (setup)') : Gd.finished ? 'explore freely' : 'not started'}\nprediction=${st ? Gd.choice[Gd.i] : '-'}`;
+  }
+  $('proto-fresh').onclick = () => { Gd.seen = false; Gd.finished = false; Gd.i = -1; lab.classList.remove('guided'); lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act')); $('tag').hidden = true; scrollTo(0, 0); proto(); };
+  addEventListener('keydown', e => { if (e.key === 'h' && !e.target.closest('input,select,textarea')) $('proto-bar').hidden = !$('proto-bar').hidden; });
+  addEventListener('resize', proto);
+  render(); announce();
+})();
+</script>
+</body>
+</html>

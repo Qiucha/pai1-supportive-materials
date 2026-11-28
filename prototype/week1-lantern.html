@@ -1,0 +1,314 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway (wayfinder ticket #16, map #10): the Week 1 lantern lab in layout C with its draft guide script.
+     Never merged. Guide completion is kept in memory only (the real build remembers it in the browser). -->
+<html lang="en" data-text="tips">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE lantern lab · Week 1 | Probability for AI</title>
+<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+#lantern {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head" "tree side" "guide guide";
+}
+#lantern .lab-head { grid-area: head; }
+#lantern .stage { grid-area: tree; position: relative; min-height: 0; border: 1px solid var(--line); border-radius: .4rem; background: var(--card); }
+#lantern .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#lantern .side { grid-area: side; display: flex; flex-direction: column; gap: .55rem; min-height: 0; }
+.float { position: absolute; z-index: 2; display: flex; gap: .35rem; align-items: center; padding: .3rem .45rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+#rule-select { top: .5rem; left: .5rem; }
+#chances-toggle { top: .5rem; right: .5rem; }
+#run-controls { bottom: .5rem; left: .5rem; }
+.float label { display: flex; gap: .35rem; align-items: center; }
+#latest { margin: 0; min-height: 2.9em; line-height: 1.45; padding: .45rem .6rem; }
+#latest .factors { color: var(--muted); font-size: .8rem; }
+#counts { margin: 0; width: 100%; font-size: .82rem; }
+#counts th, #counts td { padding: .14rem .45rem; }
+#counts caption { text-align: left; font-size: .8rem; color: var(--muted); padding-bottom: .2rem; }
+#counts tr.hit th, #counts tr.hit td { font-weight: 700; }
+#count-note, #status { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.35; min-height: 2.7em; } /* fixed 2 lines */
+#status { color: var(--ink); }
+/* Tree */
+.edge { stroke: var(--line); stroke-width: 2; fill: none; }
+.edge.on { stroke: var(--accent); stroke-width: 4.5; }
+.node rect { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.node.on rect { stroke: var(--accent); stroke-width: 3; }
+.node text { font: 600 15px var(--sans); fill: var(--ink); dominant-baseline: middle; }
+.elabel { font: 13px var(--sans); fill: var(--muted); dominant-baseline: middle; }
+.elabel.on { fill: var(--accent); font-weight: 700; }
+.chance { font: 700 14px var(--sans); fill: var(--positive); dominant-baseline: middle; }
+.root text { font: italic 17px var(--serif); }
+/* Guide strip */
+.strip { grid-area: guide; display: flex; align-items: center; gap: .6rem; height: 57px; padding: .3rem .7rem;
+  border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); overflow: hidden; }
+.strip .count { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.strip .chips { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
+.strip .chips button { padding: .1rem .55rem; font-size: .8rem; border-radius: 999px; }
+.strip .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .text { margin: 0; flex: 1; min-width: 0; line-height: 1.3; }
+.strip .text b { font-weight: 650; }
+.strip .btns { display: flex; gap: .35rem; flex: none; }
+.strip .btns .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .free { display: flex; align-items: center; gap: .7rem; width: 100%; }
+.strip .free .words { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; }
+.strip .free .open { color: var(--muted); }
+.strip [hidden] { display: none !important; }
+/* Highlight and dim, nothing locked */
+#lantern.guided .piece { transition: opacity .2s; }
+#lantern.guided .piece.dim { opacity: .4; }
+#lantern.guided .piece.spot { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .4rem; }
+@media (prefers-reduced-motion: reduce) { #lantern.guided .piece { transition: none; } .tag { animation: none !important; } }
+.tag { position: absolute; z-index: 21; padding: .05rem .4rem; font: 700 .72rem/1.3 system-ui, sans-serif; pointer-events: none;
+  background: var(--accent); color: var(--accent-ink); border-radius: .3rem; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+#lantern { position: relative; }
+#proto-bar { top: 70px; bottom: auto; left: 6px; transform: none; width: 148px; font-size: 11px; line-height: 1.4; white-space: normal; flex-direction: column; align-items: flex-start; border-radius: .6rem; }
+#proto-bar .proto-state { white-space: pre-line; }
+.proto-size { white-space: pre-line; }
+.proto-state { color: #cfc; font-variant-numeric: tabular-nums; max-width: 46rem; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to lesson</a>
+<header class="lesson-bar">
+<div class="series"><a class="brand" href="../index.html">Probability for AI</a><span class="muted eyebrow">PROTOTYPE · Week 1 of 6</span></div>
+<div class="bar-controls">
+<label class="bar-control" for="theme-select">Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label class="bar-control" for="palette-select">Palette <select id="palette-select"><option value="default">Standard</option><option value="cb">High-contrast</option></select></label>
+</div>
+</header>
+<main id="main-content" class="lesson proto" tabindex="-1">
+<header class="hook"><h1>Why would a writing assistant ever choose its second-favorite word?</h1><p>Sampling can choose a token with a smaller probability. Pick the highest always chooses the most likely token at each step.</p></header>
+<section class="model reading-prose"><h2>A rule for the next token</h2>
+<p>A token is one unit of text. Our fictional assistant uses whole words as tokens. Its next-token probabilities add up to one. Sample chooses a token at random with those probabilities. Pick the highest chooses the token with the largest probability at each step.</p>
+<p><strong>The lab:</strong> the assistant adds two words to "The lantern cast a". The chances stay fixed; a rule decides how it uses them.</p>
+<p class="muted">(Scroll down: the guide opens by itself the first time the whole lab is on screen.)</p>
+</section>
+<div style="height: 30vh"></div>
+
+<section class="interactive lab" id="lantern" aria-labelledby="lantern-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="lantern-title">Continue the lantern sentence</h2></div>
+
+  <div class="stage">
+    <svg id="branch-tree" class="piece" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <table class="sr-only" id="tree-table"><caption>Next-token chances</caption><thead><tr><th>First word</th><th>Chance</th><th>then glow</th><th>then light</th></tr></thead><tbody></tbody></table>
+    <div id="rule-select" class="float piece">
+      <label>Selection rule <select id="rule"><option value="sample">Sample</option><option value="highest">Pick the highest</option></select></label>
+      <button type="button" class="info" popovertarget="tip-rule" aria-label="About the rule">i</button>
+      <div popover id="tip-rule" class="info-pop">These probabilities stay fixed. The selection rule decides how the assistant uses them.</div>
+    </div>
+    <div id="chances-toggle" class="float piece">
+      <label><input type="checkbox" id="chances"> Show continuation chances</label>
+    </div>
+    <div id="run-controls" class="float piece">
+      <button type="button" id="run-one">Run 1</button><button type="button" id="run-twenty">Run 20</button><button type="button" id="reset">Reset</button>
+      <button type="button" class="info" popovertarget="tip-run" aria-label="About runs">i</button>
+      <div popover id="tip-run" class="info-pop">Each run continues the sentence by two words. Changing the rule clears the counts.</div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div id="latest" class="card piece"></div>
+    <table id="counts" class="data-table piece"><caption></caption><thead><tr><th scope="col">Continuation</th><th scope="col" class="num">Count</th></tr></thead><tbody></tbody></table>
+    <p id="count-note" class="piece"></p>
+    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="strip" role="region" aria-label="Lab guide">
+    <span class="count"></span>
+    <span class="chips"></span>
+    <p class="text"></p>
+    <div class="btns"><button type="button" data-a="back">Back</button><button type="button" data-a="next">Skip step</button><button type="button" data-a="skip">Skip guide</button></div>
+    <div class="free" hidden><div class="words"><div class="fnotice"></div><div class="open"></div></div>
+      <button type="button" data-a="replay" title="Replay resets the lab">Replay guide</button>
+      <a href="../lessons/week1.html#die-title">Next lab: Count the faces that remain</a></div>
+  </div>
+  <div class="tag" id="tag" aria-hidden="true" hidden>▼ here</div>
+</section>
+
+<section class="check reading-prose"><h2>Predict, then reveal</h2><p class="muted">(Checks section stays as a recap; not part of this prototype.)</p></section>
+<div style="height: 40vh"></div>
+</main>
+
+<div class="proto-bar" id="proto-bar"><b>PROTOTYPE</b> <span class="proto-size" id="proto-size"></span> <span class="proto-state" id="proto-state"></span> <button type="button" id="proto-fresh">Forget guide</button> <span style="color:#aaa">h hides</span></div>
+
+<script src="../shared/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const words = ['warm', 'faint', 'steady'], first = [0.5, 0.3, 0.2], glow = [0.75, 0.4, 0.55];
+  const pct = p => (Math.round(p * 1000) / 10) + '%';
+  const S = { rule: 'sample', runs: 0, counts: [0, 0, 0, 0, 0, 0], latest: null, chancesShown: false };
+
+  // ---------- Lab ----------
+  const Y1 = [120, 220, 320], X0 = 80, X1 = 275, X2 = 445;
+  function drawTree() {
+    const L = S.latest; let s = '';
+    s += `<g class="node root"><text x="${X0 - 58}" y="220">The lantern cast a</text></g>`;
+    words.forEach((w, a) => {
+      const on = L && L.a === a;
+      s += `<path class="edge${on ? ' on' : ''}" d="M${X0 + 92} 220 C ${X0 + 140} 220, ${X1 - 80} ${Y1[a]}, ${X1 - 36} ${Y1[a]}"/>`;
+      s += `<text class="elabel${on ? ' on' : ''}" x="${(X0 + X1) / 2 + 30}" y="${(220 + Y1[a]) / 2 - 10}">${pct(first[a])}</text>`;
+      s += `<g class="node${on ? ' on' : ''}"><rect x="${X1 - 36}" y="${Y1[a] - 16}" width="76" height="32" rx="6"/><text x="${X1 - 26}" y="${Y1[a] + 1}">${w}</text></g>`;
+      [0, 1].forEach(b => {
+        const y = Y1[a] + (b ? 24 : -24), pOn = on && L.b === b, p = b ? 1 - glow[a] : glow[a];
+        s += `<path class="edge${pOn ? ' on' : ''}" d="M${X1 + 40} ${Y1[a]} C ${X1 + 90} ${Y1[a]}, ${X2 - 70} ${y}, ${X2 - 26} ${y}"/>`;
+        s += `<text class="elabel${pOn ? ' on' : ''}" x="${X2 - 92}" y="${y + (b ? 9 : -9)}">${pct(p)}</text>`;
+        s += `<g class="node${pOn ? ' on' : ''}"><rect x="${X2 - 26}" y="${y - 12}" width="66" height="24" rx="5"/><text x="${X2 - 18}" y="${y + 1}" style="font-size:13px">${b ? 'light' : 'glow'}</text></g>`;
+        if (S.chancesShown) s += `<text class="chance" x="${X2 + 50}" y="${y + 1}">${words[a]} ${b ? 'light' : 'glow'} ${pct(first[a] * p)}</text>`;
+      });
+    });
+    $('branch-tree').innerHTML = s;
+    $('tree-table').tBodies[0].innerHTML = words.map((w, a) => `<tr><th>${w}</th><td>${pct(first[a])}</td><td>${pct(glow[a])}${S.chancesShown ? ' (ending ' + pct(first[a] * glow[a]) + ')' : ''}</td><td>${pct(1 - glow[a])}${S.chancesShown ? ' (ending ' + pct(first[a] * (1 - glow[a])) + ')' : ''}</td></tr>`).join('');
+  }
+  function render() {
+    const rn = S.rule === 'sample' ? 'Sample' : 'Pick the highest', L = S.latest;
+    drawTree();
+    $('latest').innerHTML = L ? `The lantern cast a ${words[L.a]} ${L.b ? 'light' : 'glow'}.<div class="factors">${words[L.a]} ${pct(first[L.a])} · then ${L.b ? 'light' : 'glow'} ${pct(L.b ? 1 - glow[L.a] : glow[L.a])}</div>` : 'No run yet. Press Run 1.<div class="factors">&nbsp;</div>';
+    $('counts').tBodies[0].innerHTML = S.counts.map((c, i) => `<tr class="${L && L.a * 2 + L.b === i ? 'hit' : ''}"><th scope="row">${words[i >> 1]} ${i % 2 ? 'light' : 'glow'}</th><td class="num">${c} / ${S.runs}</td></tr>`).join('');
+    $('counts').caption.textContent = `${rn} · ${S.runs} runs`;
+    $('count-note').textContent = S.rule === 'sample' ? "Counts are results of runs, not the assistant's probabilities." : 'Pick the highest always gives warm glow.';
+    $('chances').checked = S.chancesShown;
+    $('rule').value = S.rule;
+    proto();
+  }
+  function announce() {
+    const L = S.latest;
+    $('status').textContent = `${S.rule === 'sample' ? 'Sample' : 'Pick the highest'}. ${S.runs} runs.` + (L ? ` Latest: ${words[L.a]} ${L.b ? 'light' : 'glow'}.` : '');
+  }
+  function run(n) {
+    const picks = [];
+    for (let i = 0; i < n; i++) {
+      let a = 0, b = 0;
+      if (S.rule === 'sample') { const d = Math.random(); a = d < first[0] ? 0 : d < first[0] + first[1] ? 1 : 2; b = Math.random() < glow[a] ? 0 : 1; }
+      S.counts[a * 2 + b]++; S.runs++; S.latest = { a, b }; picks.push(a);
+    }
+    render(); announce();
+    G.event({ type: 'run', n, rule: S.rule, picks });
+  }
+  function clear() { S.counts = [0, 0, 0, 0, 0, 0]; S.runs = 0; S.latest = null; }
+  $('run-one').onclick = () => run(1);
+  $('run-twenty').onclick = () => run(20);
+  $('reset').onclick = () => { clear(); render(); announce(); G.event({ type: 'reset' }); };
+  $('rule').onchange = e => { S.rule = e.target.value; clear(); render(); announce(); G.event({ type: 'rule' }); };
+  $('chances').onchange = e => { S.chancesShown = e.target.checked; render(); G.event({ type: 'chances' }); };
+
+  // ---------- Guide (draft script from ticket #16, round 2) ----------
+  const SCRIPT = {
+    start: { rule: 'sample', chancesShown: false },
+    steps: [
+      { id: 'sample-run', text: 'Press Run 1 until the tree picks a first word other than warm.', target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
+        done: e => e.type === 'run' && e.rule === 'sample' && e.picks.some(a => a > 0),
+        notice: 'Sample picked a less likely word. It draws at random, weighted by the branch chances.' },
+      { id: 'highest', setup: () => S.rule === 'highest', setupTarget: 'rule-select', setupText: 'First, choose Pick the highest.',
+        predict: { q: 'Pick the highest, 20 runs?', choices: ['All warm glow', 'A mix'], answer: 'All warm glow' },
+        text: 'Press Run 20. Watch the counts.', target: 'run-controls', highlight: ['run-controls', 'counts'],
+        done: e => e.type === 'run' && e.n === 20 && e.rule === 'highest',
+        notice: '20 of 20 are warm glow: it takes the top word at each step, every run.' },
+      { id: 'multiply', predict: { q: 'Under Sample, which is likelier?', choices: ['Warm light', 'Faint light'], answer: 'Faint light' },
+        text: 'Tick Show continuation chances.', target: 'chances-toggle', highlight: ['chances-toggle', 'branch-tree'],
+        done: e => e.type === 'chances' && S.chancesShown,
+        notice: 'Faint light 18% beats warm light 12.5%: multiply along the path, and light is likelier after faint.' },
+      { id: 'batch', setup: () => S.rule === 'sample', setupTarget: 'rule-select', setupText: 'First, choose Sample.',
+        text: 'Press Run 20. Compare each count with 20 times its chance on the tree.', target: 'run-controls', highlight: ['run-controls', 'counts', 'branch-tree'],
+        done: e => e.type === 'run' && e.n === 20 && e.rule === 'sample',
+        notice: "One batch's counts. 20 × chance is the average over many batches: 7.5 for warm glow." },
+    ],
+    open: "Reset and Run 20 a few times. How far does warm glow's count stray from 7.5?",
+  };
+  const strip = document.querySelector('.strip'), lab = $('lantern');
+  const G = { i: -1, done: [], choice: [], finished: false, seen: false };
+  const q = s => strip.querySelector(s);
+
+  function start() {
+    Object.assign(S, SCRIPT.start); clear(); render(); announce();
+    G.done = SCRIPT.steps.map(() => false); G.choice = SCRIPT.steps.map(() => null); G.finished = false;
+    lab.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    show(0);
+  }
+  function show(n) { G.i = n; lab.classList.add('guided'); paint(); }
+  function setupMet(st) { return !st.setup || st.setup(); }
+  function paint() {
+    const st = SCRIPT.steps[G.i], d = G.done[G.i];
+    q('.free').hidden = true;
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = false);
+    q('.count').textContent = `Step ${G.i + 1} of ${SCRIPT.steps.length}`;
+    const ch = q('.chips');
+    if (st.predict && !d) {
+      ch.innerHTML = `<span>${st.predict.q}</span>` + st.predict.choices.map(c => `<button type="button" data-chip="${c}" aria-pressed="${G.choice[G.i] === c}">${c}</button>`).join('');
+    } else ch.innerHTML = '';
+    ch.hidden = !ch.innerHTML;
+    const met = setupMet(st);
+    q('.text').innerHTML = d ? '<b>' + noticeText(st) + '</b>' : (met ? st.text : st.setupText);
+    q('[data-a=back]').disabled = G.i === 0;
+    const nx = q('[data-a=next]'); nx.textContent = d ? 'Next' : 'Skip step'; nx.classList.toggle('primary', d);
+    const all = [...lab.querySelectorAll('.piece')];
+    all.forEach(p => { const on = st.highlight.includes(p.id) || (!met && p.id === st.setupTarget); p.classList.toggle('dim', !on); p.classList.toggle('spot', on); });
+    placeTag(d ? null : (met ? st.target : st.setupTarget));
+    proto();
+  }
+  function noticeText(st) {
+    const c = G.choice[SCRIPT.steps.indexOf(st)];
+    return (st.predict && c ? `You said ${c}${c === st.predict.answer ? ' ✓' : ''}. ` : '') + st.notice;
+  }
+  function placeTag(id) {
+    const t = $('tag');
+    if (!id) { t.hidden = true; return; }
+    const L = lab.getBoundingClientRect(), A = $(id).getBoundingClientRect();
+    t.hidden = false; t.textContent = '▼ here';
+    t.style.left = (A.left - L.left + 10) + 'px'; t.style.top = (A.top - L.top - 20) + 'px';
+  }
+  function finish() {
+    const last = SCRIPT.steps[SCRIPT.steps.length - 1];
+    G.i = -1; G.finished = true; G.seen = true;
+    lab.classList.remove('guided');
+    lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot'));
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = true);
+    q('.free').hidden = false;
+    q('.fnotice').textContent = G.done[SCRIPT.steps.length - 1] ? noticeText(last) : 'Explore freely: every control is yours.';
+    q('.open').textContent = SCRIPT.open;
+    $('tag').hidden = true; proto();
+  }
+  G.event = e => {
+    if (G.i < 0) return;
+    const st = SCRIPT.steps[G.i];
+    if (!G.done[G.i] && setupMet(st) && st.done(e)) {
+      G.done[G.i] = true;
+      if (G.i === SCRIPT.steps.length - 1) { finish(); return; }  // last step hands straight over
+    }
+    paint();
+  };
+  strip.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
+    if (chip) { G.choice[G.i] = chip.dataset.chip; paint(); return; }
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'back' && G.i > 0) show(G.i - 1);
+    else if (a === 'next') { if (G.i === SCRIPT.steps.length - 1) finish(); else show(G.i + 1); }
+    else if (a === 'skip') finish();
+    else if (a === 'replay') { start(); q('[data-a=next]').focus(); }
+  });
+  addEventListener('resize', () => G.i >= 0 && paint());
+  addEventListener('scroll', () => G.i >= 0 && placeTag(...[(() => { const st = SCRIPT.steps[G.i]; return G.done[G.i] ? null : (setupMet(st) ? st.target : st.setupTarget); })()]), { passive: true });
+  // Auto-open once the lab is at least 90% on screen (a 638px lab in a 650px window is "fully" on screen only within a 12px scroll window, which a mouse wheel skips). start() then scrolls it to fill the screen. Focus is not moved (#12).
+  new IntersectionObserver((es) => { es.forEach(en => { if (en.intersectionRatio >= 0.9 && !G.seen && G.i < 0) { G.seen = true; start(); } }); }, { threshold: [0.9, 0.95, 1] }).observe(lab);
+
+  // ---------- Prototype bar: live state ----------
+  function proto() {
+    const r = lab.getBoundingClientRect(), tr = $('branch-tree').parentElement.getBoundingClientRect();
+    $('proto-size').textContent = `lab ${Math.round(r.width)}×${Math.round(r.height)}\ntree ${Math.round(tr.width)}×${Math.round(tr.height)}\nwindow ${innerWidth}×${innerHeight}`;
+    const st = G.i >= 0 ? SCRIPT.steps[G.i] : null;
+    $('proto-state').textContent = `rule=${S.rule}\nruns=${S.runs}\nlatest=${S.latest ? words[S.latest.a] + ' ' + (S.latest.b ? 'light' : 'glow') : 'null'}\nchancesShown=${S.chancesShown}\nguide=${st ? st.id + (G.done[G.i] ? ' (done)' : setupMet(st) ? '' : ' (setup)') : G.finished ? 'explore freely' : 'not started'}\nprediction=${st ? G.choice[G.i] : '-'}`;
+  }
+  $('proto-fresh').onclick = () => { G.seen = false; G.finished = false; G.i = -1; lab.classList.remove('guided'); lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot')); $('tag').hidden = true; scrollTo(0, 0); proto(); };
+  addEventListener('keydown', e => { if (e.key === 'h' && !e.target.closest('input,select,textarea')) $('proto-bar').hidden = !$('proto-bar').hidden; });
+  addEventListener('resize', proto);
+  render(); announce();
+})();
+</script>
+</body>
+</html>

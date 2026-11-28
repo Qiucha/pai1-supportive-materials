@@ -76,3 +76,11 @@ The lab is 638px in every mode, with no inner scroll and nothing clipped.
 - **ⓘ and guide collide** (`shots/guide-pop-with-tip.png`). Opening the climb ⓘ while the step-3 pop-up is open shows two cards near the same controls. The ⓘ card lands over the 3D view.
 - **The strip costs nothing that matters.** It is 57px, and the 3D stays 664×466. Its weakness is distance: in step 1 the text is 175px from the map it refers to. The hybrid tag closes that gap without covering anything.
 - **Side finding for the W3 spec (not about the guide):** after Run and Reveal, the side column's readout text grows and squeezes the map from 266 to 123px (strip) or 161px (no strip). The readout needs a fixed height or a shorter text.
+
+---
+
+# PROTOTYPE: Week 1 lantern lab (ticket #16)
+
+Open `prototype/week1-lantern.html` by double-clicking it. Scroll down: the guide opens by itself once the lab is at least 90% on screen. The black panel at the left shows the lab state and the guide step live. **Forget guide** lets it auto-open again; `h` hides the panel.
+
+It is layout C with the draft 4-step guide from ticket #16, round 2: a full branch tree as the main view, rule / chances / run controls floating in the tree's gutters, and latest + counts in the side column. Guide completion is kept in memory only. `shots-lantern.py` walks the whole guide in Chromium at 1366×650 and saves screenshots to `shots/`.

@@ -22,3 +22,35 @@
 #branch-tree .elabel.on { fill: var(--accent); font-weight: 700; }
 #branch-tree .chance { font: 700 14px var(--sans); fill: var(--positive); dominant-baseline: middle; }
 #branch-tree .root text { font: italic 17px var(--serif); }
+
+/* Count-faces: a docked toolbar and view-only set diagram. */
+#faces .stage { display: flex; flex-direction: column; }
+#faces .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; padding: .35rem .55rem; border-block-end: 1px solid var(--line); }
+#faces .toolbar .piece, #faces .toolbar label { display: flex; align-items: center; gap: .35rem; min-inline-size: 0; }
+#faces .toolbar label { flex-wrap: wrap; }
+#faces select { max-inline-size: 100%; min-inline-size: 0; }
+#faces .diagram { position: relative; flex: 1; min-block-size: 0; }
+#die-grid { display: block; inline-size: 100%; block-size: 100%; }
+#compare { margin: 0; padding: .45rem .6rem; block-size: 3.8rem; line-height: 1.45; }
+#compare .before { color: var(--muted); }
+#compare .after { font-weight: 700; }
+#rows { margin: 0; inline-size: 100%; font-size: .82rem; }
+#rows th, #rows td { padding: .14rem .45rem; }
+#rows caption { text-align: left; font-size: .8rem; color: var(--muted); padding-block-end: .2rem; }
+#rows caption .info { margin-inline-start: .3rem; vertical-align: middle; }
+#relation, #faces-status { margin: 0; font-size: .8rem; line-height: 1.35; block-size: 2.7em; }
+#faces-status { color: var(--muted); }
+.set-e { fill: var(--chart-2); fill-opacity: .1; stroke: var(--chart-2); stroke-width: 2.5; }
+.set-f { fill: var(--chart-3); fill-opacity: .1; stroke: var(--chart-3); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.set-label { font: 700 18px var(--sans); fill: var(--ink); text-anchor: middle; }
+.set-label-e { fill: var(--chart-2); }
+.set-label-f { fill: var(--chart-3); }
+.set-note { font: 15px var(--sans); fill: var(--muted); text-anchor: middle; }
+.die-body { fill: #fffdf8; stroke: #262b23; stroke-width: 2; }
+.die-pip { fill: #262b23; }
+.die.ruled-out .die-face { opacity: .45; }
+.die-strike { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+@media (max-width: 63.99rem) {
+  #faces .diagram { order: -1; flex: none; inline-size: 100%; aspect-ratio: 480 / 410; }
+  #faces .toolbar { border-block: 1px solid var(--line); }
+}

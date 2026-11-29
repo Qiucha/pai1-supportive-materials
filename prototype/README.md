@@ -87,8 +87,8 @@ It is layout C with the draft 4-step guide from ticket #16, round 2: a full bran
 
 ---
 
-# PROTOTYPE: Week 2 count-5s lab (ticket #18)
+# PROTOTYPE: Week 2 even-rolls lab (ticket #18; was "Count 5s")
 
-Open `prototype/week2-count5s.html` by double-clicking it. Scroll down: the guide opens by itself once the lab is at least 90% on screen. The black panel shows the lab state and guide step live. **Forget guide** lets it auto-open again; `h` hides the panel.
+Open `prototype/week2-even-rolls.html` by double-clicking it. Scroll down: the guide opens by itself once the lab is at least 90% on screen. The black panel shows the lab state and guide step live. **Forget guide** lets it auto-open again; `h` hides the panel.
 
-Layout C with the draft 3-step guide from ticket #18, round 2: the chart under a top toolbar (Roll 1 batch, Roll 100 batches, Reset), and the legend, batch count, average gap and status in the side column. Rolls are random, so every notice is worded to hold for any outcome. `shots-count5s.py` walks the guide in Chromium at 1366×650, saves screenshots to `shots/count5s-*`, and samples the gap 2000 times for 1, 100 and 101 batches.
+Layout C with the draft 4-step guide from ticket #18, round 4. The lab counts even rolls (Binomial n = 10, p = 1/2) instead of 5s, so the model is symmetric. The chart sits under a top toolbar (Roll 1 batch, Roll 100 batches, Reset, Show model outlines), and the side column holds the legend, batch count, average gap and status. The outlines start hidden: step 1 asks where they'll peak, then has the learner show them. In a step with a prediction, a "Choose one:" row sits above the instruction and the "▼ here" tag points at the chips until a prediction is chosen (predict, then setup, then act). Rolls are random, so every notice is worded to hold for any outcome. `shots-even-rolls.py` walks the guide in Chromium at 1366×650, saves screenshots to `shots/evens-*`, and samples the gap 2000 times for 1, 100 and 101 batches.

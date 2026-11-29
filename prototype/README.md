@@ -76,3 +76,45 @@ The lab is 638px in every mode, with no inner scroll and nothing clipped.
 - **ⓘ and guide collide** (`shots/guide-pop-with-tip.png`). Opening the climb ⓘ while the step-3 pop-up is open shows two cards near the same controls. The ⓘ card lands over the 3D view.
 - **The strip costs nothing that matters.** It is 57px, and the 3D stays 664×466. Its weakness is distance: in step 1 the text is 175px from the map it refers to. The hybrid tag closes that gap without covering anything.
 - **Side finding for the W3 spec (not about the guide):** after Run and Reveal, the side column's readout text grows and squeezes the map from 266 to 123px (strip) or 161px (no strip). The readout needs a fixed height or a shorter text.
+
+---
+
+# PROTOTYPE: does layout C fit Weeks 2, 5 and 6? (ticket #32, map #27)
+
+Question: does the one-screen layout C fit the labs in Weeks 2, 4, 5 and 6, and what does the shared layout need to support them? Week 3 and Week 4 were already checked above (#11). `lessons/` here is identical to `self-guided`, so those results still hold.
+
+## How to run it
+
+```
+uv run --with playwright python -I prototype/fit-c.py .
+```
+
+It opens each real lesson page, then `fit-c.js` moves the lab's own elements into a layout C frame (`fit-c.css`). The frame is 1040 wide and `clamp(560px, 100svh − 12px, 720px)` tall, the same box as above. Its rows are a heading with an optional stage/case switch, a toolbar above the view, the view, a side column at 1/3 width, and a 57px guide-strip placeholder.
+
+Elements that aren't placed are hidden, standing in for "moved to the reading, an ⓘ tip, or below the lab". The script measures the result and saves screenshots as `shots/fit-*.png`. Raw output is in `measurements-fit.txt`. No lesson file is changed.
+
+## Results (Chromium, 1366×650; lab 1040×638)
+
+| Lab | Fits? | Main view (drawn size, scale vs viewBox) | Control → output |
+|---|---|---|---|
+| W2 Count 5s | yes, with room to spare | chart 668×404 (1.45×) | toolbar → chart 6px, → status 12px |
+| W2 Hidden yes rate | yes | chart 668×404 (1.45×) | slider → chart 6, → mean cards 12, → error card 215 |
+| W4 boat (from #11) | yes | plot 461×450 | sliders → selected-boat card 481 (open in its spec) |
+| W5 stage 1 (add pixels + activations) | yes, **after restructuring** | edited image 380×380 (13.6px per pixel; about 9 today), 4 heatmaps 132×132 | toolbar → image 6, image → heatmaps 8 |
+| W5 stage 2 (compare strategies) | yes, after restructuring | strategy rows + results table | rows → table 8 |
+| W6 Crash rates | yes | chart 648×349 (1.25×), tail chart 419×101 (0.81×) | slider → chart 6 |
+| W6 Pedestrian misses | yes, stacked | scene 384×160, miss chart 506×229 (0.97×) | select → chart 243 |
+| W6 Calibration | yes | chart 651×463 (1.25×) | buttons → chart 6 |
+
+All three fit at 1440×900 as well, with nothing clipped and no scrolling inside any lab.
+
+## What the shared layout must support
+
+1. **A toolbar row docked above the view.** Every lab here used one, like the Week 1 count-faces lab. Controls floating on the view (W3) are the exception, not the rule.
+2. **One or two views in the view area, side by side or stacked.**
+   - W5 stage 1 puts the image and heatmaps side by side.
+   - W6 stacks its scene over the miss chart, and the tail chart under the crash chart.
+   - Putting W6's two views side by side shrank the miss chart to 0.63×, with text about 6px.
+3. **A stage/case switch slot in the heading** (W5 stages, W6 cases), where the toolbar and side contents change with the tab.
+4. **A side column that can be narrow or nearly empty.** W2 Count 5s and W6 Crash rates and Calibration use less than a quarter of it. A fixed 2:1 split works, but the specs may give the view more width.
+5. **Charts that scale with their viewBox.** Most grow to 1.25–1.45×. Small companion charts (the W6 tail chart and miss chart) end up at 0.8–0.97×, and their own small fonts become hard to read. Their specs should raise those font sizes.

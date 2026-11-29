@@ -1,0 +1,21 @@
+/* PROTOTYPE (throwaway): layout C frame, same box as week3/4-one-screen (1040 wide, clamp height) */
+body.lc-on section.lc { position: fixed; z-index: 50; top: 6px; left: 50%; transform: translateX(-50%); margin: 0;
+  width: min(1040px, calc(100vw - 32px)); height: clamp(560px, calc(100svh - 12px), 720px); box-sizing: border-box; padding: 8px 12px;
+  display: grid; grid-template: "head head" auto "tool side" auto "view side" minmax(0, 1fr) "strip strip" 57px / minmax(0, 2fr) minmax(0, 1fr);
+  gap: 6px 12px; overflow: hidden; background: var(--surface, #fff); box-shadow: 0 0 0 9999px rgba(0,0,0,.35); }
+.lc .lc-hidden { display: none !important; }
+.lc-head { grid-area: head; display: flex; gap: 12px; align-items: baseline; }
+.lc-head h2 { margin: 0; font-size: 1.1rem; }
+.lc-tabs { display: flex; gap: 4px; margin-left: auto; } .lc-tabs button { padding: 2px 10px; } .lc-tabs .on { font-weight: 700; outline: 2px solid currentColor; }
+.lc-tool { grid-area: tool; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.lc-tool > *, .lc-side > * { margin: 0 !important; }
+.lc-tool fieldset { border: 0; padding: 0; } .lc-tool legend { float: left; margin-right: 8px; }
+.lc-view { grid-area: view; min-height: 0; display: flex; gap: 8px; overflow: hidden; }
+.lc-view > * { flex: 1 1 0; min-width: 0; min-height: 0; margin: 0 !important; display: flex; flex-direction: column; }
+.lc-view svg { width: 100%; height: 100%; min-height: 0; flex: 1 1 0; }
+.lc-view canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+.lc-view figure { margin: 0; } .lc-view figcaption { font-size: .8rem; }
+.lc-side { grid-area: side; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+.lc-strip { grid-area: strip; border-top: 1px solid currentColor; opacity: .55; font-size: .85rem; display: flex; align-items: center; }
+.lc-view.col { flex-direction: column; }
+.lc .lc-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

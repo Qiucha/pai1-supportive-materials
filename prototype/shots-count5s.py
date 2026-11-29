@@ -19,7 +19,7 @@ with sync_playwright() as p:
   pg.click('#roll-one'); snap('s1-done'); pg.click('.strip [data-a=next]')
   pg.click('[data-chip="Close, not exactly"]'); snap('s2')
   pg.click('#roll-hundred'); snap('s2-done'); pg.click('.strip [data-a=next]')
-  snap('s3-setup'); pg.click('#reset-die'); snap('s3-predict'); pg.click('[data-chip="Different"]'); snap('s3')
+  snap('s3-predict'); pg.click('[data-chip="Different"]'); snap('s3-setup'); pg.click('#reset-die'); snap('s3')
   pg.click('#roll-hundred'); snap('free')
   # Gap spread over many random samples, to check the notice wording.
   print('gap1', pg.evaluate("""() => { const P=1/6,N=10,M=[];let c=1;for(let k=0;k<=N;k++){M.push(c*P**k*(1-P)**(N-k));c=c*(N-k)/(k+1);}

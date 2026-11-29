@@ -228,8 +228,8 @@
     const c = Gd.choice[SCRIPT.steps.indexOf(st)];
     return (st.predict && c ? `You said ${c}${c === st.predict.answer ? ' ✓' : ''}. ` : '') + st.notice;
   }
-  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; if (Gd.done[Gd.i]) return null; if (!setupMet(st)) return st.setupTarget;
-    return st.predict && Gd.choice[Gd.i] == null ? 'predict-chips' : st.target; } // tag the chips until a prediction is chosen, then the control
+  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; if (Gd.done[Gd.i]) return null; if (st.predict && Gd.choice[Gd.i] == null) return 'predict-chips';
+    return setupMet(st) ? st.target : st.setupTarget; } // predict first, then setup, then the action
   function placeTag(id) {
     const t = $('tag');
     lab.querySelectorAll('.act').forEach(p => p.classList.remove('act'));

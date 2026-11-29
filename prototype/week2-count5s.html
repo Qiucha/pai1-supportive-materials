@@ -1,0 +1,286 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway (wayfinder ticket #18, map #10): the Week 2 "Count 5s" lab in layout C with its draft guide script.
+     Never merged. Guide completion is kept in memory only (the real build remembers it in the browser). -->
+<html lang="en" data-text="tips">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE count-5s lab · Week 2 | Probability for AI</title>
+<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+#count5s {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head" "stage side" "guide guide";
+}
+#count5s .lab-head { grid-area: head; }
+#count5s .stage { grid-area: stage; position: relative; min-height: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: .4rem; background: var(--card); }
+#count5s .toolbar { display: flex; gap: .6rem; align-items: center; height: 44px; padding: 0 .55rem; border-bottom: 1px solid var(--line); flex: none; }
+#count5s .toolbar button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+#count5s .plot { position: relative; flex: 1; min-height: 0; }
+#chart { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); display: block; }
+#count5s .side { grid-area: side; display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
+#legend { margin: 0; padding: .45rem .6rem; font-size: .85rem; line-height: 1.5; }
+#legend .info, #gap .info { width: 1.25rem; height: 1.25rem; margin-left: .3rem; vertical-align: middle; }
+#batches { margin: 0; font-size: 1.05rem; font-weight: 700; min-height: 1.5em; } /* fixed 1 line */
+#gap { margin: 0; padding: .45rem .6rem; line-height: 1.45; min-height: 3.4em; } /* fixed 2 lines */
+#gap .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+#status { margin: 0; font-size: .8rem; line-height: 1.35; min-height: 2.7em; color: var(--muted); } /* fixed 2 lines */
+.bar { fill: var(--chart-1); }
+.outline { fill: none; stroke: var(--chart-2); stroke-width: 2; stroke-opacity: .8; }
+.axis text { font: 13px var(--sans); fill: var(--ink); }
+.grid { stroke: var(--line); }
+/* Guide strip (same as the lantern prototype) */
+.strip { grid-area: guide; display: flex; align-items: center; gap: .6rem; height: 57px; padding: .3rem .7rem;
+  border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); overflow: hidden; }
+.strip .count { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.strip .chips { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
+.strip .chips button { padding: .1rem .55rem; font-size: .8rem; border-radius: 999px; }
+.strip .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .text { margin: 0; flex: 1; min-width: 0; line-height: 1.3; }
+.strip .text b { font-weight: 650; }
+.strip .btns { display: flex; gap: .35rem; flex: none; }
+.strip .btns .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .free { display: flex; align-items: center; gap: .7rem; width: 100%; }
+.strip .free .words { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; }
+.strip .free .open { color: var(--muted); }
+.strip [hidden] { display: none !important; }
+/* Highlight and dim, nothing locked */
+#count5s.guided .piece { transition: opacity .2s; }
+#count5s.guided .piece.dim { opacity: .4; }
+#count5s.guided .piece.spot { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .4rem; }
+.tag { position: absolute; z-index: 21; padding: .2rem .6rem; font: 800 .9rem/1.2 system-ui, sans-serif; pointer-events: none;
+  background: var(--chart-4); color: var(--card); border-radius: .4rem; box-shadow: 0 3px 10px rgba(0,0,0,.3); animation: bob .9s ease-in-out infinite; }
+#count5s.guided .piece.act { outline: 3px solid var(--chart-4); outline-offset: 3px; animation: ring 1.4s ease-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-4) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { #count5s.guided .piece { transition: none; } .tag, #count5s.guided .piece.act { animation: none !important; } #count5s.guided .piece.act { box-shadow: 0 0 0 6px color-mix(in srgb, var(--chart-4) 35%, transparent); } }
+#count5s { position: relative; }
+#proto-bar { top: 70px; bottom: auto; left: 6px; transform: none; width: 148px; font-size: 11px; line-height: 1.4; white-space: normal; flex-direction: column; align-items: flex-start; border-radius: .6rem; }
+#proto-bar .proto-state { white-space: pre-line; }
+.proto-size { white-space: pre-line; }
+.proto-state { color: #cfc; font-variant-numeric: tabular-nums; max-width: 46rem; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to lesson</a>
+<header class="lesson-bar">
+<div class="series"><a class="brand" href="../index.html">Probability for AI</a><span class="muted eyebrow">PROTOTYPE · Week 2 of 6</span></div>
+<div class="bar-controls">
+<label class="bar-control" for="theme-select">Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label class="bar-control" for="palette-select">Palette <select id="palette-select"><option value="default">Standard</option><option value="cb">High-contrast</option></select></label>
+</div>
+</header>
+<main id="main-content" class="lesson proto" tabindex="-1">
+<section class="model reading-prose"><h2>Count 5s</h2>
+<p><strong>The lab:</strong> each batch rolls a fair die 10 times and counts the 5s. The outlined bars show the Binomial model's chance of each count.</p>
+<p class="muted">(Prototype: scroll down. The guide opens by itself the first time the whole lab is on screen.)</p>
+</section>
+<div style="height: 30vh"></div>
+
+<section class="interactive lab" id="count5s" aria-labelledby="count5s-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="count5s-title">Count 5s</h2></div>
+
+  <div class="stage">
+    <div class="toolbar">
+      <button type="button" id="roll-one" class="piece primary">Roll 1 batch</button>
+      <button type="button" id="roll-hundred" class="piece">Roll 100 batches</button>
+      <button type="button" id="reset-die" class="piece">Reset</button>
+    </div>
+    <div class="plot"><svg id="chart" class="piece" viewBox="0 0 660 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+    <table class="sr-only" id="die-values"><caption>Counts of 5s per batch</caption><thead><tr><th>Count</th><th>Batches</th><th>Sample frequency</th><th>Model chance</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="side">
+    <div id="legend" class="card piece">
+      <div><span style="color:var(--chart-1)">■</span> Your batches (solid bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the bars">i</button></div>
+      <div><span style="color:var(--chart-2)">▯</span> Binomial model (outlines)</div>
+      <div popover id="tip-legend" class="info-pop">A solid bar shows the share of your batches with that many 5s. An outline shows the model's chance of that count. Both use the same scale. A finite sample need not match the model exactly.</div>
+    </div>
+    <p id="batches" class="piece"></p>
+    <div id="gap" class="card piece"></div>
+    <div popover id="tip-gap" class="info-pop">For each count from 0 to 10, take how far the bar sits from its outline, then average the 11 distances. A point is one percentage point.</div>
+    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="strip" role="region" aria-label="Lab guide">
+    <span class="count"></span>
+    <span class="chips"></span>
+    <p class="text"></p>
+    <div class="btns"><button type="button" data-a="back">Back</button><button type="button" data-a="next">Skip step</button><button type="button" data-a="skip">Skip guide</button></div>
+    <div class="free" hidden><div class="words"><div class="fnotice"></div><div class="open"></div></div>
+      <a href="#" onclick="alert('Prototype: the next lab is not built yet.'); return false;">Next lab: Fit the hidden yes rate</a>
+      <button type="button" data-a="replay" title="Replay resets the lab">Replay guide</button></div>
+  </div>
+  <div class="tag" id="tag" aria-hidden="true" hidden>▼ here</div>
+</section>
+
+<section class="check reading-prose"><h2>Predict, then reveal</h2><p class="muted">(Checks section stays as a recap; not part of this prototype.)</p></section>
+<div style="height: 40vh"></div>
+</main>
+
+<div class="proto-bar" id="proto-bar"><b>PROTOTYPE</b> <span class="proto-size" id="proto-size"></span> <span class="proto-state" id="proto-state"></span> <button type="button" id="proto-fresh">Forget guide</button> <span style="color:#aaa">h hides</span></div>
+
+<script src="../shared/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const N = 10, P = 1 / 6;
+  const MODEL = (() => { const r = []; let c = 1; for (let k = 0; k <= N; k++) { r.push(c * P ** k * (1 - P) ** (N - k)); c = c * (N - k) / (k + 1); } return r; })();
+  const S = { batches: 0, counts: Array(N + 1).fill(0) };
+  const freq = () => S.counts.map(c => S.batches ? c / S.batches : 0);
+  const gap = () => freq().reduce((s, f, k) => s + Math.abs(f - MODEL[k]), 0) / (N + 1) * 100;
+  const pct = v => (v * 100).toFixed(1) + '%';
+
+  function render() {
+    const W = 660, H = 460, L = 56, R = W - 14, T = 18, B = H - 58, step = (R - L) / (N + 1);
+    const f = freq(), top = Math.min(1, Math.max(0.4, Math.ceil(Math.max(...f, ...MODEL) * 10) / 10));
+    const y = v => B - v / top * (B - T);
+    let m = '<g class="axis">';
+    for (let t = 0; t <= 4; t++) { const v = top * t / 4; m += `<path class="grid" d="M${L} ${y(v)}H${R}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`; }
+    for (let k = 0; k <= N; k++) {
+      const x = L + step * (k + 0.5), ow = step * 0.7, bw = step * 0.34;
+      if (S.batches) m += `<rect class="bar" x="${x - bw / 2}" y="${y(f[k])}" width="${bw}" height="${B - y(f[k])}"/>`;
+      m += `<rect class="outline" x="${x - ow / 2}" y="${y(MODEL[k])}" width="${ow}" height="${B - y(MODEL[k])}"/>`;
+      m += `<text x="${x}" y="${B + 20}" text-anchor="middle">${k}</text>`;
+    }
+    m += `<text x="${(L + R) / 2}" y="${H - 10}" text-anchor="middle">Number of 5s in a batch of 10 rolls</text></g>`;
+    $('chart').innerHTML = m;
+    $('die-values').tBodies[0].innerHTML = S.counts.map((c, k) => `<tr><th>${k}</th><td>${c}</td><td>${S.batches ? pct(f[k]) : 'none yet'}</td><td>${pct(MODEL[k])}</td></tr>`).join('');
+    $('batches').textContent = S.batches ? `${S.batches} ${S.batches === 1 ? 'batch' : 'batches'} of 10 rolls` : 'No batches yet';
+    $('gap').innerHTML = (S.batches ? `Average gap between bars and outlines: <span class="num">${gap().toFixed(1)} points</span>` : 'Average gap between bars and outlines: roll a batch to measure it.') +
+      `<button type="button" class="info" popovertarget="tip-gap" aria-label="About the gap">i</button>`;
+    proto();
+  }
+  function announce(t) { $('status').textContent = t; }
+  function resetLab() { S.batches = 0; S.counts = Array(N + 1).fill(0); render(); }
+  function roll(n) {
+    for (let b = 0; b < n; b++) { let s = 0; for (let r = 0; r < N; r++) if (Math.floor(Math.random() * 6) === 4) s++; S.counts[s]++; }
+    S.batches += n; render();
+    announce(`Rolled ${n} ${n === 1 ? 'batch' : 'batches'}. ${S.batches} in all. Average gap ${gap().toFixed(1)} points.`);
+  }
+  $('roll-one').onclick = () => { const was = S.batches; roll(1); Gd.event({ type: 'roll', n: 1, was }); };
+  $('roll-hundred').onclick = () => { const was = S.batches; roll(100); Gd.event({ type: 'roll', n: 100, was }); };
+  $('reset-die').onclick = () => { resetLab(); announce('Reset. No batches yet.'); Gd.event({ type: 'reset' }); };
+
+  // ---------- Guide (draft script, ticket #18 round 2) ----------
+  const SCRIPT = {
+    steps: [
+      { id: 'one-batch', setup: () => S.batches === 0, setupTarget: 'reset-die', setupText: 'First, press Reset.',
+        predict: { q: "How tall is one batch's bar?", choices: ['Near its outline', '100%'], answer: '100%' },
+        text: 'Each batch rolls a die 10 times and counts the 5s. Press Roll 1 batch.',
+        target: 'roll-one', highlight: ['roll-one', 'chart', 'gap'],
+        done: e => e.type === 'roll' && e.n === 1 && e.was === 0,
+        notice: 'One batch gives one count, so that bar is 100%. Far from the outlines: the gap is large.' },
+      { id: 'hundred',
+        predict: { q: 'After 100 more batches, do bars match outlines?', choices: ['Exactly', 'Close, not exactly'], answer: 'Close, not exactly' },
+        text: 'Press Roll 100 batches.',
+        target: 'roll-hundred', highlight: ['roll-hundred', 'chart', 'gap'],
+        done: e => e.type === 'roll' && e.n === 100,
+        notice: 'The bars sit close to the outlines, not on them. The gap falls to a few points.' },
+      { id: 'again', setup: () => S.batches === 0, setupTarget: 'reset-die', setupText: 'First, press Reset.',
+        predict: { q: 'Roll 100 batches again. Same bars as before?', choices: ['Same', 'Different'], answer: 'Different' },
+        text: 'Press Roll 100 batches.',
+        target: 'roll-hundred', highlight: ['roll-hundred', 'chart', 'gap'],
+        done: e => e.type === 'roll' && e.n === 100 && e.was === 0,
+        notice: 'New bars, same outlines: each sample varies, but the model stays fixed.' },
+    ],
+    open: 'How many batches until the gap stays under 1 point? Does it ever reach 0?',
+  };
+  const strip = document.querySelector('.strip'), lab = $('count5s');
+  const Gd = { i: -1, done: [], choice: [], finished: false, seen: false };
+  const q = s => strip.querySelector(s);
+
+  function start() {
+    resetLab(); announce('Guide started. No batches yet.');
+    Gd.done = SCRIPT.steps.map(() => false); Gd.choice = SCRIPT.steps.map(() => null); Gd.finished = false;
+    lab.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    show(0);
+  }
+  function show(n) { Gd.i = n; lab.classList.add('guided'); paint(); }
+  function setupMet(st) { return !st.setup || st.setup(); }
+  function paint() {
+    const st = SCRIPT.steps[Gd.i], d = Gd.done[Gd.i];
+    q('.free').hidden = true;
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = false);
+    q('.count').textContent = `Step ${Gd.i + 1} of ${SCRIPT.steps.length}`;
+    const ch = q('.chips');
+    if (st.predict && !d) ch.innerHTML = `<span>${st.predict.q}</span>` + st.predict.choices.map(c => `<button type="button" data-chip="${c}" aria-pressed="${Gd.choice[Gd.i] === c}">${c}</button>`).join('');
+    else ch.innerHTML = '';
+    ch.hidden = !ch.innerHTML;
+    const met = setupMet(st);
+    q('.text').innerHTML = d ? '<b>' + noticeText(st) + '</b>' : (met ? st.text : st.setupText);
+    q('[data-a=back]').disabled = Gd.i === 0;
+    const nx = q('[data-a=next]'); nx.textContent = d ? 'Next' : 'Skip step'; nx.classList.toggle('primary', d);
+    lab.querySelectorAll('.piece').forEach(p => { const on = st.highlight.includes(p.id) || (!d && !met && p.id === st.setupTarget); p.classList.toggle('dim', !on); p.classList.toggle('spot', on); });
+    placeTag(d ? null : (met ? st.target : st.setupTarget));
+    proto();
+  }
+  function noticeText(st) {
+    const c = Gd.choice[SCRIPT.steps.indexOf(st)];
+    return (st.predict && c ? `You said ${c}${c === st.predict.answer ? ' ✓' : ''}. ` : '') + st.notice;
+  }
+  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; return Gd.done[Gd.i] ? null : (setupMet(st) ? st.target : st.setupTarget); }
+  function placeTag(id) {
+    const t = $('tag');
+    lab.querySelectorAll('.piece.act').forEach(p => p.classList.remove('act'));
+    if (!id) { t.hidden = true; return; }
+    $(id).classList.add('act');
+    const L = lab.getBoundingClientRect(), A = $(id).getBoundingClientRect();
+    t.hidden = false;
+    t.style.left = (A.left - L.left + 10) + 'px'; t.style.top = (A.top - L.top - 30) + 'px';
+  }
+  function finish() {
+    const last = SCRIPT.steps[SCRIPT.steps.length - 1];
+    Gd.i = -1; Gd.finished = true; Gd.seen = true;
+    lab.classList.remove('guided');
+    lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act'));
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = true);
+    q('.free').hidden = false;
+    q('.fnotice').textContent = Gd.done[SCRIPT.steps.length - 1] ? noticeText(last) : 'Explore freely: every control is yours.';
+    q('.open').textContent = SCRIPT.open;
+    $('tag').hidden = true; proto();
+  }
+  Gd.event = e => {
+    if (Gd.i < 0) return;
+    const st = SCRIPT.steps[Gd.i];
+    if (!Gd.done[Gd.i] && st.done(e)) { // setup is checked on the state before the roll (e.was), inside done()
+      Gd.done[Gd.i] = true;
+      if (Gd.i === SCRIPT.steps.length - 1) { finish(); return; }
+    }
+    paint();
+  };
+  strip.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
+    if (chip) { Gd.choice[Gd.i] = chip.dataset.chip; paint(); return; }
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'back' && Gd.i > 0) show(Gd.i - 1);
+    else if (a === 'next') { if (Gd.i === SCRIPT.steps.length - 1) finish(); else show(Gd.i + 1); }
+    else if (a === 'skip') finish();
+    else if (a === 'replay') { start(); q('[data-a=next]').focus(); }
+  });
+  addEventListener('resize', () => Gd.i >= 0 && paint());
+  addEventListener('scroll', () => Gd.i >= 0 && placeTag(currentTarget()), { passive: true });
+  // Auto-open at 90% visible, as in the lantern prototype (the exact rule is ticket #23). Focus is not moved (#12).
+  new IntersectionObserver(es => es.forEach(en => { if (en.intersectionRatio >= 0.9 && !Gd.seen && Gd.i < 0) { Gd.seen = true; start(); } }), { threshold: [0.9, 0.95, 1] }).observe(lab);
+
+  // ---------- Prototype bar ----------
+  function proto() {
+    if (typeof lab === 'undefined') return;
+    const r = lab.getBoundingClientRect(), d = $('chart').getBoundingClientRect();
+    $('proto-size').textContent = `lab ${Math.round(r.width)}×${Math.round(r.height)}\nchart ${Math.round(d.width)}×${Math.round(d.height)}\nwindow ${innerWidth}×${innerHeight}`;
+    const st = Gd.i >= 0 ? SCRIPT.steps[Gd.i] : null;
+    $('proto-state').textContent = `batches=${S.batches}\ngap=${S.batches ? gap().toFixed(2) : '-'}\nguide=${st ? st.id + (Gd.done[Gd.i] ? ' (done)' : setupMet(st) ? '' : ' (setup)') : Gd.finished ? 'explore freely' : 'not started'}\nprediction=${st ? Gd.choice[Gd.i] : '-'}`;
+  }
+  $('proto-fresh').onclick = () => { Gd.seen = false; Gd.finished = false; Gd.i = -1; lab.classList.remove('guided'); lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act')); $('tag').hidden = true; scrollTo(0, 0); proto(); };
+  addEventListener('keydown', e => { if (e.key === 'h' && !e.target.closest('input,select,textarea')) $('proto-bar').hidden = !$('proto-bar').hidden; });
+  addEventListener('resize', proto);
+  if (PAI.onAppearanceChange) PAI.onAppearanceChange(render);
+  resetLab(); announce('');
+})();
+</script>
+</body>
+</html>

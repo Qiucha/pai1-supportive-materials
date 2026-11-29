@@ -84,3 +84,11 @@ The lab is 638px in every mode, with no inner scroll and nothing clipped.
 Open `prototype/week1-lantern.html` by double-clicking it. Scroll down: the guide opens by itself once the lab is at least 90% on screen. The black panel at the left shows the lab state and the guide step live. **Forget guide** lets it auto-open again; `h` hides the panel.
 
 It is layout C with the draft 4-step guide from ticket #16, round 2: a full branch tree as the main view, rule / chances / run controls floating in the tree's gutters, and latest + counts in the side column. Guide completion is kept in memory only. `shots-lantern.py` walks the whole guide in Chromium at 1366×650 and saves screenshots to `shots/`.
+
+---
+
+# PROTOTYPE: Week 2 count-5s lab (ticket #18)
+
+Open `prototype/week2-count5s.html` by double-clicking it. Scroll down: the guide opens by itself once the lab is at least 90% on screen. The black panel shows the lab state and guide step live. **Forget guide** lets it auto-open again; `h` hides the panel.
+
+Layout C with the draft 3-step guide from ticket #18, round 2: the chart under a top toolbar (Roll 1 batch, Roll 100 batches, Reset), and the legend, batch count, average gap and status in the side column. Rolls are random, so every notice is worded to hold for any outcome. `shots-count5s.py` walks the guide in Chromium at 1366×650, saves screenshots to `shots/count5s-*`, and samples the gap 2000 times for 1, 100 and 101 batches.

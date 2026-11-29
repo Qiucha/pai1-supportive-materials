@@ -37,8 +37,13 @@
   border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); overflow: hidden; }
 .strip .count { font-size: .72rem; color: var(--muted); white-space: nowrap; }
 .strip .chips { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
-.strip .chips button { padding: .1rem .55rem; font-size: .8rem; border-radius: 999px; }
+.strip .chips button { padding: .05rem .55rem; font-size: .8rem; line-height: 1.25; min-height: 0; border-radius: 999px; }
+.strip .chips .lead { color: var(--chart-4); }
+.strip .chips { padding: 1px 4px; border-radius: .4rem; }
+.strip .chips.act { outline: 2px solid var(--chart-4); outline-offset: 0; background: color-mix(in srgb, var(--chart-4) 14%, transparent); }
 .strip .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .say { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.strip .chips { align-self: flex-start; }
 .strip .text { margin: 0; flex: 1; min-width: 0; line-height: 1.3; }
 .strip .text b { font-weight: 650; }
 .strip .btns { display: flex; gap: .35rem; flex: none; }
@@ -56,7 +61,7 @@
 #count5s.guided .piece.act { outline: 3px solid var(--chart-4); outline-offset: 3px; animation: ring 1.4s ease-out infinite; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-4) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-@media (prefers-reduced-motion: reduce) { #count5s.guided .piece { transition: none; } .tag, #count5s.guided .piece.act { animation: none !important; } #count5s.guided .piece.act { box-shadow: 0 0 0 6px color-mix(in srgb, var(--chart-4) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { #count5s.guided .piece { transition: none; } .tag, #count5s.guided .piece.act, .strip .chips.act { animation: none !important; } #count5s.guided .piece.act { box-shadow: 0 0 0 6px color-mix(in srgb, var(--chart-4) 35%, transparent); } }
 #count5s { position: relative; }
 #proto-bar { top: 70px; bottom: auto; left: 6px; transform: none; width: 148px; font-size: 11px; line-height: 1.4; white-space: normal; flex-direction: column; align-items: flex-start; border-radius: .6rem; }
 #proto-bar .proto-state { white-space: pre-line; }
@@ -107,8 +112,8 @@
 
   <div class="strip" role="region" aria-label="Lab guide">
     <span class="count"></span>
-    <span class="chips"></span>
-    <p class="text"></p>
+    <div class="say"><span class="chips" id="predict-chips"></span>
+    <p class="text"></p></div>
     <div class="btns"><button type="button" data-a="back">Back</button><button type="button" data-a="next">Skip step</button><button type="button" data-a="skip">Skip guide</button></div>
     <div class="free" hidden><div class="words"><div class="fnotice"></div><div class="open"></div></div>
       <a href="#" onclick="alert('Prototype: the next lab is not built yet.'); return false;">Next lab: Fit the hidden yes rate</a>
@@ -208,7 +213,7 @@
     ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = false);
     q('.count').textContent = `Step ${Gd.i + 1} of ${SCRIPT.steps.length}`;
     const ch = q('.chips');
-    if (st.predict && !d) ch.innerHTML = `<span>${st.predict.q}</span>` + st.predict.choices.map(c => `<button type="button" data-chip="${c}" aria-pressed="${Gd.choice[Gd.i] === c}">${c}</button>`).join('');
+    if (st.predict && !d) ch.innerHTML = `<b class="lead">Choose one:</b> <span>${st.predict.q}</span>` + st.predict.choices.map(c => `<button type="button" data-chip="${c}" aria-pressed="${Gd.choice[Gd.i] === c}">${c}</button>`).join('');
     else ch.innerHTML = '';
     ch.hidden = !ch.innerHTML;
     const met = setupMet(st);
@@ -216,17 +221,18 @@
     q('[data-a=back]').disabled = Gd.i === 0;
     const nx = q('[data-a=next]'); nx.textContent = d ? 'Next' : 'Skip step'; nx.classList.toggle('primary', d);
     lab.querySelectorAll('.piece').forEach(p => { const on = st.highlight.includes(p.id) || (!d && !met && p.id === st.setupTarget); p.classList.toggle('dim', !on); p.classList.toggle('spot', on); });
-    placeTag(d ? null : (met ? st.target : st.setupTarget));
+    placeTag(currentTarget());
     proto();
   }
   function noticeText(st) {
     const c = Gd.choice[SCRIPT.steps.indexOf(st)];
     return (st.predict && c ? `You said ${c}${c === st.predict.answer ? ' ✓' : ''}. ` : '') + st.notice;
   }
-  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; return Gd.done[Gd.i] ? null : (setupMet(st) ? st.target : st.setupTarget); }
+  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; if (Gd.done[Gd.i]) return null; if (!setupMet(st)) return st.setupTarget;
+    return st.predict && Gd.choice[Gd.i] == null ? 'predict-chips' : st.target; } // tag the chips until a prediction is chosen, then the control
   function placeTag(id) {
     const t = $('tag');
-    lab.querySelectorAll('.piece.act').forEach(p => p.classList.remove('act'));
+    lab.querySelectorAll('.act').forEach(p => p.classList.remove('act'));
     if (!id) { t.hidden = true; return; }
     $(id).classList.add('act');
     const L = lab.getBoundingClientRect(), A = $(id).getBoundingClientRect();

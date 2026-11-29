@@ -1,0 +1,40 @@
+/* Run with Node and Playwright installed (or PLAYWRIGHT_MODULE pointing to it).
+ * Checks the Week 1 polish text (PR 3) and the landing-page wide-screen note.
+ */
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = path.resolve(__dirname, '..');
+const url = file => pathToFileURL(path.join(root, file)).href;
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}) });
+  const errors = [];
+  const page = await browser.newPage({ viewport: { width: 1366, height: 650 } });
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto(url('lessons/week1.html'));
+  await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+  assert.equal(await page.locator('.katex-error').count(), 0, 'every formula renders');
+  const firstScreen = await page.locator('.context, .hook, .model').allInnerTexts();
+  for (const term of ['updated prefix', 'distribution', 'next-token']) assert.doesNotMatch(firstScreen.join(' '), new RegExp(term, 'i'));
+  assert.match(await page.locator('.hook').innerText(), /A token is one unit of text/);
+  assert.equal((await page.locator('main').innerText()).match(/greedy decoding/g).length, 1);
+  assert.match(await page.locator('.math').innerText(), /Sharing no faces is not independence/);
+  assert.match(await page.locator('.check').innerText(), /Does the chance of rolling a 1 or 2 change\?/);
+  assert.doesNotMatch(await page.locator('.check-item').nth(2).locator('p').first().innerText(), /independent/);
+  assert.doesNotMatch(await page.locator('.math').innerText(), /requires|sample space/);
+  assert.doesNotMatch(await page.locator('.deeper').innerText(), /sampled continuation/i);
+
+  for (const width of [1366, 320]) {
+    await page.setViewportSize({ width, height: 650 });
+    await page.goto(url('index.html'));
+    const note = page.locator('.hub-intro p.muted');
+    assert.equal(await note.innerText(), 'Best experienced on a wider screen (laptop or desktop); narrow screens stack each lab and scroll.');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}px`);
+  }
+  assert.deepEqual(errors, []);
+  await browser.close();
+  console.log('PASS: Week 1 polish text, formulas render, and the landing-page wide-screen note.');
+})().catch(error => { console.error(error); process.exit(1); });

@@ -39,6 +39,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   }
   await page.goto(url(root, 1));
   await page.waitForTimeout(200);
+  assert.deepEqual(await page.locator('.interactive-stack .lab').evaluateAll(labs => labs.map(l => l.id)), ['faces', 'lantern']);
   await page.locator('#main-content').focus();
   await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(450);
@@ -95,8 +96,11 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await page.evaluate(() => document.activeElement.id), 'event');
   assert.match(await text('.g-notice'), /Sharing no faces isn't independence: here it makes them dependent/);
   assert.match(await text('.g-open'), /Try Roll a 1, 2, 3, or 4/);
-  assert.equal(await lab.locator('[data-a=next-lab]').count(), 0);
+  assert.equal(await lab.locator('[data-a=next-lab]').getAttribute('href'), '#lantern-title');
   await fit(); await snapshot('faces-explore');
+  await click('[data-a=next-lab]');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'lantern-title');
+  await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
 
   // Independently count the 12 combinations, including odd conditioning and the open question.
   const events = { six: [6], three: [3, 6], odd: [1, 3, 5], four: [1, 2, 3, 4] };

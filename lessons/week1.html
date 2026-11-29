@@ -26,45 +26,13 @@
 </div>
 </header>
 <main id="main-content" class="lesson one-screen" tabindex="-1">
-<aside class="context" aria-label="Where we are"><span class="eyebrow">Where we are</span><p><strong>Week 1 · Chance.</strong> Use a probability distribution to choose an outcome. Then see how a given event changes which outcomes count.</p></aside>
+<aside class="context" aria-label="Where we are"><span class="eyebrow">Where we are</span><p><strong>Week 1 · Chance.</strong> See how a given event changes which outcomes count. Then use a probability distribution to choose an outcome.</p></aside>
 <header class="hook"><h1>Why would a writing assistant ever choose its second-favorite word?</h1><p>Sampling can choose a token with a smaller probability. Pick the highest always chooses the most likely token at each step.</p></header>
 <section class="model reading-prose"><h2>A rule for the next token</h2><p>A token is one unit of text. Our fictional assistant uses whole words as tokens. Its next-token probabilities add up to one.</p><p>Sample chooses a token at random with those probabilities. Pick the highest chooses the token with the largest probability at each step. We call this rule greedy decoding.</p><p>After the assistant appends a token, the full text so far is its updated prefix. That prefix determines the next distribution. A less likely first token can give the second token a larger chance.</p></section>
 <div class="interactive-stack">
-<p class="interactive-lead">The assistant adds two words to 'The lantern cast a'. The chances stay fixed; a rule decides how it uses them. Try both rules yourself.</p>
-<section class="interactive lab" id="lantern" aria-labelledby="lantern-title">
-  <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="lantern-title" tabindex="-1">Continue the lantern sentence</h2></div>
-
-  <div class="stage">
-    <svg id="branch-tree" class="piece" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-    <table class="sr-only" id="tree-table"><caption>Next-token chances</caption><thead><tr><th>First word</th><th>Chance</th><th>then glow</th><th>then light</th></tr></thead><tbody></tbody></table>
-    <div id="rule-select" class="float float-tl piece">
-      <label>Selection rule <select id="rule"><option value="sample">Sample</option><option value="highest">Pick the highest</option></select></label>
-      <button type="button" class="info" popovertarget="tip-rule" aria-label="About the rule">i</button>
-      <div popover id="tip-rule" class="info-pop">These probabilities stay fixed. The selection rule decides how the assistant uses them.</div>
-    </div>
-    <div id="chances-toggle" class="float float-tr piece">
-      <label><input type="checkbox" id="chances"> Show continuation chances</label>
-    </div>
-    <div id="run-controls" class="float float-bl piece">
-      <button type="button" id="run-one">Run 1</button><button type="button" id="run-twenty">Run 20</button><button type="button" id="reset">Reset</button>
-      <button type="button" class="info" popovertarget="tip-run" aria-label="About runs">i</button>
-      <div popover id="tip-run" class="info-pop">Each run continues the sentence by two words. Changing the rule clears the counts.</div>
-    </div>
-  </div>
-
-  <div class="side">
-    <div id="latest" class="card piece"></div>
-    <p id="counts-cleared" aria-hidden="true"></p>
-    <table id="counts" class="data-table piece"><caption></caption><thead><tr><th scope="col">Continuation</th><th scope="col" class="num">Count</th></tr></thead><tbody></tbody></table>
-    <p id="count-note" class="piece"></p>
-    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
-  </div>
-
-  <div class="guide-strip"></div>
-</section>
 <p class="interactive-lead">A fair die has six faces. Event E is what we ask about; event F, an even roll, is fixed. Given an event, count only the faces it leaves.</p>
 <section class="interactive lab" id="faces" aria-labelledby="die-title">
-  <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="die-title" tabindex="-1">Count the faces that remain</h2></div>
+  <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="die-title" tabindex="-1">Count the faces that remain</h2></div>
 
   <div class="stage">
     <div class="toolbar">
@@ -91,6 +59,38 @@
     </div>
     <p id="relation" class="piece"></p>
     <p id="faces-status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="guide-strip"></div>
+</section>
+<p class="interactive-lead">The assistant adds two words to 'The lantern cast a'. The chances stay fixed; a rule decides how it uses them. Try both rules yourself.</p>
+<section class="interactive lab" id="lantern" aria-labelledby="lantern-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="lantern-title" tabindex="-1">Continue the lantern sentence</h2></div>
+
+  <div class="stage">
+    <svg id="branch-tree" class="piece" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <table class="sr-only" id="tree-table"><caption>Next-token chances</caption><thead><tr><th>First word</th><th>Chance</th><th>then glow</th><th>then light</th></tr></thead><tbody></tbody></table>
+    <div id="rule-select" class="float float-tl piece">
+      <label>Selection rule <select id="rule"><option value="sample">Sample</option><option value="highest">Pick the highest</option></select></label>
+      <button type="button" class="info" popovertarget="tip-rule" aria-label="About the rule">i</button>
+      <div popover id="tip-rule" class="info-pop">These probabilities stay fixed. The selection rule decides how the assistant uses them.</div>
+    </div>
+    <div id="chances-toggle" class="float float-tr piece">
+      <label><input type="checkbox" id="chances"> Show continuation chances</label>
+    </div>
+    <div id="run-controls" class="float float-bl piece">
+      <button type="button" id="run-one">Run 1</button><button type="button" id="run-twenty">Run 20</button><button type="button" id="reset">Reset</button>
+      <button type="button" class="info" popovertarget="tip-run" aria-label="About runs">i</button>
+      <div popover id="tip-run" class="info-pop">Each run continues the sentence by two words. Changing the rule clears the counts.</div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div id="latest" class="card piece"></div>
+    <p id="counts-cleared" aria-hidden="true"></p>
+    <table id="counts" class="data-table piece"><caption></caption><thead><tr><th scope="col">Continuation</th><th scope="col" class="num">Count</th></tr></thead><tbody></tbody></table>
+    <p id="count-note" class="piece"></p>
+    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
 
   <div class="guide-strip"></div>

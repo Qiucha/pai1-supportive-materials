@@ -59,7 +59,7 @@
     start: { event: 'six', given: 'all' },
     steps: [
       { id: 'given-even', predict: { q: 'Given an even roll, a six?', choices: ['Stays 1/6', 'Becomes 1/3'], answer: 'Becomes 1/3' },
-        text: "Last lab, a word's chance hung on the word before. Set Given to F: even.",
+        text: "Set Given to F: even. Watch which faces remain.",
         target: 'given-select', highlight: ['given-select', 'die-grid', 'compare'],
         done: e => e.type === 'given' && S.given === 'even',
         notice: 'Odd faces are crossed out. A six is 1 of the 3 faces left: 1/6 became 1/3.' },
@@ -80,7 +80,8 @@
   };
   const Gd = PAI.guide({
     lab: $('faces'), id: 'w1-faces', script: SCRIPT,
-    reset: () => { Object.assign(S, SCRIPT.start); render(); announce(); }
+    reset: () => { Object.assign(S, SCRIPT.start); render(); announce(); },
+    nextLab: { href: '#lantern-title', label: 'Next lab: Continue the lantern sentence', focus: $('lantern-title') }
   });
   render(); announce();
 })();

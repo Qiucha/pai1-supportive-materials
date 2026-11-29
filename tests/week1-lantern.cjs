@@ -87,8 +87,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await page.evaluate(() => document.activeElement.id), 'run-twenty');
   assert.match(await text('#lantern .g-notice'), /average approaches/);
   await fit(); await snapshot('lantern-explore');
-  await click('#lantern [data-a=next-lab]');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'die-title');
+  assert.equal(await page.locator('#lantern [data-a=next-lab]').count(), 0);
   await click('#lantern [data-a=replay]');
   assert.equal(await text('#counts caption'), 'Sample · 0 runs');
   assert.equal(await page.locator('#chances').isChecked(), false);

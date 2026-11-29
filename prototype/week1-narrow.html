@@ -1,0 +1,732 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway (wayfinder ticket #31, map #27):
+     Three narrow-screen (<64rem) layout variants for Week 1's lantern and count-faces labs,
+     switchable via ?variant=A|B|C and the floating bar.
+     Never merged. State lives in memory only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE Week 1 narrow layout (&lt;64rem) · Variants A / B / C</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f6f3eb; --ink: #262b23; --muted: #51594e; --line: #c4c8b9;
+  --panel: #e8edde; --card: #fffdf8; --accent: #38522f; --accent-ink: #fffdf7;
+  --positive: #16665d; --negative: #903e59;
+  --chart-1: #38522f; --chart-2: #16665d; --chart-3: #903e59; --chart-4: #8a5a19;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 16px/1.55 var(--sans);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #1d231e; --ink: #f0f0e8; --muted: #c0c8ba; --line: #5c685c;
+    --panel: #2a352b; --card: #222b23; --accent: #bfd5a9; --accent-ink: #172018;
+    --positive: #8bcfc4; --negative: #edacc0;
+    --chart-1: #bfd5a9; --chart-2: #8bcfc4; --chart-3: #edacc0; --chart-4: #e7c07b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); padding-bottom: 5.5rem; }
+h1, h2 { font-family: var(--serif); margin: 0; line-height: 1.25; }
+p { margin: 0 0 .7rem; }
+button, select {
+  font: inherit; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: .35rem; padding: .28rem .55rem;
+  max-width: 100%;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+.eyebrow { font: 600 .74rem/1.3 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.muted { color: var(--muted); font-size: .88rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .4rem; }
+.data-table { border-collapse: collapse; width: 100%; font-size: .84rem; background: var(--card); border: 1px solid var(--line); border-radius: .4rem; overflow: hidden; }
+.data-table th, .data-table td { padding: .22rem .5rem; border-top: 1px solid var(--line); text-align: left; }
+.data-table thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: .78rem; }
+.data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table caption { text-align: left; font-size: .8rem; color: var(--muted); padding-bottom: .25rem; caption-side: top; }
+
+/* Page shell */
+.lesson-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.lesson-bar .brand { font: 700 1rem/1.2 var(--serif); color: var(--ink); text-decoration: none; }
+.main { max-width: 69rem; margin: 0 auto; padding: 1rem clamp(.65rem, 3vw, 1.5rem) 2rem; display: grid; gap: 1.5rem; }
+.variant-banner {
+  padding: .7rem .9rem; border: 1px dashed var(--accent); border-radius: .5rem;
+  background: var(--panel); font-size: .88rem;
+}
+.variant-banner b { color: var(--accent); }
+.reading { max-width: 62ch; }
+
+/* Shared lab shell: desktop (>=64rem) = one-screen Layout C; narrow (<64rem) = stacked */
+.lab {
+  position: relative;
+  display: grid; gap: .6rem .85rem;
+  padding: .75rem .9rem;
+  border: 1px solid var(--line); border-radius: .6rem; background: var(--panel);
+  font-size: .86rem;
+  scroll-margin-top: 8px;
+}
+.lab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+.lab-head h2 { font-size: 1.05rem; }
+.side { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.stage { border: 1px solid var(--line); border-radius: .45rem; background: var(--card); min-width: 0; }
+
+/* Desktop >= 64rem: exact Layout C one-screen */
+@media (min-width: 64rem) {
+  .lab {
+    height: 640px;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head head" "stage side" "guide guide";
+  }
+  .lab .lab-head { grid-area: head; }
+  .lab .stage { grid-area: stage; position: relative; min-height: 0; display: flex; flex-direction: column; }
+  .lab .side { grid-area: side; min-height: 0; }
+  .lab .strip { grid-area: guide; height: 57px; overflow: hidden; flex-wrap: nowrap; }
+  #lantern .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #lantern .ctrl { position: absolute; z-index: 2; padding: .3rem .45rem;
+    background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line);
+    border-radius: .45rem; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  #rule-select { top: .5rem; left: .5rem; }
+  #chances-toggle { top: .5rem; right: .5rem; }
+  #run-controls { bottom: .5rem; left: .5rem; }
+  #faces .toolbar { display: flex; gap: .8rem; align-items: center; height: 44px; padding: 0 .55rem; border-bottom: 1px solid var(--line); flex: none; }
+  #faces .diagram { position: relative; flex: 1; min-height: 0; }
+  #die-grid { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+}
+
+/* Narrow < 64rem: stacked, scrollable, sticky guide strip */
+@media (max-width: 63.99rem) {
+  .lab {
+    height: auto; overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+    padding: .65rem;
+  }
+  .lab .stage { display: flex; flex-direction: column; overflow: hidden; }
+  .lab .diagram-wrap { width: 100%; padding: .25rem; }
+  #branch-tree { display: block; width: 100%; height: auto; aspect-ratio: 640 / 440; }
+  #die-grid { display: block; width: 100%; height: auto; aspect-ratio: 480 / 410; }
+  .ctrl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; padding: .45rem .55rem; background: color-mix(in srgb, var(--panel) 55%, var(--card)); }
+  .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+  .ctrl label { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-weight: 600; font-size: .84rem; }
+
+  /* ===== VARIANT A: Split around diagram (controls docked above & below SVG) ===== */
+  body[data-variant="A"] #lantern .stage { display: flex; flex-direction: column; }
+  body[data-variant="A"] #lantern .top-bar { order: 1; border-bottom: 1px solid var(--line); }
+  body[data-variant="A"] #lantern .diagram-wrap { order: 2; }
+  body[data-variant="A"] #lantern .bot-bar { order: 3; border-top: 1px solid var(--line); justify-content: flex-start; }
+  body[data-variant="A"] #faces .toolbar { order: 1; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .45rem .7rem; padding: .45rem .55rem; }
+  body[data-variant="A"] #faces .diagram { order: 2; padding: .2rem; }
+
+  /* ===== VARIANT B: Unified control bar on top ===== */
+  body[data-variant="B"] #lantern .top-bar { order: 1; border-bottom: 1px solid var(--line); }
+  body[data-variant="B"] #lantern .bot-bar { order: 2; border-bottom: 1px solid var(--line); padding-top: .35rem; }
+  body[data-variant="B"] #lantern .diagram-wrap { order: 3; }
+  body[data-variant="B"] #faces .toolbar { order: 1; border-bottom: 1px solid var(--line); display: grid; gap: .45rem; padding: .5rem .55rem; }
+  body[data-variant="B"] #faces .toolbar .ctrl { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; gap: .4rem; }
+  body[data-variant="B"] #faces .toolbar .ctrl label { display: contents; }
+  body[data-variant="B"] #faces .toolbar select { width: 100%; }
+  body[data-variant="B"] #faces .diagram { order: 2; padding: .2rem; }
+
+  /* ===== VARIANT C: Diagram first, controls below (thumb-friendly) ===== */
+  body[data-variant="C"] #lantern .diagram-wrap { order: 1; }
+  body[data-variant="C"] #lantern .top-bar { order: 2; border-top: 1px solid var(--line); }
+  body[data-variant="C"] #lantern .bot-bar { order: 3; border-top: 1px solid var(--line); }
+  body[data-variant="C"] #faces .diagram { order: 1; padding: .2rem; }
+  body[data-variant="C"] #faces .toolbar { order: 2; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .45rem .7rem; padding: .45rem .55rem; }
+
+  /* Sticky guide strip at bottom of viewport while inside the lab (Q2) */
+  .strip {
+    position: sticky; bottom: 52px; z-index: 15; /* 52px leaves room for the prototype switcher bar */
+    height: auto; overflow: visible;
+    flex-direction: column; align-items: stretch; gap: .4rem;
+    padding: .55rem .65rem;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.16);
+    border-color: var(--accent);
+  }
+  .strip .strip-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .6rem; }
+  .strip .chips { flex-wrap: wrap; white-space: normal; }
+  .strip .btns { justify-content: flex-end; }
+  .strip .free { flex-direction: column; align-items: stretch; gap: .45rem; }
+  .strip .free-btns { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+}
+
+/* Readouts & diagrams */
+#latest, #compare { margin: 0; padding: .45rem .6rem; line-height: 1.45; }
+#latest .factors, #compare .before { color: var(--muted); font-size: .82rem; }
+#compare .after { font-weight: 700; }
+#counts tr.hit th, #counts tr.hit td { font-weight: 700; }
+#count-note, #status-l, #relation, #status-f { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.35; }
+#status-l, #relation { color: var(--ink); }
+
+/* Lantern SVG */
+.edge { stroke: var(--line); stroke-width: 2; fill: none; }
+.edge.on { stroke: var(--accent); stroke-width: 4.5; }
+.node rect { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.node.on rect { stroke: var(--accent); stroke-width: 3; }
+.node text { font: 600 15px var(--sans); fill: var(--ink); dominant-baseline: middle; }
+.elabel { font: 13px var(--sans); fill: var(--muted); dominant-baseline: middle; }
+.elabel.on { fill: var(--accent); font-weight: 700; }
+.chance { font: 700 14px var(--sans); fill: var(--positive); dominant-baseline: middle; }
+.root text { font: italic 17px var(--serif); }
+
+/* Die SVG */
+.set-e { fill: var(--chart-2); fill-opacity: .1; stroke: var(--chart-2); stroke-width: 2.5; }
+.set-f { fill: var(--chart-3); fill-opacity: .1; stroke: var(--chart-3); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.set-label { font: 700 18px var(--sans); fill: var(--ink); text-anchor: middle; }
+.set-label-e { fill: var(--chart-2); }
+.set-label-f { fill: var(--chart-3); }
+.set-note { font: 15px var(--sans); fill: var(--muted); text-anchor: middle; }
+.die-body { fill: #fffdf8; stroke: #262b23; stroke-width: 2; }
+.die-pip { fill: #262b23; }
+.die.ruled-out .die-face { opacity: .45; }
+.die-strike { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+
+/* Guide strip shared */
+.strip {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--card);
+}
+.strip .count { font-size: .74rem; color: var(--muted); white-space: nowrap; font-family: var(--mono); }
+.strip .chips { display: inline-flex; gap: .3rem; align-items: center; }
+.strip .chips .ask { color: var(--chart-4); font-weight: 700; font-size: .82rem; }
+.strip .chips button { padding: .15rem .6rem; font-size: .82rem; border-radius: 999px; }
+.strip .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .text { margin: 0; flex: 1; min-width: 0; line-height: 1.35; font-size: .86rem; }
+.strip .btns { display: flex; gap: .35rem; flex: none; }
+.strip .btns .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .free { display: flex; align-items: center; gap: .7rem; width: 100%; }
+.strip .free .words { flex: 1; min-width: 0; font-size: .84rem; line-height: 1.35; }
+.strip .free .open { color: var(--muted); margin-top: .15rem; }
+.strip [hidden] { display: none !important; }
+
+/* Highlight, dim, pulsing amber target & tag */
+.lab.guided .piece { transition: opacity .2s; }
+.lab.guided .piece.dim { opacity: .4; }
+.lab.guided .piece.spot { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .4rem; }
+.lab.guided .piece.act { outline: 3px solid var(--chart-4); outline-offset: 3px; border-radius: .4rem; animation: ring 1.4s ease-out infinite; }
+.tag {
+  position: absolute; z-index: 25; padding: .18rem .55rem; font: 800 .86rem/1.2 var(--sans);
+  pointer-events: none; background: var(--chart-4); color: var(--card);
+  border-radius: .4rem; box-shadow: 0 3px 10px rgba(0,0,0,.3); animation: bob .9s ease-in-out infinite;
+  white-space: nowrap;
+}
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-4) 55%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .lab.guided .piece { transition: none; }
+  .tag, .lab.guided .piece.act { animation: none !important; }
+  .lab.guided .piece.act { box-shadow: 0 0 0 5px color-mix(in srgb, var(--chart-4) 35%, transparent); }
+}
+
+/* Floating prototype variant switcher (always distinct from the page) */
+.proto-switcher {
+  position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 99;
+  display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .3rem .55rem;
+  max-width: calc(100vw - 12px);
+  background: #161816; color: #f5f5f0; border: 1px solid #444; border-radius: 999px;
+  font: 600 11.5px/1.2 var(--sans); box-shadow: 0 6px 20px rgba(0,0,0,.4); white-space: nowrap;
+}
+.proto-switcher button {
+  background: #2c302c; color: #fff; border: 1px solid #555; padding: .16rem .45rem;
+  border-radius: 999px; font-size: 11.5px;
+}
+.proto-switcher .vlabel { padding: 0 .15rem; color: #e7c07b; }
+.proto-switcher .vsize { color: #9eb; font-family: var(--mono); font-size: 10.5px; }
+</style>
+</head>
+<body data-variant="A">
+<header class="lesson-bar">
+  <div><span class="brand">Probability for AI</span> <span class="eyebrow">· PROTOTYPE Week 1 &lt;64rem</span></div>
+  <div class="muted" id="vp-note">Resize window below 1024px (e.g. 390px phone or 768px tablet)</div>
+</header>
+
+<main class="main">
+  <div class="variant-banner" id="variant-desc"></div>
+
+  <section class="reading">
+    <p class="eyebrow">Week 1 · Interactive 1</p>
+    <h1>Continue the lantern sentence</h1>
+    <p class="muted">Scroll down to see auto-open work even when the stacked lab is taller than the screen. Use the switcher at the bottom (or ← / → keys) to compare Variants A, B, and C.</p>
+  </section>
+
+  <!-- ==================== LAB 1: LANTERN ==================== -->
+  <section class="lab" id="lantern" aria-labelledby="lantern-title">
+    <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="lantern-title">Continue the lantern sentence</h2></div>
+
+    <div class="stage">
+      <div class="ctrl-bar top-bar">
+        <div id="rule-select" class="ctrl piece">
+          <label>Selection rule
+            <select id="rule">
+              <option value="sample">Sample</option>
+              <option value="highest">Pick the highest</option>
+            </select>
+          </label>
+        </div>
+        <div id="chances-toggle" class="ctrl piece">
+          <label><input type="checkbox" id="chances"> Show continuation chances</label>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="branch-tree" class="piece" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </div>
+
+      <div class="ctrl-bar bot-bar">
+        <div id="run-controls" class="ctrl piece">
+          <button type="button" id="run-one">Run 1</button>
+          <button type="button" id="run-twenty">Run 20</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div id="latest" class="card piece"></div>
+      <table id="counts" class="data-table piece">
+        <caption></caption>
+        <thead><tr><th scope="col">Continuation</th><th scope="col" class="num">Count</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="count-note" class="piece"></p>
+      <p id="status-l" class="piece" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="strip" id="strip-l" role="region" aria-label="Lantern lab guide">
+      <div class="strip-top">
+        <span class="count"></span>
+        <span class="chips piece" id="chips-l"></span>
+      </div>
+      <p class="text"></p>
+      <div class="btns">
+        <button type="button" data-a="back">Back</button>
+        <button type="button" data-a="next">Skip step</button>
+        <button type="button" data-a="skip">Skip guide</button>
+      </div>
+      <div class="free" hidden>
+        <div class="words"><div class="fnotice"></div><div class="open"></div></div>
+        <div class="free-btns">
+          <button type="button" data-a="replay">Replay guide</button>
+          <a href="#faces">Next lab: Count the faces →</a>
+        </div>
+      </div>
+    </div>
+    <div class="tag" id="tag-l" aria-hidden="true" hidden>▼ here</div>
+  </section>
+
+  <section class="reading">
+    <p class="eyebrow">Week 1 · Interactive 2</p>
+    <h2>Count the faces that remain</h2>
+    <p class="muted">Event E is what we ask about; event F, an even roll, is fixed. Given an event, count only the faces it leaves.</p>
+  </section>
+
+  <!-- ==================== LAB 2: COUNT FACES ==================== -->
+  <section class="lab" id="faces" aria-labelledby="faces-title">
+    <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="faces-title">Count the faces that remain</h2></div>
+
+    <div class="stage">
+      <div class="toolbar ctrl-bar">
+        <div id="event-select" class="ctrl piece">
+          <label>Event E
+            <select id="event">
+              <option value="six">Roll a six</option>
+              <option value="three">Roll a multiple of three</option>
+              <option value="odd">Roll an odd number</option>
+              <option value="four">Roll a 1, 2, 3, or 4</option>
+            </select>
+          </label>
+        </div>
+        <div id="given-select" class="ctrl piece">
+          <label>Given
+            <select id="given">
+              <option value="all">Nothing (all six faces)</option>
+              <option value="even">F: even</option>
+              <option value="odd">Not F: odd</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <svg id="die-grid" class="piece" viewBox="0 0 480 410" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <div class="side">
+      <div id="compare" class="card piece"></div>
+      <table id="rows" class="data-table piece">
+        <caption>Out of all six faces</caption>
+        <tbody></tbody>
+      </table>
+      <p id="relation" class="piece"></p>
+      <p id="status-f" class="piece" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="strip" id="strip-f" role="region" aria-label="Count-faces lab guide">
+      <div class="strip-top">
+        <span class="count"></span>
+        <span class="chips piece" id="chips-f"></span>
+      </div>
+      <p class="text"></p>
+      <div class="btns">
+        <button type="button" data-a="back">Back</button>
+        <button type="button" data-a="next">Skip step</button>
+        <button type="button" data-a="skip">Skip guide</button>
+      </div>
+      <div class="free" hidden>
+        <div class="words"><div class="fnotice"></div><div class="open"></div></div>
+        <div class="free-btns">
+          <button type="button" data-a="replay">Replay guide</button>
+        </div>
+      </div>
+    </div>
+    <div class="tag" id="tag-f" aria-hidden="true" hidden>▼ here</div>
+  </section>
+</main>
+
+<div class="proto-switcher" role="region" aria-label="Prototype variant switcher">
+  <button type="button" id="v-prev" aria-label="Previous variant">←</button>
+  <span class="vlabel" id="v-label">A (Split around diagram)</span>
+  <button type="button" id="v-next" aria-label="Next variant">→</button>
+  <span class="vsize" id="v-size"></span>
+  <button type="button" id="v-reset" title="Reset both guides">Reset</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollBehavior = () => reduced() ? 'auto' : 'smooth';
+
+  // ---------- Variant Switcher ----------
+  const VARIANTS = [
+    { key: 'A', name: 'A · Split', desc: '<b>Variant A — Split around diagram:</b> Lantern docks Rule + Chances above the tree and Run 1 / Run 20 / Reset right below the tree. Count-faces wraps Event E + Given above the die diagram.' },
+    { key: 'B', name: 'B · All top', desc: '<b>Variant B — Unified controls on top:</b> Lantern groups all controls above the tree so you never look above and below. Count-faces stacks Event E and Given full-width (one per row) so long labels never clip.' },
+    { key: 'C', name: 'C · Diagram 1st', desc: '<b>Variant C — Diagram first, controls below:</b> Both labs show the diagram immediately at the top, with controls docked right underneath — within thumb reach and right beside the sticky guide strip.' },
+  ];
+  let vIdx = Math.max(0, VARIANTS.findIndex(v => v.key === (new URLSearchParams(location.search).get('variant') || 'A').toUpperCase()));
+  function applyVariant(i, pushUrl) {
+    vIdx = (i + VARIANTS.length) % VARIANTS.length;
+    const v = VARIANTS[vIdx];
+    document.body.dataset.variant = v.key;
+    $('v-label').textContent = v.name;
+    $('variant-desc').innerHTML = v.desc;
+    if (pushUrl) {
+      const u = new URL(location.href);
+      u.searchParams.set('variant', v.key);
+      history.replaceState(null, '', u);
+    }
+    requestAnimationFrame(() => { lanternGuide.reposition(); facesGuide.reposition(); updateSize(); });
+  }
+  function updateSize() {
+    $('v-size').textContent = `${innerWidth}px`;
+  }
+  $('v-prev').onclick = () => applyVariant(vIdx - 1, true);
+  $('v-next').onclick = () => applyVariant(vIdx + 1, true);
+  addEventListener('keydown', e => {
+    if (e.target.closest('input,select,textarea,[contenteditable]')) return;
+    if (e.key === 'ArrowLeft') applyVariant(vIdx - 1, true);
+    else if (e.key === 'ArrowRight') applyVariant(vIdx + 1, true);
+  });
+  addEventListener('resize', () => { updateSize(); lanternGuide.reposition(); facesGuide.reposition(); });
+
+  // ---------- Reusable Guide Engine (with Q2 sticky, Q4 tall-lab auto-open, Q5 clamped tag + scroll target) ----------
+  function makeGuide({ lab, strip, tag, chipsEl, script, onStart }) {
+    const q = s => strip.querySelector(s);
+    const G = { i: -1, done: [], choice: [], finished: false, seen: false };
+
+    function setupMet(st) { return !st.setup || st.setup(); }
+    function activeTargetId(st) {
+      if (G.done[G.i]) return null;
+      if (st.predict && !G.choice[G.i]) return chipsEl.id;
+      return setupMet(st) ? st.target : st.setupTarget;
+    }
+    function placeTag(id) {
+      lab.querySelectorAll('.piece.act').forEach(p => p.classList.remove('act'));
+      if (!id) { tag.hidden = true; return; }
+      const el = $(id);
+      if (!el) { tag.hidden = true; return; }
+      el.classList.add('act');
+      tag.hidden = false;
+      const L = lab.getBoundingClientRect(), A = el.getBoundingClientRect(), T = tag.getBoundingClientRect();
+      // Q5: Clamp horizontally inside lab width so tag never overflows sideways
+      const rawLeft = A.left - L.left + 8;
+      const clampedLeft = Math.max(6, Math.min(rawLeft, L.width - T.width - 6));
+      const top = Math.max(4, A.top - L.top - T.height - 6);
+      tag.style.left = clampedLeft + 'px';
+      tag.style.top = top + 'px';
+    }
+    function scrollTargetIfOffscreen(id) {
+      if (!id || id === chipsEl.id) return;
+      const el = $(id);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const stripH = strip.getBoundingClientRect().height || 0;
+      const visibleTop = 8;
+      const visibleBot = innerHeight - stripH - 64;
+      if (r.top < visibleTop || r.bottom > visibleBot) {
+        el.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+      }
+    }
+    function noticeText(st) {
+      const c = G.choice[script.steps.indexOf(st)];
+      return (st.predict && c ? `You said ${c}${c === st.predict.answer ? ' ✓' : ''}. ` : '') + st.notice;
+    }
+    function paint(stepChanged) {
+      if (G.i < 0) return;
+      const st = script.steps[G.i], d = G.done[G.i];
+      q('.free').hidden = true;
+      ['.strip-top', '.text', '.btns'].forEach(s => q(s).hidden = false);
+      q('.count').textContent = `Step ${G.i + 1}/${script.steps.length}`;
+      if (st.predict && !d) {
+        chipsEl.innerHTML = `<span class="ask">Choose one:</span> <span>${st.predict.q}</span> ` +
+          st.predict.choices.map(c => `<button type="button" data-chip="${c}" aria-pressed="${G.choice[G.i] === c}">${c}</button>`).join('');
+        chipsEl.hidden = false;
+      } else {
+        chipsEl.innerHTML = '';
+        chipsEl.hidden = true;
+      }
+      const met = setupMet(st);
+      q('.text').innerHTML = d ? '<b>' + noticeText(st) + '</b>' : (met ? st.text : st.setupText);
+      q('[data-a=back]').disabled = G.i === 0;
+      const nx = q('[data-a=next]');
+      nx.textContent = d ? 'Next' : 'Skip step';
+      nx.classList.toggle('primary', d);
+
+      const all = [...lab.querySelectorAll('.piece')];
+      all.forEach(p => {
+        if (p === chipsEl) { p.classList.remove('dim', 'spot'); return; }
+        const on = st.highlight.includes(p.id) || (!met && p.id === st.setupTarget);
+        p.classList.toggle('dim', !on);
+        p.classList.toggle('spot', on);
+      });
+      const tid = activeTargetId(st);
+      if (stepChanged) scrollTargetIfOffscreen(tid);
+      requestAnimationFrame(() => placeTag(tid));
+    }
+    function show(n) { G.i = n; lab.classList.add('guided'); paint(true); }
+    function start() {
+      onStart();
+      G.done = script.steps.map(() => false);
+      G.choice = script.steps.map(() => null);
+      G.finished = false; G.seen = true;
+      lab.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+      show(0);
+    }
+    function finish() {
+      const last = script.steps[script.steps.length - 1];
+      G.i = -1; G.finished = true; G.seen = true;
+      lab.classList.remove('guided');
+      lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act'));
+      ['.strip-top', '.text', '.btns'].forEach(s => q(s).hidden = true);
+      q('.free').hidden = false;
+      q('.fnotice').textContent = G.done[script.steps.length - 1] ? noticeText(last) : 'Explore freely: every control is yours.';
+      q('.open').textContent = script.open;
+      tag.hidden = true;
+    }
+    strip.addEventListener('click', e => {
+      const chip = e.target.closest('[data-chip]');
+      if (chip) { G.choice[G.i] = chip.dataset.chip; paint(true); return; }
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'back' && G.i > 0) show(G.i - 1);
+      else if (a === 'next') { if (G.i === script.steps.length - 1) finish(); else show(G.i + 1); }
+      else if (a === 'skip') finish();
+      else if (a === 'replay') { start(); q('[data-a=next]').focus(); }
+    });
+    addEventListener('scroll', () => {
+      if (G.i >= 0) placeTag(activeTargetId(script.steps[G.i]));
+    }, { passive: true });
+
+    // Q4: Auto-open when >=90% of lab is visible OR lab covers >=55% of viewport height
+    new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (G.seen || G.i >= 0) return;
+        const visH = en.intersectionRect.height;
+        const coversViewport = visH >= innerHeight * 0.55;
+        if (en.intersectionRatio >= 0.9 || coversViewport) { G.seen = true; start(); }
+      });
+    }, { threshold: [0.3, 0.5, 0.7, 0.9] }).observe(lab);
+
+    // Initialize strip in idle state until auto-open fires
+    ['.strip-top', '.text', '.btns'].forEach(s => q(s).hidden = true);
+    q('.free').hidden = false;
+    q('.fnotice').textContent = 'Guide ready.';
+    q('.open').textContent = 'Scroll this lab into view (or tap Replay guide) to start.';
+
+    return {
+      event(ev) {
+        if (G.i < 0) return;
+        const st = script.steps[G.i];
+        if (!G.done[G.i] && setupMet(st) && st.done(ev)) {
+          G.done[G.i] = true;
+          if (G.i === script.steps.length - 1) { finish(); return; }
+        }
+        paint(false);
+      },
+      reposition() { if (G.i >= 0) placeTag(activeTargetId(script.steps[G.i])); },
+      reset() {
+        G.seen = false; G.finished = false; G.i = -1;
+        lab.classList.remove('guided');
+        lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act'));
+        tag.hidden = true;
+        start();
+      }
+    };
+  }
+
+  // ---------- LAB 1: LANTERN ----------
+  const words = ['warm', 'faint', 'steady'], first = [0.5, 0.3, 0.2], glow = [0.75, 0.4, 0.55];
+  const pct = p => (Math.round(p * 1000) / 10) + '%';
+  const SL = { rule: 'sample', runs: 0, counts: [0,0,0,0,0,0], latest: null, chancesShown: false };
+  const Y1 = [120, 220, 320], X0 = 80, X1 = 275, X2 = 445;
+  function renderLantern() {
+    const L = SL.latest; let s = '';
+    s += `<g class="node root"><text x="${X0 - 58}" y="220">The lantern cast a</text></g>`;
+    words.forEach((w, a) => {
+      const on = L && L.a === a;
+      s += `<path class="edge${on ? ' on' : ''}" d="M${X0 + 92} 220 C ${X0 + 140} 220, ${X1 - 80} ${Y1[a]}, ${X1 - 36} ${Y1[a]}"/>`;
+      s += `<text class="elabel${on ? ' on' : ''}" x="${(X0 + X1) / 2 + 30}" y="${(220 + Y1[a]) / 2 - 10}">${pct(first[a])}</text>`;
+      s += `<g class="node${on ? ' on' : ''}"><rect x="${X1 - 36}" y="${Y1[a] - 16}" width="76" height="32" rx="6"/><text x="${X1 - 26}" y="${Y1[a] + 1}">${w}</text></g>`;
+      [0, 1].forEach(b => {
+        const y = Y1[a] + (b ? 24 : -24), pOn = on && L.b === b, p = b ? 1 - glow[a] : glow[a];
+        s += `<path class="edge${pOn ? ' on' : ''}" d="M${X1 + 40} ${Y1[a]} C ${X1 + 90} ${Y1[a]}, ${X2 - 70} ${y}, ${X2 - 26} ${y}"/>`;
+        s += `<text class="elabel${pOn ? ' on' : ''}" x="${X2 - 92}" y="${y + (b ? 9 : -9)}">${pct(p)}</text>`;
+        s += `<g class="node${pOn ? ' on' : ''}"><rect x="${X2 - 26}" y="${y - 12}" width="66" height="24" rx="5"/><text x="${X2 - 18}" y="${y + 1}" style="font-size:13px">${b ? 'light' : 'glow'}</text></g>`;
+        if (SL.chancesShown) s += `<text class="chance" x="${X2 + 50}" y="${y + 1}">${words[a]} ${b ? 'light' : 'glow'} ${pct(first[a] * p)}</text>`;
+      });
+    });
+    $('branch-tree').innerHTML = s;
+    const rn = SL.rule === 'sample' ? 'Sample' : 'Pick the highest';
+    $('latest').innerHTML = L ? `The lantern cast a ${words[L.a]} ${L.b ? 'light' : 'glow'}.<div class="factors">${words[L.a]} ${pct(first[L.a])} · then ${L.b ? 'light' : 'glow'} ${pct(L.b ? 1 - glow[L.a] : glow[L.a])}</div>` : 'No run yet. Press Run 1.<div class="factors">&nbsp;</div>';
+    $('counts').tBodies[0].innerHTML = SL.counts.map((c, i) => `<tr class="${L && L.a * 2 + L.b === i ? 'hit' : ''}"><th scope="row">${words[i >> 1]} ${i % 2 ? 'light' : 'glow'}</th><td class="num">${c} / ${SL.runs}</td></tr>`).join('');
+    $('counts').caption.textContent = `${rn} · ${SL.runs} runs`;
+    $('count-note').textContent = SL.rule === 'sample' ? "Counts are results of runs, not the assistant's probabilities." : 'Pick the highest always gives warm glow.';
+    $('status-l').textContent = `${rn}. ${SL.runs} runs.` + (L ? ` Latest: ${words[L.a]} ${L.b ? 'light' : 'glow'}.` : '');
+    $('rule').value = SL.rule; $('chances').checked = SL.chancesShown;
+  }
+  function clearLantern() { SL.counts = [0,0,0,0,0,0]; SL.runs = 0; SL.latest = null; }
+  function runLantern(n) {
+    const picks = [];
+    for (let i = 0; i < n; i++) {
+      let a = 0, b = 0;
+      if (SL.rule === 'sample') { const d = Math.random(); a = d < first[0] ? 0 : d < first[0] + first[1] ? 1 : 2; b = Math.random() < glow[a] ? 0 : 1; }
+      SL.counts[a * 2 + b]++; SL.runs++; SL.latest = { a, b }; picks.push(a);
+    }
+    renderLantern(); lanternGuide.event({ type: 'run', n, rule: SL.rule, picks });
+  }
+  $('run-one').onclick = () => runLantern(1);
+  $('run-twenty').onclick = () => runLantern(20);
+  $('reset').onclick = () => { clearLantern(); renderLantern(); lanternGuide.event({ type: 'reset' }); };
+  $('rule').onchange = e => { SL.rule = e.target.value; clearLantern(); renderLantern(); lanternGuide.event({ type: 'rule' }); };
+  $('chances').onchange = e => { SL.chancesShown = e.target.checked; renderLantern(); lanternGuide.event({ type: 'chances' }); };
+
+  const lanternGuide = makeGuide({
+    lab: $('lantern'), strip: $('strip-l'), tag: $('tag-l'), chipsEl: $('chips-l'),
+    onStart() { SL.rule = 'sample'; SL.chancesShown = false; clearLantern(); renderLantern(); },
+    script: {
+      steps: [
+        { id: 'sample-run', text: 'Press Run 1 until the tree picks a first word other than warm.', target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
+          done: e => e.type === 'run' && e.rule === 'sample' && e.picks.some(a => a > 0),
+          notice: 'Sample picked a less likely word. It draws at random, weighted by the branch chances.' },
+        { id: 'highest', setup: () => SL.rule === 'highest', setupTarget: 'rule-select', setupText: 'First, choose Pick the highest.',
+          predict: { q: 'Pick the highest, 20 runs?', choices: ['All warm glow', 'A mix'], answer: 'All warm glow' },
+          text: 'Press Run 20. Watch the counts.', target: 'run-controls', highlight: ['run-controls', 'counts'],
+          done: e => e.type === 'run' && e.n === 20 && e.rule === 'highest',
+          notice: '20 of 20 are warm glow: it takes the top word at each step, every run.' },
+        { id: 'multiply', predict: { q: 'Which ending has the larger chance?', choices: ['Warm light', 'Faint light'], answer: 'Faint light' },
+          text: 'Tick Show continuation chances.', target: 'chances-toggle', highlight: ['chances-toggle', 'branch-tree'],
+          done: e => e.type === 'chances' && SL.chancesShown,
+          notice: 'Faint light 18% beats warm light 12.5%: multiply along the path, and light is likelier after faint.' },
+        { id: 'batch', setup: () => SL.rule === 'sample', setupTarget: 'rule-select', setupText: 'First, choose Sample.',
+          text: 'Press Run 20. Compare warm glow’s count with 7.5.', target: 'run-controls', highlight: ['run-controls', 'counts', 'branch-tree'],
+          done: e => e.type === 'run' && e.n === 20 && e.rule === 'sample',
+          notice: "One batch's counts. 20 × chance is the average over many batches: 7.5 for warm glow." },
+      ],
+      open: "Reset and Run 20 a few times. How far does warm glow's count stray from 7.5?",
+    }
+  });
+
+  // ---------- LAB 2: COUNT FACES ----------
+  const EVENTS = { six: [6], three: [3, 6], odd: [1, 3, 5], four: [1, 2, 3, 4] };
+  const GIVEN = { all: [1,2,3,4,5,6], even: [2,4,6], odd: [1,3,5] };
+  const GIVEN_NAME = { all: 'nothing', even: 'F (even)', odd: 'not F (odd)' };
+  const facesArr = [1,2,3,4,5,6];
+  const SF = { event: 'six', given: 'all' };
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const frac = (n, d) => n === 0 ? '0' : n === d ? '1' : (n / gcd(n, d)) + '/' + (d / gcd(n, d));
+  const countStr = (n, d) => `${n} of ${d} = ${frac(n, d)}`;
+  function dieSvg(n, x, y, possible) {
+    const P = [[], [[0,0]], [[-12,-12],[12,12]], [[-12,-12],[0,0],[12,12]], [[-12,-12],[12,-12],[-12,12],[12,12]], [[-12,-12],[12,-12],[0,0],[-12,12],[12,12]], [[-12,-12],[12,-12],[-12,0],[12,0],[-12,12],[12,12]]];
+    const pips = P[n].map(p => `<circle class="die-pip" cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('');
+    return `<g class="die${possible ? '' : ' ruled-out'}" transform="translate(${x} ${y})"><g class="die-face"><rect class="die-body" x="-23" y="-23" width="46" height="46" rx="7"/>${pips}</g>${possible ? '' : '<path class="die-strike" d="M-25 25 L25 -25"/>'}</g>`;
+  }
+  function renderFaces() {
+    const E = EVENTS[SF.event], G = GIVEN[SF.given], inE = n => E.includes(n), even = n => n % 2 === 0;
+    const regions = [[],[],[],[]];
+    facesArr.forEach(n => regions[inE(n) ? (even(n) ? 1 : 0) : (even(n) ? 2 : 3)].push(n));
+    const dice = regions.map((r, i) => r.map((n, j) => {
+      const x = i === 3 ? 240 + (j - (r.length - 1) / 2) * 60 : [100, 240, 380][i];
+      const y = i === 3 ? 375 : 200 + (j - (r.length - 1) / 2) * 60;
+      return dieSvg(n, x, y, G.includes(n));
+    }).join('')).join('');
+    $('die-grid').innerHTML = `<text x="240" y="24" class="set-note">S · all six faces</text><circle cx="170" cy="180" r="140" class="set-e"/><circle cx="310" cy="180" r="140" class="set-f"/><text x="100" y="80" class="set-label set-label-e">E</text><text x="380" y="80" class="set-label set-label-f">F · even</text><text x="240" y="109" class="set-note">E and F</text><text x="240" y="127" class="set-note">both</text><text x="100" y="103" class="set-note">E only</text><text x="380" y="103" class="set-note">F only</text><text x="240" y="340" class="set-note">Neither</text>` + dice;
+    const k = G.filter(inE).length;
+    $('compare').innerHTML = `<div class="before">Chance of E: ${countStr(E.length, 6)}</div><div class="after">${SF.given === 'all' ? 'Given nothing: still ' + countStr(E.length, 6) : 'Given ' + GIVEN_NAME[SF.given] + ': ' + countStr(k, G.length)}</div>`;
+    const both = E.filter(even).length, either = facesArr.filter(n => inE(n) || even(n)).length;
+    $('rows').tBodies[0].innerHTML = [['E', E.length], ['Not E', 6 - E.length], ['E and F (both)', both], ['E or F', either], ['F', 3]]
+      .map(([l, c]) => `<tr><th scope="row">${l}</th><td class="num">${countStr(c, 6)}</td></tr>`).join('');
+    if (SF.given === 'all') $('relation').innerHTML = 'Choose a given event to compare E with it.';
+    else {
+      const gName = SF.given === 'even' ? 'F' : 'not F', share = G.filter(inE);
+      const same = frac(k, G.length) === frac(E.length, 6);
+      $('relation').innerHTML = (share.length ? `E and ${gName} share ${share.length === 1 ? 'face' : 'faces'} ${share.join(', ')}. ` : `E and ${gName} share no faces. `) +
+        (same ? `Independent: given ${gName}, E stays ${frac(k, G.length)}.` : `Dependent: given ${gName}, E goes ${frac(E.length, 6)} → ${frac(k, G.length)}.`);
+    }
+    $('status-f').textContent = `Given ${GIVEN_NAME[SF.given]}: ${SF.given === 'all' ? countStr(E.length, 6) : `${k} of ${G.length} faces left = ${frac(k, G.length)}`}.`;
+    $('event').value = SF.event; $('given').value = SF.given;
+  }
+  $('event').onchange = e => { SF.event = e.target.value; renderFaces(); facesGuide.event({ type: 'event' }); };
+  $('given').onchange = e => { SF.given = e.target.value; renderFaces(); facesGuide.event({ type: 'given' }); };
+
+  const facesGuide = makeGuide({
+    lab: $('faces'), strip: $('strip-f'), tag: $('tag-f'), chipsEl: $('chips-f'),
+    onStart() { SF.event = 'six'; SF.given = 'all'; renderFaces(); },
+    script: {
+      steps: [
+        { id: 'given-even', predict: { q: 'Given an even roll, a six?', choices: ['Stays 1/6', 'Becomes 1/3'], answer: 'Becomes 1/3' },
+          text: "Last lab, a word's chance hung on the word before. Set Given to F: even.",
+          target: 'given-select', highlight: ['given-select', 'die-grid', 'compare'],
+          done: e => e.type === 'given' && SF.given === 'even',
+          notice: 'Odd faces are crossed out. A six is 1 of the 3 faces left: 1/6 became 1/3.' },
+        { id: 'three', setup: () => SF.given === 'even', setupTarget: 'given-select', setupText: 'First, set Given to F: even.',
+          predict: { q: 'Given F, a multiple of three?', choices: ['Changes', 'Stays 1/3'], answer: 'Stays 1/3' },
+          text: 'Set Event E to Roll a multiple of three.',
+          target: 'event-select', highlight: ['event-select', 'die-grid', 'compare', 'relation'],
+          done: e => e.type === 'event' && SF.event === 'three',
+          notice: "1 of 3 faces left, same as 2 of 6. F doesn't change E's chance: they're independent." },
+        { id: 'odd', setup: () => SF.given === 'even', setupTarget: 'given-select', setupText: 'First, set Given to F: even.',
+          predict: { q: 'Odd and even share no face. Independent?', choices: ['Yes', 'No'], answer: 'No' },
+          text: 'Set Event E to Roll an odd number.',
+          target: 'event-select', highlight: ['event-select', 'die-grid', 'compare', 'relation'],
+          done: e => e.type === 'event' && SF.event === 'odd',
+          notice: "0 of 3: given F, E can't happen. Here, sharing no faces makes them dependent, not independent." },
+      ],
+      open: 'Try Roll a 1, 2, 3, or 4 with each Given. Does knowing even or odd ever change its chance?',
+    }
+  });
+
+  $('v-reset').onclick = () => { lanternGuide.reset(); facesGuide.reset(); };
+  renderLantern(); renderFaces(); applyVariant(vIdx, false);
+})();
+</script>
+</body>
+</html>

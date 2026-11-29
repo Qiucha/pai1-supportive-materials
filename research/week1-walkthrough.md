@@ -161,6 +161,7 @@ Research for [Where does Week 1 feel rough to a learner who knows the basics but
 
 17. **"Evidence" in headings and the Going deeper title.**
     - **What's rough:** "Count complements, unions, and evidence", "What changes with even evidence?", "What if the evidence has probability zero?".
+    - **Why:** "evidence" is a new term for what the lab will call a given event.
     - **Fixed by spec?** Yes, by the rename (scheduled with the count-faces build).
     - **Suggested fix:** none beyond the rename.
 
@@ -182,12 +183,14 @@ Research for [Where does Week 1 feel rough to a learner who knows the basics but
 
 20. **The diagram's labels are about 11px on phone.**
     - **What's rough:** the SVG scales to 324px wide, so "E only", "E ∩ F both", "F only" and "Outside both" render at about 11px.
+    - **Why:** labels that small are hard to read and hard to match to the dice.
     - **Fixed by spec?** No (phone not specified).
     - **Suggested fix:** pass this to [How does Week 1 behave below 1000px wide?][phone].
     - **Screenshot:** `phone-09-die-six-even-viewport.png`.
 
 21. **Labs are long on phone.**
     - **What's rough:** the lantern lab is 1355px tall and the die lab 1519px, so controls and results are 550–990px apart.
+    - **Why:** on phone the learner scrolls between every action and its result.
     - **Fixed by spec?** No. The standing decisions allow labs below about 1000px to stack and scroll, but in the prototypes as they stand, layout C doesn't stack at 390px:
       - the tree shrinks to 210px wide;
       - the side column's text wraps one word per line and clips;
@@ -202,7 +205,7 @@ The map says a finding that an approved script misleads should reopen that spec.
 
 22. **[Spec misleads? Consider reopening the lantern spec] Step 3 asks "Under Sample…" while the rule still says Pick the highest.**
     - **What's rough:** step 2 leaves the rule on Pick the highest. Step 3 asks "Under Sample, which is likelier?" and has no setup, so the Selection rule control still reads "Pick the highest". The counts also still show 20/20 warm glow (`proto-desktop-lantern-s3-done.png`). Step 4 only then switches back to Sample.
-    - **Why:** a beginner may think they must switch to Sample first, or may read the 20/20 warm glow beside the tree as an answer to "which is likelier".
+    - **Why:** a beginner may think they must switch to Sample first, or may read the 20/20 warm glow beside the tree as an answer to "which is likelier". Under Pick the highest, faint light's real chance of coming out is 0. So the tree showing "faint light 18%" next to a 20/20 warm-glow table, with the rule still on Pick the highest, mixes up the model's probability with the chance this rule produces that ending. That cuts against the map's "faithful examples" preference.
     - **Fixed by spec?** No, this is in the spec.
     - **Suggested fix:** either give step 3 the setup `rule = sample` (which clears the counts, so step 4's setup becomes a no-op), or reword the question to be rule-free: "Which ending has the larger chance: warm light or faint light?"
 
@@ -220,6 +223,7 @@ The map says a finding that an approved script misleads should reopen that spec.
 
 25. **[Spec, cosmetic] Labels overlap in the prototype.**
     - **What's rough:** in the lantern tree, the "50%" label sits under the highlighted warm branch. In the faces diagram (current page and prototype), the dashed F circle cuts through "F · even".
+    - **Why:** these are small visual snags, but they make the numbers harder to read.
     - **Fixed by spec?** No (layout detail).
     - **Suggested fix:** nudge the label positions in the build.
     - **Screenshots:** `proto-desktop-lantern-s3-done.png`, `desktop-08-die-start-viewport.png`.

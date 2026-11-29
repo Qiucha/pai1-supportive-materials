@@ -2,7 +2,7 @@
 
 **Lab** — An interactive panel in a lesson where the learner changes inputs with controls and watches the results. A figure with no controls is not a lab, and neither is a check (a pick-then-reveal question). A merged lab combines several of a week's labs into one, with a case or stage switch and one guide.
 
-**Guide** — A short scripted walk through one lab that teaches 1–3 core ideas. It opens on its own the first time the lab is fully on screen, can be skipped or replayed, and ends in explore freely.
+**Guide** — A short scripted walk through one lab that teaches 1–3 core ideas. It opens on its own once, the first time the learner stops on the lab, can be skipped or replayed, and ends in explore freely.
 
 **Step** — One unit of a guide. It highlights the pieces it uses and dims the rest without locking anything, asks for one action on a real control, and ends with a notice. A step is done when the learner causes its target state while the step is showing; a state that was already true does not count. A step may start with a prediction.
 

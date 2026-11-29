@@ -102,7 +102,7 @@
   <div class="side">
     <div id="legend" class="card piece">
       <div><span style="color:var(--chart-1)">■</span> Your batches (solid bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the bars">i</button></div>
-      <div><span style="color:var(--chart-2)">▯</span> Binomial model, n = 10, p = 1/2 (outlines)</div>
+      <div id="legend-model"><span style="color:var(--chart-2)">▯</span> Binomial model, n = 10, p = 1/2 (outlines)</div><div id="legend-hidden" class="muted">▯ Model outlines hidden</div>
       <div popover id="tip-legend" class="info-pop">A solid bar shows the share of your batches with that many even rolls. An outline shows the model's chance of that count: C(10, k)·(1/2)^10. Both use the same scale. A finite sample need not match the model exactly.</div>
     </div>
     <p id="batches" class="piece"></p>
@@ -159,6 +159,7 @@
     $('batches').textContent = S.batches ? `${S.batches} ${S.batches === 1 ? 'batch' : 'batches'} of 10 rolls` : 'No batches yet';
     $('gap').innerHTML = (!S.model ? 'Average gap between bars and outlines: show the model outlines to measure it.' : S.batches ? `Average gap between bars and outlines: <span class="num">${gap().toFixed(1)} points</span>` : 'Average gap between bars and outlines: roll a batch to measure it.') +
       `<button type="button" class="info" popovertarget="tip-gap" aria-label="About the gap">i</button>`;
+    $('legend-model').hidden = !S.model; $('legend-hidden').hidden = S.model; // the legend would give away step 1's answer
     proto();
   }
   function announce(t) { $('status').textContent = t; }
@@ -180,11 +181,11 @@
   const SCRIPT = {
     steps: [
       { id: 'model', setups: [[() => !S.model, 'show-model', 'First, turn off Show model outlines.']],
-        predict: { q: "Where will the model's bars peak?", choices: ['At 5, balanced', 'Lopsided'], answer: 'At 5, balanced' },
+        predict: { q: 'Counting evens in 10 rolls: which model?', choices: ['Bernoulli', 'Binomial'], answer: 'Binomial' },
         text: 'Each roll is even with chance 1/2. Turn on Show model outlines.',
         target: 'show-model', highlight: ['show-model', 'chart', 'legend'],
         done: e => e.type === 'model' && S.model,
-        notice: 'The outlines peak at 5 and mirror around it: with p = 1/2, neither side is favored.' },
+        notice: "A count over 10 rolls is Binomial; one roll's yes or no is Bernoulli. It peaks at 5, balanced." },
       { id: 'one-batch', setups: [MODEL_ON, NO_BATCHES],
         predict: { q: "How tall is one batch's bar?", choices: ['Near its outline', '100%'], answer: '100%' },
         text: 'Each batch rolls a die 10 times and counts the even rolls. Press Roll 1 batch.',

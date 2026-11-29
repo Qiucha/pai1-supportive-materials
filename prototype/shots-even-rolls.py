@@ -15,7 +15,7 @@ with sync_playwright() as p:
   pg.goto(f'{base}/prototype/week2-even-rolls.html'); pg.keyboard.press('h')
   pg.evaluate("document.querySelector('#evens').scrollIntoView({block:'center'})"); pg.wait_for_timeout(1200)
   def snap(n): pg.evaluate("scrollTo(0, document.querySelector('#evens').getBoundingClientRect().top + scrollY - 6)"); pg.wait_for_timeout(100); print(n, json.dumps(pg.evaluate(FIT))); pg.screenshot(path=f'{shots}/evens-{n}.png')
-  snap('m-predict'); pg.click('[data-chip="At 5, balanced"]'); snap('m'); pg.check('#model-on'); snap('m-done'); pg.click('.strip [data-a=next]')
+  snap('m-predict'); pg.click('[data-chip="Binomial"]'); snap('m'); pg.check('#model-on'); snap('m-done'); pg.click('.strip [data-a=next]')
   snap('s1-predict'); pg.click('[data-chip="100%"]'); snap('s1')
   pg.click('#roll-one'); snap('s1-done'); pg.click('.strip [data-a=next]')
   pg.click('[data-chip="Close, not exactly"]'); snap('s2')

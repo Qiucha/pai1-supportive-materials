@@ -68,7 +68,7 @@
   // Approved lantern script, with the Week 1 polish amendments.
   const SCRIPT = {
     steps: [
-      { id: 'sample-run', text: 'Press Run 1 until the tree picks a first word other than warm.', target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
+      { id: 'sample-run', text: "A word's chance can depend on the word before it, too. Press Run 1 until the tree picks a first word other than warm.", target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
         done: e => e.type === 'run' && e.rule === 'sample' && e.picks.some(a => a > 0),
         notice: 'Sample picked a less likely word. It draws at random, weighted by the branch chances.' },
       { id: 'highest', setup: () => S.rule === 'highest', setupTarget: 'rule-select', setupText: 'First, choose Pick the highest.',
@@ -93,8 +93,7 @@
       S.rule = 'sample'; S.chancesShown = false;
       clear(); clearTimeout(clearedTimer); $('counts-cleared').textContent = '';
       render(); announce();
-    },
-    nextLab: { href: '#die-title', label: 'Next lab: Count the faces that remain', focus: $('die-title') }
+    }
   });
   render(); announce();
 })();

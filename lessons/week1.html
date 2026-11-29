@@ -6,21 +6,12 @@
 <title>Week 1 · Chance | Probability for AI</title>
 <link rel="stylesheet" href="../vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="week1.css">
 <style>
 .interactive h3 { margin-block: 1.1rem .5rem; }
 .control { display: grid; gap: .35rem; margin-block: .8rem; }
 .control select { width: 100%; min-width: 0; }
-.bars { display: grid; gap: .45rem; }
-.prob-row { display: grid; grid-template-columns: 4rem 1fr 3rem; gap: .45rem; align-items: center; font-size: .9rem; }
-.track { height: .6rem; border-radius: 1rem; background: var(--card); border: 1px solid var(--line); }
-.fill { height: 100%; border-radius: inherit; background: var(--chart-2); }
-.branch { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; align-items: start; margin-block: .8rem; }
-.branch-step + .branch-step { border-inline-start: 2px solid var(--line); padding-inline-start: .65rem; }
-.branch-step { display: grid; gap: .35rem; }
-.node { padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--card); font-size: .85rem; }
-.node.selected { border: 2px solid var(--accent); font-weight: 650; }
-.path-note { margin-block-start: .3rem; font-size: .8rem; color: var(--muted); }
-.prefix { font-family: var(--serif); font-size: 1.15rem; margin-block: .8rem; }
 .latest { margin-block: .8rem; }
 .die-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .die-controls .control { min-width: 0; }
@@ -44,7 +35,7 @@
 .deeper h2, .math h2 { margin-block-end: .7rem; }
 .reading-prose details p { margin-block: .65rem; }
 .formula { max-width: 100%; }
-@media (max-width: 30rem) { .branch { grid-template-columns: 1fr; } .branch-step + .branch-step { border-inline-start: 0; border-block-start: 2px solid var(--line); padding-inline-start: 0; padding-block-start: .65rem; } .data-table th, .data-table td { padding-inline: .25rem; } }
+@media (max-width: 30rem) { .data-table th, .data-table td { padding-inline: .25rem; } }
 </style>
 </head>
 <body>
@@ -56,27 +47,44 @@
 <label class="bar-control" for="palette-select">Palette <select id="palette-select"><option value="default">Standard</option><option value="cb">High-contrast</option></select></label>
 </div>
 </header>
-<main id="main-content" class="lesson" tabindex="-1">
+<main id="main-content" class="lesson one-screen" tabindex="-1">
 <aside class="context" aria-label="Where we are"><span class="eyebrow">Where we are</span><p><strong>Week 1 · Chance.</strong> Use a probability distribution to choose an outcome. Then see how evidence changes which outcomes count.</p></aside>
 <header class="hook"><h1>Why would a writing assistant ever choose its second-favorite word?</h1><p>Sampling can choose a token with a smaller probability. Pick the highest always chooses the most likely token at each step.</p></header>
 <section class="model reading-prose"><h2>A rule for the next token</h2><p>A token is one unit of text. Our fictional assistant uses whole words as tokens. Its next-token probabilities add up to one.</p><p>Sample chooses a token at random with those probabilities. Pick the highest chooses the token with the largest probability at each step. We call this rule greedy decoding.</p><p>After the assistant appends a token, the full text so far is its updated prefix. That prefix determines the next distribution. A less likely first token can give the second token a larger chance.</p></section>
 <div class="interactive-stack">
-<section class="interactive" aria-labelledby="lantern-title">
-<div class="eyebrow">Interactive 1</div><h2 id="lantern-title">Continue the lantern sentence</h2><p>Choose a rule, then run one or 20 continuations to compare the counts.</p>
-<label class="control" for="rule">Selection rule<select id="rule"><option value="sample">Sample</option><option value="highest">Pick the highest</option></select></label>
-<div class="actions"><button id="run-one" class="primary">Run 1</button><button id="run-twenty">Run 20</button><button id="reset">Reset</button></div>
-<p class="prefix">The lantern cast a</p>
-<h3>Fictional assistant next-token probabilities</h3>
-<p class="muted">These probabilities stay fixed. The selection rule determines how the assistant uses them.</p>
-<div id="first-bars" class="bars" role="group" aria-label="First-token probabilities"></div>
-<div class="branch" role="group" aria-label="Latest path through two tokens"><div class="branch-step"><p class="eyebrow">First token</p><div id="first-branches" class="branch-step"></div></div><div class="branch-step"><p class="eyebrow">Second token</p><p id="branch-prefix" class="muted">Run a continuation to expand its branch.</p><div id="second-branches" class="branch-step"></div></div></div>
-<div id="latest" class="card latest">No continuation yet.</div>
-<div id="lantern-status" class="result-status" role="status" aria-live="polite" aria-atomic="true">Sample. 0 runs.</div>
-<table class="data-table"><caption id="counts-caption">Observed Sample results. Total runs: 0.</caption><thead><tr><th scope="col">Continuation</th><th scope="col" class="num">Count</th></tr></thead><tbody id="counts"></tbody></table>
-<p class="muted" id="count-note">Observed counts vary under Sample. They are results of runs, not the assistant's next-token probabilities.</p>
-<details class="disclosure"><summary>See every prefix distribution</summary><table class="data-table"><thead><tr><th>First token</th><th>glow</th><th>light</th></tr></thead><tbody><tr><th>warm</th><td>75%</td><td>25%</td></tr><tr><th>faint</th><td>40%</td><td>60%</td></tr><tr><th>steady</th><td>55%</td><td>45%</td></tr></tbody></table></details>
+<p class="interactive-lead">The assistant adds two words to 'The lantern cast a'. The chances stay fixed; a rule decides how it uses them. Try both rules yourself.</p>
+<section class="interactive lab" id="lantern" aria-labelledby="lantern-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="lantern-title" tabindex="-1">Continue the lantern sentence</h2></div>
+
+  <div class="stage">
+    <svg id="branch-tree" class="piece" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <table class="sr-only" id="tree-table"><caption>Next-token chances</caption><thead><tr><th>First word</th><th>Chance</th><th>then glow</th><th>then light</th></tr></thead><tbody></tbody></table>
+    <div id="rule-select" class="float float-tl piece">
+      <label>Selection rule <select id="rule"><option value="sample">Sample</option><option value="highest">Pick the highest</option></select></label>
+      <button type="button" class="info" popovertarget="tip-rule" aria-label="About the rule">i</button>
+      <div popover id="tip-rule" class="info-pop">These probabilities stay fixed. The selection rule decides how the assistant uses them.</div>
+    </div>
+    <div id="chances-toggle" class="float float-tr piece">
+      <label><input type="checkbox" id="chances"> Show continuation chances</label>
+    </div>
+    <div id="run-controls" class="float float-bl piece">
+      <button type="button" id="run-one">Run 1</button><button type="button" id="run-twenty">Run 20</button><button type="button" id="reset">Reset</button>
+      <button type="button" class="info" popovertarget="tip-run" aria-label="About runs">i</button>
+      <div popover id="tip-run" class="info-pop">Each run continues the sentence by two words. Changing the rule clears the counts.</div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div id="latest" class="card piece"></div>
+    <p id="counts-cleared" aria-hidden="true"></p>
+    <table id="counts" class="data-table piece"><caption></caption><thead><tr><th scope="col">Continuation</th><th scope="col" class="num">Count</th></tr></thead><tbody></tbody></table>
+    <p id="count-note" class="piece"></p>
+    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="guide-strip"></div>
 </section>
-<section class="interactive" aria-labelledby="die-title"><div class="eyebrow">Interactive 2</div><h2 id="die-title">Count the faces that remain</h2><p>Choose event E and the evidence, then compare the original fraction with the fraction among remaining faces.</p>
+<section class="interactive" aria-labelledby="die-title"><div class="eyebrow">Interactive 2</div><h2 id="die-title" tabindex="-1">Count the faces that remain</h2><p>Choose event E and the evidence, then compare the original fraction with the fraction among remaining faces.</p>
 <p>The sample space S contains the six faces of a fair die. An event is a subset of those faces. Conditioning counts only faces that the evidence leaves possible.</p>
 <p><strong>F is fixed.</strong> Roll an even number, with faces {2, 4, 6}.</p>
 <div class="die-controls">
@@ -112,57 +120,12 @@
 <script src="../vendor/katex/katex.min.js"></script>
 <script src="../vendor/katex/contrib/auto-render.min.js"></script>
 <script src="../shared/site.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="week1-lantern.js"></script>
 <script>
 (function () {
   'use strict';
-  var words = ['warm', 'faint', 'steady'];
-  var first = [0.5, 0.3, 0.2];
-  var glow = [0.75, 0.4, 0.55];
-  var counts = [0, 0, 0, 0, 0, 0];
-  var total = 0;
-  var latest = null;
   function el(id) { return document.getElementById(id); }
-  function percent(p) { return Math.round(p * 100) + '%'; }
-  function bar(word, probability) {
-    return '<div class="prob-row"><span>' + word + '</span><div class="track"><div class="fill" style="width:' + percent(probability) + '"></div></div><span>' + percent(probability) + '</span></div>';
-  }
-  el('first-bars').innerHTML = words.map(function (word, i) { return bar(word, first[i]); }).join('');
-  function renderLantern() {
-    var ruleName = el('rule').value === 'sample' ? 'Sample' : 'Pick the highest';
-    el('first-branches').innerHTML = words.map(function (word, i) {
-      return '<div class="node' + (latest && latest.a === i ? ' selected' : '') + '">' + word + ' ' + percent(first[i]) + (latest && latest.a === i ? ' · Selected first' : '') + '</div>';
-    }).join('');
-    el('second-branches').innerHTML = latest ? ['glow', 'light'].map(function (word, j) {
-      var p = j === 0 ? glow[latest.a] : 1 - glow[latest.a];
-      return '<div class="node' + (latest.b === j ? ' selected' : '') + '">' + bar(word, p) + '<div class="path-note">' + (latest.b === j ? 'Selected path ends here.' : 'Other option.') + '</div></div>';
-    }).join('') : '';
-    el('branch-prefix').textContent = latest ? 'After "The lantern cast a ' + words[latest.a] + '"' : 'Run a continuation to expand its branch.';
-    el('latest').textContent = latest ? 'The lantern cast a ' + words[latest.a] + ' ' + (latest.b === 0 ? 'glow' : 'light') + '. First token: ' + percent(first[latest.a]) + '. Second token given this prefix: ' + percent(latest.b === 0 ? glow[latest.a] : 1 - glow[latest.a]) + '.' : 'No continuation yet.';
-    el('counts').innerHTML = counts.map(function (count, i) { return '<tr><th scope="row">' + words[Math.floor(i / 2)] + ' ' + (i % 2 === 0 ? 'glow' : 'light') + '</th><td class="num">' + count + ' / ' + total + '</td></tr>'; }).join('');
-    el('counts-caption').textContent = 'Observed ' + ruleName + ' results. Total runs: ' + total + '.';
-    el('count-note').textContent = ruleName === 'Sample' ? "Observed counts vary under Sample. They are results of runs, not the assistant's next-token probabilities." : 'Pick the highest always chooses warm glow. These counts describe this rule, not a sampling distribution.';
-    el('lantern-status').textContent = ruleName + '. ' + total + ' runs.' + (latest ? ' Latest: ' + words[latest.a] + ' ' + (latest.b === 0 ? 'glow' : 'light') + '.' : '');
-  }
-  function run(n) {
-    for (var i = 0; i < n; i++) {
-      var a = 0;
-      var b = 0;
-      if (el('rule').value === 'sample') {
-        var draw = Math.random();
-        a = draw < first[0] ? 0 : draw < first[0] + first[1] ? 1 : 2;
-        b = Math.random() < glow[a] ? 0 : 1;
-      }
-      counts[a * 2 + b]++;
-      total++;
-      latest = { a: a, b: b };
-    }
-    renderLantern();
-  }
-  function reset() { counts = [0, 0, 0, 0, 0, 0]; total = 0; latest = null; renderLantern(); }
-  el('rule').addEventListener('change', reset);
-  el('reset').addEventListener('click', reset);
-  el('run-one').addEventListener('click', function () { run(1); });
-  el('run-twenty').addEventListener('click', function () { run(20); });
   var presets = { six: [6], three: [3, 6], odd: [1, 3, 5], four: [1, 2, 3, 4] };
   var faces = [1, 2, 3, 4, 5, 6];
   function dieSvg(n, x, y, possible, membership) {
@@ -205,7 +168,6 @@
   }
   el('event').addEventListener('change', renderDie);
   el('evidence').addEventListener('change', renderDie);
-  renderLantern();
   renderDie();
 })();
 </script>

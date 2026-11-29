@@ -1,0 +1,24 @@
+/* Week 1 lantern view and fixed readouts; layout and guide are shared. */
+#lantern .float { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+#lantern .float label { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+#lantern select { max-inline-size: 100%; }
+#counts-cleared { margin: 0; block-size: 1.3em; color: var(--muted); font-size: .8rem; }
+#latest { margin: 0; block-size: 4.5rem; line-height: 1.45; padding: .45rem .6rem; }
+#latest .factors { color: var(--muted); font-size: .8rem; }
+#counts { margin: 0; width: 100%; font-size: .82rem; }
+#counts th, #counts td { padding: .14rem .45rem; }
+#counts tbody th { font-weight: 400; }
+#counts caption { text-align: left; font-size: .8rem; color: var(--muted); padding-bottom: .2rem; }
+#counts tr.hit th, #counts tr.hit td { font-weight: 700; }
+#count-note, #status { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.35; block-size: 2.7em; } /* fixed 2 lines */
+#status { color: var(--ink); }
+/* Tree */
+#branch-tree .edge { stroke: var(--line); stroke-width: 2; fill: none; }
+#branch-tree .edge.on { stroke: var(--accent); stroke-width: 4.5; }
+#branch-tree .node rect { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+#branch-tree .node.on rect { stroke: var(--accent); stroke-width: 3; }
+#branch-tree .node text { font: 600 15px var(--sans); fill: var(--ink); dominant-baseline: middle; }
+#branch-tree .elabel { font: 13px var(--sans); fill: var(--muted); dominant-baseline: middle; paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
+#branch-tree .elabel.on { fill: var(--accent); font-weight: 700; }
+#branch-tree .chance { font: 700 14px var(--sans); fill: var(--positive); dominant-baseline: middle; }
+#branch-tree .root text { font: italic 17px var(--serif); }

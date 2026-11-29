@@ -30,7 +30,7 @@
 <header class="hook"><h1>Why would a writing assistant ever choose its second-favorite word?</h1><p>Sampling can choose a token with a smaller probability. Pick the highest always chooses the most likely token at each step.</p></header>
 <section class="model reading-prose"><h2>A rule for the next token</h2><p>A token is one unit of text. Our fictional assistant uses whole words as tokens. Its next-token probabilities add up to one.</p><p>Sample chooses a token at random with those probabilities. Pick the highest chooses the token with the largest probability at each step. We call this rule greedy decoding.</p><p>After the assistant appends a token, the full text so far is its updated prefix. That prefix determines the next distribution. A less likely first token can give the second token a larger chance.</p></section>
 <div class="interactive-stack">
-<p class="interactive-lead">A fair die has six faces. Event E is what we ask about; event F, an even roll, is fixed. Given an event, count only the faces it leaves.</p>
+<p class="interactive-lead">Before choosing the next token, let's explore events and given events with a fair die. It has six faces. Event E is what we ask about; event F, an even roll, is fixed. Given an event, count only the faces it leaves.</p>
 <section class="interactive lab" id="faces" aria-labelledby="die-title">
   <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="die-title" tabindex="-1">Count the faces that remain</h2></div>
 
@@ -63,7 +63,7 @@
 
   <div class="guide-strip"></div>
 </section>
-<p class="interactive-lead">The assistant adds two words to 'The lantern cast a'. The chances stay fixed; a rule decides how it uses them. Try both rules yourself.</p>
+<p class="interactive-lead">Now let's compare two selection rules for the next token: Sample and Pick the highest. The assistant adds two words to 'The lantern cast a'. The chances stay fixed; a rule decides how it uses them. Try both rules yourself.</p>
 <section class="interactive lab" id="lantern" aria-labelledby="lantern-title">
   <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="lantern-title" tabindex="-1">Continue the lantern sentence</h2></div>
 

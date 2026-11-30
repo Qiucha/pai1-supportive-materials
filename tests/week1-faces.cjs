@@ -94,7 +94,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await page.keyboard.press('Enter');
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'event');
-  assert.match(await text('.g-notice'), /Sharing no faces isn't independence: here it makes them dependent/);
+  assert.match(await text('.g-notice'), /Sharing no faces isn't independence. Here it makes them dependent/);
   assert.match(await text('.g-open'), /Try Roll a 1, 2, 3, or 4/);
   assert.equal(await lab.locator('[data-a=next-lab]').getAttribute('href'), '#lantern-title');
   await fit(); await snapshot('faces-explore');

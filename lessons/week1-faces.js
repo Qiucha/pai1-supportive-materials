@@ -29,9 +29,9 @@
     $('die-grid').innerHTML = `<text x="240" y="24" class="set-note">S · all six faces</text><circle cx="170" cy="180" r="140" class="set-e"/><circle cx="310" cy="180" r="140" class="set-f"/><text x="100" y="80" class="set-label set-label-e">E</text><text x="380" y="38" class="set-label set-label-f">F · even</text><text x="240" y="109" class="set-note">E and F</text><text x="240" y="127" class="set-note">both</text><text x="100" y="103" class="set-note">E only</text><text x="380" y="103" class="set-note">F only</text><text x="240" y="340" class="set-note">Neither</text>` + dice;
     $('die-table').tBodies[0].innerHTML = faces.map(n => `<tr><th>${n}</th><td>${inE(n) ? 'yes' : 'no'}</td><td>${even(n) ? 'yes' : 'no'}</td><td>${G.includes(n) ? 'yes' : 'crossed out'}</td></tr>`).join('');
 
-    // Compare the original chance with the chance among remaining faces.
+    // Compare the original probability with the probability among remaining faces.
     const k = G.filter(inE).length;
-    $('compare').innerHTML = `<div class="before">Chance of E: ${count(E.length, 6)}</div>` +
+    $('compare').innerHTML = `<div class="before">Probability of E: ${count(E.length, 6)}</div>` +
       `<div class="after">${S.given === 'all' ? 'Given nothing: still ' + count(E.length, 6) : 'Given ' + GIVEN_NAME[S.given] + ': ' + count(k, G.length)}</div>`;
     const both = E.filter(even).length, either = faces.filter(n => inE(n) || even(n)).length;
     $('rows').tBodies[0].innerHTML = [['E', E.length], ['Not E', 6 - E.length], ['E and F (both)', both], ['E or F', either], ['F', 3]]
@@ -58,25 +58,25 @@
   const SCRIPT = {
     start: { event: 'six', given: 'all' },
     steps: [
-      { id: 'given-even', predict: { q: 'Given an even roll, a six?', choices: ['Stays 1/6', 'Becomes 1/3'], answer: 'Becomes 1/3' },
+      { id: 'given-even', predict: { q: 'Given an even roll, what is the probability of a six?', choices: ['Stays 1/6', 'Becomes 1/3'], answer: 'Becomes 1/3' },
         text: "Set Given to F: even. Watch which faces remain.",
         target: 'given-select', highlight: ['given-select', 'die-grid', 'compare'],
         done: e => e.type === 'given' && S.given === 'even',
-        notice: 'Odd faces are crossed out. A six is 1 of the 3 faces left: 1/6 became 1/3.' },
+        notice: 'The lab crossed out the odd faces. A six is 1 of the 3 faces left, so 1/6 became 1/3.' },
       { id: 'three', setup: () => S.given === 'even', setupTarget: 'given-select', setupText: 'First, set Given to F: even.',
-        predict: { q: 'Given F, a multiple of three?', choices: ['Changes', 'Stays 1/3'], answer: 'Stays 1/3' },
+        predict: { q: 'Given F, what happens to a multiple of three?', choices: ['Changes', 'Stays 1/3'], answer: 'Stays 1/3' },
         text: 'Set Event E to Roll a multiple of three.',
         target: 'event-select', highlight: ['event-select', 'die-grid', 'compare', 'relation'],
         done: e => e.type === 'event' && S.event === 'three',
-        notice: "1 of 3 faces left, same as 2 of 6. F doesn't change E's chance: they're independent." },
+        notice: "1 of the 3 faces left, the same as 2 of 6. F leaves E's probability unchanged, so they're independent." },
       { id: 'odd', setup: () => S.given === 'even', setupTarget: 'given-select', setupText: 'First, set Given to F: even.',
-        predict: { q: 'Odd and even share no face. Independent?', choices: ['Yes', 'No'], answer: 'No' },
+        predict: { q: 'Odd and even share no face. Are they independent?', choices: ['Yes', 'No'], answer: 'No' },
         text: 'Set Event E to Roll an odd number.',
         target: 'event-select', highlight: ['event-select', 'die-grid', 'compare', 'relation'],
         done: e => e.type === 'event' && S.event === 'odd',
-        notice: "0 of 3: given F, E can't happen. Sharing no faces isn't independence: here it makes them dependent." },
+        notice: "Given F, E has 0 of 3 faces, so E can't happen. Sharing no faces isn't independence. Here it makes them dependent." },
     ],
-    open: 'Try Roll a 1, 2, 3, or 4 with each Given. Does knowing even or odd ever change its chance?',
+    open: 'Try Roll a 1, 2, 3, or 4 with each Given. Does knowing even or odd ever change its probability?',
   };
   const Gd = PAI.guide({
     lab: $('faces'), id: 'w1-faces', script: SCRIPT,

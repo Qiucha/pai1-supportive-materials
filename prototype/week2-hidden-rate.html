@@ -1,0 +1,342 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway (wayfinder ticket #19, map #10): the Week 2 "Fit the hidden yes rate" lab in layout C with its draft guide script.
+     Three chart designs to choose from: ?chart=A|B|C (or the button in the black box). Never merged. -->
+<html lang="en" data-text="tips">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE hidden-yes-rate lab · Week 2 | Probability for AI</title>
+<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="proto.css">
+<style>
+#fit {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head" "stage side" "guide guide";
+  position: relative;
+}
+#fit .lab-head { grid-area: head; }
+#fit .stage { grid-area: stage; min-height: 0; display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: .4rem; background: var(--card); }
+#fit .toolbar { display: flex; gap: .7rem; align-items: center; height: 44px; padding: 0 .7rem; border-bottom: 1px solid var(--line); flex: none; }
+#rate-ctl { display: flex; align-items: center; gap: .6rem; flex: 1; padding: .1rem .3rem; border-radius: .4rem; }
+#rate-ctl label { font-weight: 600; white-space: nowrap; }
+#rate-ctl output { font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.6em; }
+#rate { flex: 1; padding: 0 !important; }
+#fit .plot { position: relative; flex: 1; min-height: 0; }
+#chart { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); display: block; }
+#fit .side { grid-area: side; display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
+#means { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.mean { margin: 0; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--card); }
+.mean .lbl { display: block; font-size: .78rem; font-weight: 650; line-height: 1.3; min-height: 2.6em; }
+.mean .num { display: block; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.mean .unit { display: block; font-size: .72rem; color: var(--muted); }
+#target { border-color: var(--chart-2); } #target .num { color: var(--chart-2); }
+#predicted { border-color: var(--chart-3); } #predicted .num { color: var(--chart-3); }
+#legend { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.5; }
+#legend .info, #gap .info { width: 1.25rem; height: 1.25rem; margin-left: .3rem; vertical-align: middle; }
+#sizes { margin: 0; font-size: .8rem; color: var(--muted); min-height: 1.4em; }
+#gap { margin: 0; padding: .45rem .6rem; line-height: 1.45; min-height: 3.4em; } /* fixed 2 lines */
+#gap .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+#status { margin: 0; font-size: .8rem; line-height: 1.35; min-height: 2.7em; color: var(--muted); } /* fixed 2 lines */
+.ctrl { fill: var(--chart-1); }
+.treat { fill: var(--chart-2); }
+.treat-stripe { fill: url(#stripe); stroke: var(--chart-2); }
+.outline { fill: none; stroke: var(--chart-3); stroke-width: 2.2; }
+.diamond { fill: var(--chart-3); stroke: var(--ink); stroke-width: .7; }
+.bracket { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.glabel { font: 650 11px var(--sans); fill: var(--ink); }
+.axis text { font: 13px var(--sans); fill: var(--ink); }
+.grid { stroke: var(--line); }
+/* Guide strip: the shared 84px strip built in PR #38 (two rows for "Choose one:") */
+.strip { grid-area: guide; display: flex; align-items: center; gap: .6rem; height: 84px; padding: .3rem .7rem;
+  border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); overflow: hidden; }
+.strip .count { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.strip .say { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
+.strip .chips { display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; align-self: flex-start; padding: 1px 4px; border-radius: .4rem; }
+.strip .chips button { padding: .05rem .55rem; font-size: .8rem; line-height: 1.25; min-height: 0; border-radius: 999px; }
+.strip .chips .lead { color: var(--chart-4); }
+.strip .chips.act { outline: 2px solid var(--chart-4); background: color-mix(in srgb, var(--chart-4) 14%, transparent); }
+.strip .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .text { margin: 0; min-width: 0; line-height: 1.3; }
+.strip .text b { font-weight: 650; }
+.strip .btns { display: flex; gap: .35rem; flex: none; }
+.strip .btns .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.strip .free { display: flex; align-items: center; gap: .7rem; width: 100%; }
+.strip .free .words { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.3; }
+.strip .free .open { color: var(--muted); }
+.strip [hidden] { display: none !important; }
+#fit.guided .piece { transition: opacity .2s; }
+#fit.guided .piece.dim { opacity: .4; }
+#fit.guided .piece.spot { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .4rem; }
+.tag { position: absolute; z-index: 21; padding: .2rem .6rem; font: 800 .9rem/1.2 system-ui, sans-serif; pointer-events: none;
+  background: var(--chart-4); color: var(--card); border-radius: .4rem; box-shadow: 0 3px 10px rgba(0,0,0,.3); animation: bob .9s ease-in-out infinite; }
+#fit.guided .piece.act { outline: 3px solid var(--chart-4); outline-offset: 3px; animation: ring 1.4s ease-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-4) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { #fit.guided .piece { transition: none; } .tag, #fit.guided .piece.act { animation: none !important; } }
+#proto-bar { top: 70px; bottom: auto; left: 6px; transform: none; width: 150px; font-size: 11px; line-height: 1.4; white-space: normal; flex-direction: column; align-items: flex-start; border-radius: .6rem; }
+.proto-size, .proto-state { white-space: pre-line; }
+.proto-state { color: #cfc; font-variant-numeric: tabular-nums; }
+#proto-chart { background: #8a5a00 !important; font-weight: 700; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to lesson</a>
+<header class="lesson-bar">
+<div class="series"><a class="brand" href="../index.html">Probability for AI</a><span class="muted eyebrow">PROTOTYPE · Week 2 of 6</span></div>
+<div class="bar-controls">
+<label class="bar-control" for="theme-select">Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label class="bar-control" for="palette-select">Palette <select id="palette-select"><option value="default">Standard</option><option value="cb">High-contrast</option></select></label>
+</div>
+</header>
+<main id="main-content" class="lesson proto" tabindex="-1">
+<section class="model reading-prose"><h2>Fit the hidden yes rate</h2>
+<p><strong>The lab:</strong> we simulated the two-list survey above. The bars show how many people reported each total. We can't see who said yes to the extra statement, so we guess a yes rate and compare our model with the survey.</p>
+<p class="muted">(Prototype: scroll down. The guide opens by itself the first time the whole lab is on screen. Switch the chart design with the amber button in the black box.)</p>
+</section>
+<div style="height: 30vh"></div>
+
+<section class="interactive lab" id="fit" aria-labelledby="fit-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="fit-title">Fit the hidden yes rate</h2></div>
+
+  <div class="stage">
+    <div class="toolbar">
+      <div id="rate-ctl" class="piece">
+        <label for="rate">Yes rate for the extra statement: <output id="rate-out" for="rate">50%</output></label>
+        <input id="rate" type="range" min="0" max="100" step="1" value="50">
+      </div>
+    </div>
+    <div class="plot"><svg id="chart" class="piece" viewBox="0 0 660 440" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+    <table class="sr-only" id="values"><caption>Survey totals and the model's probabilities</caption><thead><tr><th>Total</th><th>Treatment people</th><th>Survey share</th><th>Model probability</th><th>Gap</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="side">
+    <div id="means" class="piece">
+      <p class="mean" id="target"><span class="lbl">Target: the survey's treatment mean</span><span class="num" id="target-num"></span><span class="unit">yeses per person · fixed</span></p>
+      <p class="mean" id="predicted"><span class="lbl">Your model's treatment mean</span><span class="num" id="pred-num"></span><span class="unit">yeses per person · moves with the slider</span></p>
+    </div>
+    <div id="legend" class="card piece"></div>
+    <p id="sizes">Survey: 457 people got the control list, 467 the treatment list.</p>
+    <div id="gap" class="card piece"></div>
+    <div popover id="tip-gap" class="info-pop"></div>
+    <div popover id="tip-legend" class="info-pop"></div>
+    <p id="status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="strip" role="region" aria-label="Lab guide">
+    <span class="count"></span>
+    <div class="say"><span class="chips" id="predict-chips"></span><p class="text"></p></div>
+    <div class="btns"><button type="button" data-a="back">Back</button><button type="button" data-a="next">Skip step</button><button type="button" data-a="skip">Skip guide</button></div>
+    <div class="free" hidden><div class="words"><div class="fnotice"></div><div class="open"></div></div>
+      <button type="button" data-a="replay" title="Replay resets the lab">Replay guide</button></div>
+  </div>
+  <div class="tag" id="tag" aria-hidden="true" hidden>▼ here</div>
+</section>
+
+<section class="check reading-prose"><h2>Predict, then reveal</h2><p class="muted">(Checks stay as a recap; not part of this prototype.)</p></section>
+<div style="height: 40vh"></div>
+</main>
+
+<div class="proto-bar" id="proto-bar"><b>PROTOTYPE</b> <button type="button" id="proto-chart"></button><span class="proto-size" id="proto-size"></span> <span class="proto-state" id="proto-state"></span> <button type="button" id="proto-fresh">Forget guide</button> <span style="color:#aaa">h hides</span></div>
+
+<script src="../shared/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // ---------- The live lab's dataset, unchanged (LCG seed 20261103) ----------
+  let seed = 20261103;
+  const R = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
+  const shared = () => { let t = 0; for (let i = 0; i < 4; i++) if (R() < 0.45) t++; return t; };
+  const control = [0, 0, 0, 0, 0, 0], treatment = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < 457; i++) control[shared()]++;
+  for (let j = 0; j < 467; j++) { const h = shared(); treatment[h + (R() < 0.237 ? 1 : 0)]++; }
+  const tFreq = treatment.map(c => c / 467), cFreq = control.map(c => c / 457);
+  const tMean = treatment.reduce((s, c, k) => s + c * k, 0) / 467;
+  const H = (() => { const r = []; let c = 1; for (let k = 0; k <= 4; k++) { r.push(c * 0.45 ** k * 0.55 ** (4 - k)); c = c * (4 - k) / (k + 1); } return r; })();
+  const model = ps => [0, 1, 2, 3, 4, 5].map(k => (1 - ps) * (H[k] || 0) + ps * (H[k - 1] || 0));
+
+  // ---------- Chart designs to choose from ----------
+  const DESIGNS = {
+    A: 'A · Today: 3 series + gap labels',
+    B: 'B · Bars vs outlines (like Count even rolls)',
+    C: 'C · Bars vs outlines + gap labels',
+  };
+  const qs = new URLSearchParams(location.search);
+  let design = DESIGNS[qs.get('chart')] ? qs.get('chart') : 'B';
+  const modelWord = () => design === 'A' ? 'diamonds' : 'outlines';
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+  const barWord = () => design === 'A' ? 'striped bars' : 'bars';
+
+  const S = { rate: 50 };
+  const ps = () => S.rate / 100;
+  const gapOf = r => model(r / 100).reduce((s, p, k) => s + Math.abs(p - tFreq[k]), 0) / 6 * 100;
+  const sp = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1);
+
+  function render() {
+    const m = model(ps()), W = 660, Ht = 440, L = 56, Rr = W - 14, T = 30, B = Ht - 58, step = (Rr - L) / 6;
+    const top = 0.4, y = v => B - v / top * (B - T);
+    let s = `<defs><pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="var(--chart-2)" stroke-width="1.5"/></pattern></defs><g class="axis">`;
+    for (let t = 0; t <= 4; t++) { const v = top * t / 4; s += `<path class="grid" d="M${L} ${y(v)}H${Rr}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`; }
+    for (let k = 0; k <= 5; k++) {
+      const x = L + step * (k + 0.5);
+      if (design === 'A') {
+        const bw = step * 0.27;
+        s += `<rect class="ctrl" x="${x - bw - 1}" y="${y(cFreq[k])}" width="${bw}" height="${B - y(cFreq[k])}"/>`;
+        s += `<rect class="treat-stripe" x="${x + 1}" y="${y(tFreq[k])}" width="${bw}" height="${B - y(tFreq[k])}"/>`;
+        const dx = x + 1 + bw / 2;
+        s += `<path class="diamond" d="M${dx} ${y(m[k]) - 5}l5 5 -5 5 -5 -5Z"/>`;
+      } else {
+        const ow = step * 0.66, bw = step * 0.32;
+        s += `<rect class="treat" x="${x - bw / 2}" y="${y(tFreq[k])}" width="${bw}" height="${B - y(tFreq[k])}"/>`;
+        s += `<rect class="outline" x="${x - ow / 2}" y="${y(m[k])}" width="${ow}" height="${B - y(m[k])}"/>`;
+      }
+      if (design !== 'B') {
+        const gx = x + step * 0.4, a = y(tFreq[k]), b = y(m[k]);
+        s += `<path class="bracket" d="M${gx - 4} ${a}H${gx}V${b}H${gx - 4}"/>`;
+        s += `<text class="glabel" x="${x}" y="${Math.min(a, b, design === 'A' ? y(cFreq[k]) : b) - 9}" text-anchor="middle">${sp(m[k] - tFreq[k])}</text>`;
+      }
+      s += `<text x="${x}" y="${B + 20}" text-anchor="middle">${k}</text>`;
+    }
+    s += `<text x="${(L + Rr) / 2}" y="${Ht - 12}" text-anchor="middle">Total a treatment person reported (0–5)</text></g>`;
+    $('chart').innerHTML = s;
+    $('rate-out').textContent = S.rate + '%';
+    $('target-num').textContent = tMean.toFixed(3);
+    $('pred-num').textContent = (1.8 + ps()).toFixed(3);
+    const g = gapOf(S.rate);
+    $('gap').innerHTML = `Average gap between ${barWord()} and ${modelWord()}: <span class="num">${g.toFixed(1)} points</span><button type="button" class="info" popovertarget="tip-gap" aria-label="About the gap">i</button>`;
+    $('tip-gap').textContent = `For each total from 0 to 5, take how far the ${barWord()} sit from the ${modelWord()}, then average the 6 distances. A point is one percentage point.` + (design === 'B' ? '' : ' The small labels show each distance: + means the model is too high.');
+    $('legend').innerHTML = (design === 'A'
+      ? `<div><span style="color:var(--chart-1)">■</span> Control list (solid bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the chart">i</button></div><div><span style="color:var(--chart-2)">▨</span> Treatment list (striped bars)</div><div><span style="color:var(--chart-3)">◆</span> Your model for the treatment list (diamonds)</div>`
+      : `<div><span style="color:var(--chart-2)">■</span> Survey: treatment list (bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the chart">i</button></div><div><span style="color:var(--chart-3)">▯</span> Your model for the treatment list (outlines)</div>`);
+    $('tip-legend').textContent = 'A bar shows the share of treatment people who reported that total. Our model says each of the 4 shared statements gets a yes with probability 0.45, and the extra statement with your rate. Its mean is 1.80 plus your rate. We simplified the model, so the survey can look a bit different.';
+    $('values').tBodies[0].innerHTML = treatment.map((c, k) => `<tr><th>${k}</th><td>${c}</td><td>${(tFreq[k] * 100).toFixed(1)}%</td><td>${(m[k] * 100).toFixed(1)}%</td><td>${sp(m[k] - tFreq[k])} points</td></tr>`).join('');
+    proto();
+  }
+  let sayT;
+  function announceSoon() { clearTimeout(sayT); sayT = setTimeout(() => { $('status').textContent = `Rate ${S.rate}%. Your mean ${(1.8 + ps()).toFixed(3)}, target ${tMean.toFixed(3)}. Average gap ${gapOf(S.rate).toFixed(1)} points.`; }, 400); }
+  function setRate(v) { S.rate = v; $('rate').value = v; render(); }
+  $('rate').addEventListener('input', e => { const was = S.rate; S.rate = Number(e.target.value); render(); announceSoon(); Gd.event({ type: 'rate', was }); });
+
+  // ---------- Guide (draft script, round 1) ----------
+  const close = () => Math.abs(1.8 + ps() - tMean) <= 0.0051; // 18% or 19%
+  const SCRIPT = {
+    steps: [
+      { id: 'bridge',
+        predict: { q: () => 'Drag the slider. What moves?', choices: () => [cap(barWord()), cap(modelWord())], answer: () => cap(modelWord()) },
+        text: () => 'In Count even rolls, the model stayed fixed and the bars grew. Here the survey stays fixed. Drag the slider.',
+        target: 'rate-ctl', highlight: ['rate-ctl', 'chart', 'means'],
+        done: e => e.type === 'rate' && e.was !== S.rate,
+        notice: () => `Only the ${modelWord()} and your model's mean move. The survey's ${barWord()} and the target mean stay fixed.` },
+      { id: 'match',
+        predict: { q: () => 'Which rate makes the two means match?', choices: () => ['About 20%', 'About 50%'], answer: () => 'About 20%' },
+        text: () => "Drag the slider until your model's mean is as close as you can get to the target.",
+        target: 'rate-ctl', highlight: ['rate-ctl', 'means'],
+        done: e => e.type === 'rate' && close(),
+        notice: () => 'At 18% or 19%, the means agree to within 0.005. That rate is our estimate from this survey.' },
+      { id: 'gap',
+        setups: [[() => S.rate < 40, 'rate-ctl', 'First, drag the slider below 40%.']],
+        predict: { q: () => 'Is the average gap smallest near the same rate?', choices: () => ['Yes', 'No'], answer: () => 'Yes' },
+        text: () => 'Drag the slider up to 40% and watch the average gap.',
+        target: 'rate-ctl', highlight: ['rate-ctl', 'chart', 'gap'],
+        done: e => e.type === 'rate' && e.was < 40 && S.rate >= 40,
+        notice: () => 'The gap grows from about 1.7 to over 3 points. The rate that matches the means also fits the bars best.' },
+    ],
+    open: 'Can any rate bring the average gap down to 0? Why not?',
+  };
+  SCRIPT.steps.forEach(st => {
+    st.setups = st.setups || [];
+    const first = () => st.setups.find(c => !c[0]()) || st.setups[0];
+    st.setup = () => st.setups.every(c => c[0]());
+    Object.defineProperty(st, 'setupTarget', { get: () => first()?.[1] });
+    Object.defineProperty(st, 'setupText', { get: () => first()?.[2] });
+  });
+  const strip = document.querySelector('.strip'), lab = $('fit');
+  const Gd = { i: -1, done: [], choice: [], finished: false, seen: false };
+  const q = s => strip.querySelector(s);
+  function start() {
+    setRate(50); $('status').textContent = 'Guide started. Rate 50%.';
+    Gd.done = SCRIPT.steps.map(() => false); Gd.choice = SCRIPT.steps.map(() => null); Gd.finished = false;
+    lab.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    show(0);
+  }
+  function show(n) { Gd.i = n; lab.classList.add('guided'); paint(); }
+  function paint() {
+    const st = SCRIPT.steps[Gd.i], d = Gd.done[Gd.i];
+    q('.free').hidden = true;
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = false);
+    q('.count').textContent = `Step ${Gd.i + 1} of ${SCRIPT.steps.length}`;
+    const ch = q('.chips');
+    ch.innerHTML = st.predict && !d ? `<b class="lead">Choose one:</b> <span>${st.predict.q()}</span>` + st.predict.choices().map(c => `<button type="button" data-chip="${c}" aria-pressed="${Gd.choice[Gd.i] === c}">${c}</button>`).join('') : '';
+    ch.hidden = !ch.innerHTML;
+    const met = st.setup();
+    q('.text').innerHTML = d ? '<b>' + noticeText(st) + '</b>' : (met ? st.text() : st.setupText);
+    q('[data-a=back]').disabled = Gd.i === 0;
+    const nx = q('[data-a=next]'); nx.textContent = d ? 'Next' : 'Skip step'; nx.classList.toggle('primary', d);
+    lab.querySelectorAll('.piece').forEach(p => { const on = st.highlight.includes(p.id) || (!d && !met && p.id === st.setupTarget); p.classList.toggle('dim', !on); p.classList.toggle('spot', on); });
+    placeTag(currentTarget()); proto();
+  }
+  function noticeText(st) {
+    const c = Gd.choice[SCRIPT.steps.indexOf(st)];
+    return (st.predict && c ? `You said ${c}${c === st.predict.answer() ? ' ✓' : ''}. ` : '') + st.notice();
+  }
+  function currentTarget() { if (Gd.i < 0) return null; const st = SCRIPT.steps[Gd.i]; if (Gd.done[Gd.i]) return null;
+    if (st.predict && Gd.choice[Gd.i] == null) return 'predict-chips'; return st.setup() ? st.target : st.setupTarget; }
+  function placeTag(id) {
+    const t = $('tag');
+    lab.querySelectorAll('.act').forEach(p => p.classList.remove('act'));
+    if (!id) { t.hidden = true; return; }
+    $(id).classList.add('act');
+    const Lr = lab.getBoundingClientRect(), A = $(id).getBoundingClientRect();
+    t.hidden = false; t.style.left = (A.left - Lr.left + 10) + 'px'; t.style.top = (A.top - Lr.top - 30) + 'px';
+  }
+  function finish() {
+    const last = SCRIPT.steps[SCRIPT.steps.length - 1];
+    Gd.i = -1; Gd.finished = true; Gd.seen = true;
+    lab.classList.remove('guided');
+    lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act'));
+    ['.count', '.chips', '.text', '.btns'].forEach(s => q(s).hidden = true);
+    q('.free').hidden = false;
+    q('.fnotice').textContent = Gd.done[SCRIPT.steps.length - 1] ? noticeText(last) : 'Explore freely: every control is yours.';
+    q('.open').textContent = SCRIPT.open;
+    $('tag').hidden = true; proto();
+  }
+  Gd.event = e => {
+    if (Gd.i < 0) return;
+    const st = SCRIPT.steps[Gd.i];
+    if (!Gd.done[Gd.i] && st.done(e)) { Gd.done[Gd.i] = true; if (Gd.i === SCRIPT.steps.length - 1) { finish(); return; } }
+    paint();
+  };
+  strip.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
+    if (chip) { Gd.choice[Gd.i] = chip.dataset.chip; paint(); return; }
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'back' && Gd.i > 0) show(Gd.i - 1);
+    else if (a === 'next') { if (Gd.i === SCRIPT.steps.length - 1) finish(); else show(Gd.i + 1); }
+    else if (a === 'skip') finish();
+    else if (a === 'replay') { start(); q('[data-a=next]').focus(); }
+  });
+  addEventListener('resize', () => Gd.i >= 0 && paint());
+  addEventListener('scroll', () => Gd.i >= 0 && placeTag(currentTarget()), { passive: true });
+  new IntersectionObserver(es => es.forEach(en => { if (en.intersectionRatio >= 0.9 && !Gd.seen && Gd.i < 0) { Gd.seen = true; start(); } }), { threshold: [0.9, 0.95, 1] }).observe(lab);
+
+  // ---------- Prototype box ----------
+  function proto() {
+    if (typeof lab === 'undefined') return;
+    const r = lab.getBoundingClientRect(), d = $('chart').getBoundingClientRect();
+    $('proto-chart').textContent = 'Chart ' + DESIGNS[design] + ' ▸';
+    $('proto-size').textContent = `lab ${Math.round(r.width)}×${Math.round(r.height)}\nchart ${Math.round(d.width)}×${Math.round(d.height)}\nwindow ${innerWidth}×${innerHeight}`;
+    const st = Gd.i >= 0 ? SCRIPT.steps[Gd.i] : null;
+    $('proto-state').textContent = `rate=${S.rate}%\nmean=${(1.8 + ps()).toFixed(3)} vs ${tMean.toFixed(3)}\ngap=${gapOf(S.rate).toFixed(2)}\nguide=${st ? st.id + (Gd.done[Gd.i] ? ' (done)' : st.setup() ? '' : ' (setup)') : Gd.finished ? 'explore freely' : 'not started'}`;
+  }
+  $('proto-chart').onclick = () => { const k = Object.keys(DESIGNS); design = k[(k.indexOf(design) + 1) % k.length]; qs.set('chart', design); history.replaceState(null, '', '?' + qs); render(); if (Gd.i >= 0) paint(); else if (Gd.finished) finish(); };
+  $('proto-fresh').onclick = () => { Gd.seen = false; Gd.finished = false; Gd.i = -1; lab.classList.remove('guided'); lab.querySelectorAll('.piece').forEach(p => p.classList.remove('dim', 'spot', 'act')); $('tag').hidden = true; scrollTo(0, 0); proto(); };
+  addEventListener('keydown', e => { if (e.key === 'h' && !e.target.closest('input,select,textarea')) $('proto-bar').hidden = !$('proto-bar').hidden; });
+  addEventListener('resize', proto);
+  if (PAI.onAppearanceChange) PAI.onAppearanceChange(render);
+  setRate(50);
+})();
+</script>
+</body>
+</html>

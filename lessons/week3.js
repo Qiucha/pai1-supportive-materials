@@ -80,7 +80,8 @@
     ctx.fill();
   }
 
-  function dot(c, p, label, color, square = false) {
+  // at is the label's [dx, dy, textAlign] from the dot.
+  function dot(c, p, label, color, square = false, at = [8, -7, 'left']) {
     c.fillStyle = color;
     c.strokeStyle = tokens.card;
     c.lineWidth = 2;
@@ -96,7 +97,9 @@
     if (label) {
       c.font = 'bold 13px system-ui';
       c.fillStyle = tokens.ink;
-      c.fillText(label, p[0] + 8, p[1] - 7);
+      c.textAlign = at[2];
+      c.fillText(label, p[0] + at[0], p[1] + at[1]);
+      c.textAlign = 'left';
     }
   }
 
@@ -180,7 +183,8 @@
       path.forEach((p, j) => c[j ? 'lineTo' : 'moveTo'](...xy(p)));
       c.stroke();
       if (path.length) {
-        dot(c, xy(path[path.length - 1]), paths.length > 1 ? 'Guess ' + (i + 1) : '', c.strokeStyle);
+        // Guess 1 lands on the phone and Guess 2 just below it, so their labels go above-right and below-right.
+        dot(c, xy(path[path.length - 1]), paths.length > 1 ? 'Guess ' + (i + 1) : '', c.strokeStyle, false, i ? [8, 17, 'left'] : [8, -7, 'left']);
       }
     });
 
@@ -198,7 +202,7 @@
     }
 
     if (truth) {
-      dot(c, xy([4, 2]), 'Phone', tokens.chart4, true);
+      dot(c, xy([4, 2]), 'Phone', tokens.chart4, true, [-9, 5, 'right']);
     }
 
     c.fillStyle = tokens.ink;

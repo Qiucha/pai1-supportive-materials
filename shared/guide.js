@@ -7,7 +7,8 @@
  *   id       a stable id; the browser remembers per id that the guide has opened by itself once
  *   script   { steps: [...], open: '...' }; a step is
  *            { text, target, highlight: [ids], done(e), notice,
- *              setup(), setupTarget, setupText, predict: { q, choices: [...], answer } }
+ *              setup(), setupTarget, setupText, predict: { q, choices: [...], answer },
+ *              enter() (optional, runs each time the step shows) }
  *   reset()  puts the lab in the guide's start state (called on start and Replay)
  *   nextLab  { href, label, focus: element } (optional)
  */
@@ -161,6 +162,7 @@
     // how: 'auto' (no focus move), 'focus' (Next/Back: focus the first action), 'replay'
     function show(k, how, starting) {
       i = k;
+      if (steps[i].enter) steps[i].enter();
       lab.classList.add('guided');
       paint();
       lastPrompt = instruction(steps[i]);

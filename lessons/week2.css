@@ -21,3 +21,41 @@
   #evens .plot { order: -1; flex: none; inline-size: 100%; aspect-ratio: 660 / 460; }
   #evens .toolbar { border-block: 1px solid var(--line); }
 }
+
+/* Fit the hidden yes rate: a slider docked over a view-only chart. */
+#fit .stage { display: flex; flex-direction: column; }
+#fit .toolbar { display: flex; align-items: center; padding: .35rem .7rem; border-block-end: 1px solid var(--line); }
+#rate-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; flex: 1; min-inline-size: 0; padding: .1rem .3rem; }
+#rate-ctl label { font-weight: 600; }
+#rate-ctl output { display: inline-block; min-inline-size: 2.6em; font-variant-numeric: tabular-nums; }
+#rate { flex: 1 1 12rem; min-inline-size: 0; accent-color: var(--accent); }
+#fit .plot { position: relative; flex: 1; min-block-size: 0; }
+#rate-chart { display: block; inline-size: 100%; block-size: 100%; }
+#rate-chart .bar { fill: var(--chart-2); }
+#rate-chart .outline { fill: none; stroke: var(--chart-3); stroke-width: 2.2; }
+#rate-chart .bracket { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+#rate-chart .glabel { font: 650 11px var(--sans); fill: var(--ink); }
+#rate-chart .axis text { font: 13px var(--sans); fill: var(--ink); }
+#rate-chart .grid { stroke: var(--line); }
+#rate-means { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+#fit .mean { margin: 0; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--card); }
+#fit .mean .lbl { display: block; font-size: .78rem; font-weight: 650; line-height: 1.3; min-block-size: 2.6em; }
+#fit .mean .num { display: block; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+#fit .mean .unit { display: block; font-size: .72rem; color: var(--muted); }
+#fit .mean-target { border-color: var(--chart-2); }
+#fit .mean-target .num { color: var(--chart-2); }
+#fit .mean-predicted { border-color: var(--chart-3); }
+#fit .mean-predicted .num { color: var(--chart-3); }
+#rate-model { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.35; }
+#rate-model .h { display: block; margin-block-end: .1rem; font-weight: 650; }
+#rate-model .row { display: block; min-block-size: 1.5em; white-space: nowrap; overflow: hidden; }
+#rate-model .info, #rate-legend .info, #rate-gap .info { margin-inline-start: .3rem; vertical-align: middle; }
+#rate-legend { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.5; }
+#rate-sizes { margin: 0; font-size: .8rem; color: var(--muted); block-size: 2.7em; line-height: 1.35; } /* fixed 2 lines */
+#rate-gap { margin: 0; padding: .45rem .6rem; line-height: 1.45; block-size: 4.6em; } /* fixed 2 lines */
+#rate-gap .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+#rate-status { margin: 0; font-size: .8rem; line-height: 1.35; block-size: 2.7em; color: var(--muted); } /* fixed 2 lines */
+@media (max-width: 63.99rem) {
+  #fit .plot { order: -1; flex: none; inline-size: 100%; aspect-ratio: 660 / 440; }
+  #fit .toolbar { border-block: 1px solid var(--line); }
+}

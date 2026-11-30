@@ -201,6 +201,15 @@ const noWebGL = () => {
   assert.deepEqual((await state(page)).on, [true, false, false]);
   assert.equal(await lab.locator('#step').isDisabled(), true);
 
+  // Tab order (#15): tower group, 3D view, camera presets, climb controls; the map canvas is skipped.
+  await lab.locator('[popovertarget=tip-towers]').focus();
+  const order = [];
+  for (let k = 0; k < 6; k++) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement.id || document.activeElement.dataset.view)); }
+  assert.deepEqual(order, ['phone-canvas', 'perspective', 'top', 'side', 'alpha-range', 'alpha']);
+  await lab.locator('[popovertarget=tip-climb]').focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'phone-x');
+
   // 3D view: focusable, arrow keys turn it without scrolling, presets work.
   const y0 = await page.evaluate(() => scrollY);
   await lab.locator('#phone-canvas').focus();

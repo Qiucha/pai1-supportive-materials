@@ -6,20 +6,7 @@
   const towers = [[-24, -18], [24, -18], [0, 24]];
   const counts = [16, 32, 43];
 
-  let enabled = 1;
   let tokens;
-  let timer = null;
-  let view3;
-  let gridMax = 0;
-
-  const phone = {
-    point: [-12, 0],
-    start: [-12, 0],
-    trail: [[-12, 0]],
-    truth: false,
-    delta: '',
-    reason: 'Choose a candidate to compare its rates.'
-  };
 
   function terrain(x, y) {
     const a = 11 * Math.exp(-((x + 18) ** 2 + (y - 3) ** 2) / 170);
@@ -34,8 +21,8 @@
   }
 
   // Same height-inclusive decreasing logistic reception model as the author's asset.
-  function towerModel(x, y, i, k = counts[i]) {
-    const [tx, ty] = towers[i];
+  function towerModel(x, y, i, k = counts[i], t = towers[i]) {
+    const [tx, ty] = t;
     const d = Math.hypot(x - tx, y - ty, 8);
     const z = (d - 32) / 4.5;
     const p = 1 / (1 + Math.exp(z));
@@ -48,7 +35,7 @@
     };
   }
 
-  function model(x, y, n = enabled, ks = counts) {
+  function model(x, y, n = 3, ks = counts) {
     let score = 0;
     const grad = [0, 0];
     for (let i = 0; i < n; i++) {
@@ -74,23 +61,6 @@
       path.push(p);
     }
     return path;
-  }
-
-  function coordinateForm(prefix, fn) {
-    $(prefix + '-form').onsubmit = e => {
-      e.preventDefault();
-      fn([Number($(prefix + '-x').value), Number($(prefix + '-y').value)]);
-    };
-  }
-
-  function canvasMap(id, fn) {
-    $(id).onclick = e => {
-      const r = e.target.getBoundingClientRect();
-      fn([
-        ((e.clientX - r.left) / r.width) * 80 - 40,
-        40 - ((e.clientY - r.top) / r.height) * 80
-      ]);
-    };
   }
 
   function arrow(ctx, a, b, color, head = 10) {
@@ -237,7 +207,7 @@
     c.fillText('y increases up', 8, 17);
   }
 
-  // opts.label replaces the phone's point label; opts.arrowUnits replaces the fixed arrow length.
+  // opts.label replaces the point label; opts.arrowUnits replaces the fixed arrow length; opts.towers lists [x, y, name].
   function isoDraw(id, heightFn, paths = [], point = null, gradient = null, n = 0, truth = false, span = 40, opts = {}) {
     const cv = $(id);
     const c = cv.getContext('2d');
@@ -281,11 +251,10 @@
       c.stroke();
     });
 
-    for (let i = 0; i < n; i++) {
-      const [x, y] = towers[i];
+    (opts.towers || towers.slice(0, n).map((t, i) => [...t, 'ABC'[i]])).forEach(([x, y, name]) => {
       arrow(c, proj(x, y, 0), proj(x, y, 8), tokens.ink);
-      dot(c, proj(x, y, 8), 'ABC'[i], tokens.ink);
-    }
+      dot(c, proj(x, y, 8), name, tokens.ink);
+    });
 
     if (point) {
       const label = 'label' in opts ? opts.label : paths.length && paths[0].length > 1 ? 'Estimate' : 'Candidate';
@@ -303,244 +272,6 @@
     if (truth) {
       dot(c, proj(4, 2, heightFn(4, 2) + 1), 'Phone', tokens.chart4, true);
     }
-  }
-
-  function init3D() {
-    const canvas = $('phone-3d');
-    let gl = null;
-    try {
-      gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    } catch (e) {
-      // Isometric canvas fallback remains available.
-    }
-    if (!gl) {
-      const replacement = canvas.cloneNode();
-      canvas.replaceWith(replacement);
-      $('render-mode').textContent = 'Fixed isometric canvas view. WebGL is unavailable.';
-      return;
-    }
-
-    const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
-    renderer.setSize(600, 420, false);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 600 / 420, 0.1, 500);
-    camera.position.set(66, 62, 74);
-    camera.lookAt(0, 6, 0);
-
-    const geometry = new THREE.PlaneGeometry(80, 80, 50, 50);
-    geometry.rotateX(-Math.PI / 2);
-    const material = new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.55 });
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
-
-    const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(1.25, 12, 8),
-      new THREE.MeshBasicMaterial({ depthTest: false })
-    );
-    marker.renderOrder = 3;
-    scene.add(marker);
-
-    const truthMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(2.3, 2.3, 2.3),
-      new THREE.MeshBasicMaterial({ depthTest: false })
-    );
-    truthMesh.renderOrder = 4;
-    scene.add(truthMesh);
-
-    const towerMeshes = towers.map(t => {
-      const m = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.65, 0.65, 8, 8),
-        new THREE.MeshBasicMaterial({ depthTest: false })
-      );
-      m.renderOrder = 2;
-      m.position.set(t[0], 4, t[1]);
-      scene.add(m);
-      return m;
-    });
-
-    const pathGeo = new THREE.BufferGeometry();
-    pathGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(903), 3));
-    const line = new THREE.Line(pathGeo, new THREE.LineBasicMaterial({ depthTest: false }));
-    line.renderOrder = 3;
-    scene.add(line);
-
-    const gradArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 6);
-    gradArrow.line.material.depthTest = false;
-    gradArrow.cone.material.depthTest = false;
-    gradArrow.renderOrder = 4;
-    scene.add(gradArrow);
-
-    view3 = {
-      draw(heightFn) {
-        scene.background = new THREE.Color(tokens.card);
-        material.color.set(tokens.chart1);
-        marker.material.color.set(tokens.negative);
-        truthMesh.material.color.set(tokens.chart4);
-        line.material.color.set(tokens.negative);
-
-        const pos = geometry.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          pos.setY(i, heightFn(pos.getX(i), pos.getZ(i)));
-        }
-        pos.needsUpdate = true;
-        geometry.computeBoundingSphere();
-
-        const p = phone.point;
-        marker.position.set(p[0], heightFn(...p) + 1, p[1]);
-        truthMesh.visible = phone.truth;
-        truthMesh.position.set(4, heightFn(4, 2) + 1, 2);
-
-        towerMeshes.forEach((m, i) => {
-          m.visible = i < enabled;
-          m.material.color.set([tokens.chart1, tokens.chart2, tokens.chart3][i]);
-        });
-
-        const buf = pathGeo.attributes.position;
-        phone.trail.forEach((pt, i) => buf.setXYZ(i, pt[0], heightFn(...pt) + 0.6, pt[1]));
-        buf.needsUpdate = true;
-        pathGeo.setDrawRange(0, phone.trail.length);
-        pathGeo.computeBoundingSphere();
-
-        const g = model(...p).grad;
-        const len = Math.hypot(...g);
-        gradArrow.visible = len > 0.00001;
-        if (len > 0.00001) {
-          gradArrow.position.copy(marker.position);
-          gradArrow.setDirection(new THREE.Vector3(g[0] / len, 0, g[1] / len));
-          gradArrow.setColor(tokens.negative);
-          gradArrow.setLength(8, 2, 1);
-        }
-        renderer.render(scene, camera);
-      }
-    };
-
-    $('render-mode').textContent = 'Fixed three-dimensional score view. Towers have height 8.';
-  }
-
-  function updateGrid() {
-    gridMax = -Infinity;
-    for (let x = -40; x <= 40; x += 2) {
-      for (let y = -40; y <= 40; y += 2) {
-        gridMax = Math.max(gridMax, model(x, y).score);
-      }
-    }
-  }
-
-  function height(x, y) {
-    return Math.max(0, 30 + (model(x, y).score - gridMax) / 8);
-  }
-
-  function drawPhone() {
-    const p = phone.point;
-    const v = model(...p);
-    mapDraw('phone-map', model, [phone.trail], p, enabled === 3 ? v.grad : null, enabled, phone.truth);
-    if (view3) {
-      view3.draw(height);
-    } else {
-      isoDraw('phone-3d', height, [phone.trail], p, enabled === 3 ? v.grad : null, enabled, phone.truth);
-    }
-
-    $('rate-rows').innerHTML = towers.slice(0, enabled).map((_, i) => {
-      const t = towerModel(...p, i);
-      return '<tr><th>' + 'ABC'[i] + '</th><td>' + counts[i] + '/50 = ' + fmt(counts[i] / 50, 2) + '</td><td>' + fmt(t.p, 4) + '</td><td>' + fmt(t.score) + '</td></tr>';
-    }).join('');
-
-    const positionLabel = phone.trail.length > 1 ? 'Fitted estimate' : 'Candidate position';
-    $('phone-output').textContent =
-      positionLabel + ' ' + pair(p) + '.\n' +
-      'Combined log-likelihood ' + fmt(v.score) + '.\n' +
-      'Gradient ' + pair(v.grad) + '. Magnitude ' + fmt(Math.hypot(...v.grad)) + '.\n' +
-      'Steps ' + (phone.trail.length - 1) + '. ' + phone.delta;
-
-    $('stop-reason').textContent = phone.reason;
-    $('truth').hidden = !phone.truth;
-    $('truth').textContent =
-      'Simulated phone (4, 2). ' + positionLabel + ' ' + pair(p) +
-      '. Distance between them ' + fmt(Math.hypot(p[0] - 4, p[1] - 2)) + '.';
-
-    $('step').disabled = enabled !== 3 || timer !== null;
-    $('run').disabled = enabled !== 3 || timer !== null;
-    $('stop').disabled = timer === null;
-
-    drawAxes(v.grad);
-  }
-
-  function stop(reason) {
-    if (timer !== null) clearInterval(timer);
-    timer = null;
-    if (reason) phone.reason = reason;
-    drawPhone();
-  }
-
-  function resetPhone(p = phone.start) {
-    stop();
-    phone.point = p.slice();
-    phone.start = p.slice();
-    phone.trail = [p.slice()];
-    phone.truth = false;
-    phone.delta = '';
-    phone.reason = 'Start selected. The trail has no moves yet.';
-    drawPhone();
-  }
-
-  function candidate(p) {
-    resetPhone(p);
-    $('phone-x').value = fmt(p[0]);
-    $('phone-y').value = fmt(p[1]);
-  }
-
-  function setTowers(n) {
-    stop();
-    enabled = n;
-    $('tower-b').setAttribute('aria-pressed', String(n >= 2));
-    $('tower-b').textContent = n >= 2 ? 'Remove Tower B and C' : 'Add Tower B · 32 of 50';
-    $('tower-c').disabled = n < 2;
-    $('tower-c').setAttribute('aria-pressed', String(n === 3));
-    $('tower-c').textContent = n === 3 ? 'Remove Tower C' : 'Add Tower C · 43 of 50';
-    updateGrid();
-    resetPhone();
-  }
-
-  function step() {
-    const a = Number($('alpha').value);
-    if (!Number.isFinite(a) || a < 0.01 || a > 100) {
-      stop('Choose a step size between 0.01 and 100.');
-      return false;
-    }
-
-    const p = phone.point;
-    const v = model(...p);
-    if (Math.hypot(...v.grad) < 0.001) {
-      stop('The gradient is small. This stopping cue does not certify a maximum.');
-      return false;
-    }
-    if (phone.trail.length >= 301) {
-      stop('The run reached the 300-step limit. The endpoint remains visible.');
-      return false;
-    }
-
-    const next = p.map((coord, i) => coord + a * v.grad[i]);
-    if (next.some(coord => Math.abs(coord) > 40)) {
-      stop('The proposed step leaves the map. No clipped move was taken. Reduce the step size.');
-      return false;
-    }
-
-    phone.point = next;
-    phone.trail.push(next);
-    phone.delta =
-      'Distance moved ' + fmt(Math.hypot(next[0] - p[0], next[1] - p[1])) +
-      '. Score change ' + fmt(model(...next).score - v.score) + '.';
-    phone.reason = 'The endpoint is the current fitted estimate.';
-    drawPhone();
-    return true;
-  }
-
-  function run() {
-    if (timer !== null || enabled !== 3) return;
-    phone.reason = 'The climb is running.';
-    timer = setInterval(step, 30);
-    drawPhone();
   }
 
   function drawAxes(g) {
@@ -565,7 +296,7 @@
     c.fillText('y', 225, 20);
 
     $('axis-values').textContent =
-      'At ' + pair(phone.point) + ', the x partial derivative is ' + fmt(g[0]) +
+      'At ' + pair(cur()) + ', the x partial derivative is ' + fmt(g[0]) +
       '. The y partial derivative is ' + fmt(g[1]) + '.';
   }
 
@@ -1043,27 +774,578 @@
   };
   let G = { event() {} };
 
+  // ---------- Phone lab (spec: ticket #15 with the amendments from #47 and #51) ----------
+  // The candidate map shows the whole log-likelihood: the rings and equal-value lines come from the data.
+  const LAYOUTS = { tri: [[-24, -18], [24, -18], [0, 24]], line: [[-26, 0], [0, 0], [26, 0]] };
+  const PHONE = [4, 2];
+  const START0 = [-12, 0];
+  const LIMIT = 300;
+  const FLAT = 0.001;
+  const PHONE_ARROW_CAP = 2; // steeper ground keeps the longest arrow
+  const phoneArrow = s => (ARROW_UNITS * Math.min(s, PHONE_ARROW_CAP)) / PHONE_ARROW_CAP;
+  const expectedCounts = tw => tw.map((t, i) => Math.round(50 * towerModel(...PHONE, i, 0, t).p));
+  const randomCounts = tw => tw.map((t, i) => {
+    const prob = towerModel(...PHONE, i, 0, t).p;
+    let k = 0;
+    for (let j = 0; j < 50; j++) if (Math.random() < prob) k++;
+    return k;
+  });
+  const P = {
+    on: [true, false, false], layout: 'tri', tw: LAYOUTS.tri, k: expectedCounts(LAYOUTS.tri), sampled: false,
+    start: START0.slice(), trail: [START0.slice()], last: null, stepAlpha: null,
+    alpha: 0.5, preview: false, timer: null, reason: 'none', shown: false, view: null, gridMax: 0
+  };
+  const cur = () => P.trail[P.trail.length - 1];
+  const allOn = () => P.on.every(Boolean);
+  const alphaText = a => String(Number(a.toFixed(2)));
+  // One decimal, or none from 1000 up, so the fixed readout row always fits.
+  const num1 = v => (Math.round(v * 10) < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) >= 999.95 ? 0 : 1);
+
+  function phoneModel(x, y, on = P.on) {
+    let score = 0;
+    const grad = [0, 0];
+    P.tw.forEach((t, i) => {
+      if (!on[i]) return;
+      const m = towerModel(x, y, i, P.k[i], t);
+      score += m.score;
+      grad[0] += m.grad[0];
+      grad[1] += m.grad[1];
+    });
+    return { score, grad };
+  }
+  // The 3D surface and map shading are rescaled so the peak shows; the readout keeps the real value.
+  const phoneHeight = (x, y) => Math.max(0, 30 + (phoneModel(x, y).score - P.gridMax) / 8);
+  // The ring where a tower's expected count equals its observed count; none at 0 or 50 of 50 (log 0).
+  function ringRadius(k) {
+    if (k <= 0 || k >= 50) return null;
+    const d = 32 + 4.5 * Math.log(50 / k - 1);
+    return d > 8 ? Math.sqrt(d * d - 64) : null;
+  }
+
+  // One move of the climb; Step, Run and the path preview share it.
+  function nextMove(p, steps) {
+    const v = phoneModel(...p);
+    if (Math.hypot(...v.grad) < FLAT) return { stop: 'flat' };
+    if (steps >= LIMIT) return { stop: 'limit' };
+    const q = [p[0] + P.alpha * v.grad[0], p[1] + P.alpha * v.grad[1]];
+    if (q.some(c => Math.abs(c) > 40)) return { stop: 'refused' };
+    return { q, d: Math.hypot(q[0] - p[0], q[1] - p[1]), dl: phoneModel(...q).score - v.score };
+  }
+  function previewPath() {
+    const pts = [cur()];
+    for (let n = P.trail.length - 1; ; n++) {
+      const m = nextMove(pts[pts.length - 1], n);
+      if (m.stop) return pts;
+      pts.push(m.q);
+    }
+  }
+
+  // Map image: shading plus equal-value lines, redrawn only when the towers, layout or counts change.
+  let phoneImage = null;
+  function phoneMapImage(px) {
+    const off = document.createElement('canvas');
+    off.width = off.height = px;
+    const c = off.getContext('2d');
+    const img = c.createImageData(px, px);
+    const hs = new Float32Array(px * px);
+    for (let j = 0; j < px; j++) {
+      for (let i = 0; i < px; i++) hs[j * px + i] = phoneHeight(-40 + ((i + 0.5) * 80) / px, 40 - ((j + 0.5) * 80) / px);
+    }
+    const bg = colorRgb(tokens.card), fill = colorRgb(tokens.chart1), ink = colorRgb(tokens.ink);
+    const level = h => (h > 0 ? Math.floor(h / 3) : -1);
+    for (let j = 0; j < px; j++) {
+      for (let i = 0; i < px; i++) {
+        const k = j * px + i, h = hs[k], l = level(h);
+        const edge = l >= 0 && ((i + 1 < px && level(hs[k + 1]) !== l) || (j + 1 < px && level(hs[k + px]) !== l));
+        const a = 0.06 + 0.6 * (h / 30);
+        for (let ch = 0; ch < 3; ch++) {
+          let v = bg[ch] * (1 - a) + fill[ch] * a;
+          if (edge) v = v * 0.6 + ink[ch] * 0.4;
+          img.data[4 * k + ch] = v;
+        }
+        img.data[4 * k + 3] = 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    return off;
+  }
+
+  function drawPhoneMap() {
+    const cv = $('phone-map');
+    const size = cv.getBoundingClientRect().width || 266;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.round(size * dpr);
+    if (cv.width !== px) {
+      cv.width = cv.height = px;
+      phoneImage = null;
+    }
+    if (!phoneImage) phoneImage = phoneMapImage(px);
+    const c = cv.getContext('2d');
+    c.setTransform(px / size, 0, 0, px / size, 0, 0);
+    const k = size / 80;
+    const xy = p => [(p[0] + 40) * k, (40 - p[1]) * k];
+    c.drawImage(phoneImage, 0, 0, size, size);
+
+    c.strokeStyle = tokens.line;
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let q = -20; q <= 20; q += 20) {
+      c.moveTo(...xy([q, -40])); c.lineTo(...xy([q, 40]));
+      c.moveTo(...xy([-40, q])); c.lineTo(...xy([40, q]));
+    }
+    c.stroke();
+
+    const colors = [tokens.chart1, tokens.chart2, tokens.chart3];
+    P.tw.forEach((t, i) => {
+      if (!P.on[i]) return;
+      const pos = xy(t), r = ringRadius(P.k[i]);
+      if (r) {
+        c.save();
+        c.strokeStyle = colors[i];
+        c.lineWidth = 2;
+        c.setLineDash([6, 4]);
+        c.beginPath();
+        c.arc(...pos, r * k, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+      c.fillStyle = tokens.ink;
+      c.beginPath();
+      c.moveTo(pos[0], pos[1] - 7);
+      c.lineTo(pos[0] - 6, pos[1] + 5);
+      c.lineTo(pos[0] + 6, pos[1] + 5);
+      c.closePath();
+      c.fill();
+      c.font = 'bold 13px system-ui';
+      c.fillText('ABC'[i], pos[0] + 8, pos[1] + 5);
+    });
+
+    const line = (pts, color, dash) => {
+      c.save();
+      c.strokeStyle = color;
+      c.lineWidth = 2;
+      if (dash) c.setLineDash([3, 3]);
+      c.beginPath();
+      pts.forEach((p, j) => c[j ? 'lineTo' : 'moveTo'](...xy(p)));
+      c.stroke();
+      c.restore();
+    };
+    if (P.preview && allOn()) line(previewPath(), tokens.ink, true);
+    line(P.trail, tokens.negative, false);
+
+    const p = cur(), g = phoneModel(...p).grad, s = Math.hypot(...g);
+    if (s > 1e-6) {
+      const len = phoneArrow(s);
+      arrow(c, xy(p), xy([p[0] + (g[0] / s) * len, p[1] + (g[1] / s) * len]), tokens.negative, Math.min(9, 0.45 * len * k));
+    }
+    dot(c, xy(p), '', tokens.negative);
+    if (P.shown) dot(c, xy(PHONE), 'Phone', tokens.chart4, true);
+  }
+
+  function initPhoneView() {
+    const box = $('phone-3d');
+    let canvas = $('phone-canvas');
+    let gl = null;
+    try {
+      gl = window.THREE && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    } catch (e) {
+      // The isometric canvas below is the fallback.
+    }
+    if (!gl) {
+      const flat = canvas.cloneNode();
+      canvas.replaceWith(flat);
+      canvas = flat;
+      canvas.setAttribute('aria-label', 'View of the log-likelihood over the map, with the towers, the trail and the guess, drawn flat because 3D is unavailable.');
+      const draw = () => {
+        const g = phoneModel(...cur()).grad;
+        const paths = P.preview && allOn() ? [P.trail, previewPath()] : [P.trail];
+        isoDraw('phone-canvas', phoneHeight, paths, cur(), g, 0, P.shown, 40, {
+          label: '', arrowUnits: phoneArrow(Math.hypot(...g)),
+          towers: P.tw.map((t, i) => [...t, 'ABC'[i]]).filter((_, i) => P.on[i])
+        });
+      };
+      sizeTo(box, (w, h) => { canvas.width = Math.round(w); canvas.height = Math.round(h); if (tokens) draw(); });
+      P.view = { mode: 'flat', draw, reshape() {}, preset() {} };
+      return;
+    }
+
+    const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 664 / 466, 0.5, 1000);
+    const render = () => renderer.render(scene, camera);
+
+    const geometry = new THREE.PlaneGeometry(80, 80, 50, 50);
+    geometry.rotateX(-Math.PI / 2);
+    const material = new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.55 });
+    scene.add(new THREE.Mesh(geometry, material));
+    const PZ = 20 / 30; // same top height as the terrain's 3D surface
+    const lift = (p, up) => new THREE.Vector3(p[0], phoneHeight(...p) * PZ + up, -p[1]);
+
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(1.4, 14, 10), new THREE.MeshBasicMaterial({ depthTest: false }));
+    marker.renderOrder = 3;
+    scene.add(marker);
+    const truthMesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 2.3), new THREE.MeshBasicMaterial({ depthTest: false }));
+    truthMesh.renderOrder = 4;
+    scene.add(truthMesh);
+    const towerMeshes = [0, 1, 2].map(() => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 8, 8), new THREE.MeshBasicMaterial({ depthTest: false }));
+      m.renderOrder = 2;
+      scene.add(m);
+      return m;
+    });
+    const gradArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 6);
+    gradArrow.line.material.depthTest = false;
+    gradArrow.cone.material.depthTest = false;
+    gradArrow.renderOrder = 4;
+    scene.add(gradArrow);
+    let lines = [];
+
+    const orbit = orbitCamera(canvas, camera, render);
+    sizeTo(box, (w, h) => {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      render();
+    });
+
+    P.view = {
+      mode: '3d',
+      preset: orbit.preset,
+      reshape() {
+        const pos = geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) pos.setY(i, phoneHeight(pos.getX(i), -pos.getZ(i)) * PZ);
+        pos.needsUpdate = true;
+        geometry.computeBoundingSphere();
+      },
+      draw() {
+        scene.background = new THREE.Color(tokens.card);
+        material.color.set(tokens.chart1);
+        marker.material.color.set(tokens.negative);
+        truthMesh.material.color.set(tokens.chart4);
+        towerMeshes.forEach((m, i) => {
+          m.visible = P.on[i];
+          m.position.set(P.tw[i][0], 4, -P.tw[i][1]);
+          m.material.color.set([tokens.chart1, tokens.chart2, tokens.chart3][i]);
+        });
+        lines.forEach(l => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
+        const paths = [[P.trail, tokens.negative, 1]];
+        if (P.preview && allOn()) paths.push([previewPath(), tokens.ink, 0.6]);
+        lines = paths.map(([pts, color, opacity]) => {
+          const l = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(surfacePath(pts).map(p => lift(p, 0.6))),
+            new THREE.LineBasicMaterial({ color, depthTest: false, transparent: opacity < 1, opacity }));
+          l.renderOrder = 3;
+          scene.add(l);
+          return l;
+        });
+        const p = cur(), g = phoneModel(...p).grad, s = Math.hypot(...g);
+        marker.position.copy(lift(p, 1));
+        truthMesh.visible = P.shown;
+        truthMesh.position.copy(lift(PHONE, 1));
+        gradArrow.visible = s > 1e-6;
+        if (gradArrow.visible) {
+          const len = phoneArrow(s);
+          gradArrow.position.copy(marker.position);
+          gradArrow.setDirection(new THREE.Vector3(g[0] / s, 0, -g[1] / s));
+          gradArrow.setColor(tokens.negative);
+          gradArrow.setLength(Math.max(len, 0.01), Math.min(2, 0.4 * len), Math.min(1.2, 0.3 * len));
+        }
+        render();
+      }
+    };
+    orbit.preset('perspective');
+  }
+
+  const STOP_TEXT = {
+    none: 'Choose a start, then Step or Run.',
+    moved: 'Took a step. Step again, or Run.',
+    running: 'Climbing…',
+    flat: 'Stopped: almost flat. Maybe not the highest peak.',
+    limit: 'Stopped: 300-step limit.',
+    refused: 'Step refused: it would leave the map. Lower α.',
+    stopped: 'You stopped the climb.'
+  };
+  function stopText() {
+    if (P.shown) {
+      const p = cur();
+      return 'Phone (4, 2) · guess is ' + num(Math.hypot(p[0] - PHONE[0], p[1] - PHONE[1])) + ' away';
+    }
+    return STOP_TEXT[P.reason];
+  }
+
+  function drawPhoneSide() {
+    const p = cur(), v = phoneModel(...p);
+    $('rate-rows').innerHTML = P.tw.map((t, i) => {
+      const name = '<th>' + 'ABC'[i] + '</th>';
+      if (!P.on[i]) return '<tr>' + name + '<td colspan="3">off</td></tr>';
+      const m = towerModel(...p, i, P.k[i], t);
+      return '<tr>' + name + '<td>' + P.k[i] + '/50 = ' + (P.k[i] / 50).toFixed(2) + '</td><td>' + m.p.toFixed(2) + '</td><td>' + num1(m.score) + '</td></tr>';
+    }).join('');
+    const k = s => '<span class="k">' + s + '</span>';
+    const sep = ' <span class="sep">·</span> ';
+    $('phone-row-position').innerHTML = k('Position') + ' ' + xyText(p) + sep + k('Log-likelihood') + ' ' + num1(v.score);
+    $('phone-row-gradient').innerHTML = k('Gradient') + ' ' + xyText(v.grad) + sep + k('Steepness') + ' ' + num(Math.hypot(...v.grad));
+    $('phone-row-steps').innerHTML = k('Steps') + ' ' + (P.trail.length - 1) + sep +
+      (P.last ? k('Last move') + ' ' + num(P.last.d) + ', change ' + signed(P.last.dl) : k('Last move') + ' none yet');
+    $('stop-line').textContent = stopText();
+    const running = P.timer !== null;
+    $('step').disabled = $('run').disabled = !allOn() || running;
+    $('stop').disabled = !running;
+    drawAxes(v.grad);
+  }
+
+  function drawPhone() {
+    drawPhoneMap();
+    drawPhoneSide();
+    if (P.view) P.view.draw();
+  }
+
+  // Call after the towers, layout or counts change.
+  function phoneModelChanged() {
+    P.gridMax = -Infinity;
+    for (let x = -40; x <= 40; x += 2) {
+      for (let y = -40; y <= 40; y += 2) P.gridMax = Math.max(P.gridMax, phoneModel(x, y).score);
+    }
+    phoneImage = null;
+    if (P.view) P.view.reshape();
+  }
+
+  function phoneSay(s) { $('phone-status').textContent = s; }
+  function halt() {
+    if (P.timer !== null) clearInterval(P.timer);
+    P.timer = null;
+  }
+  // Every switch restarts the climb at the current start and hides the phone; it never moves the start.
+  function restartClimb(p = P.start) {
+    halt();
+    P.start = p.slice();
+    P.trail = [p.slice()];
+    P.last = null;
+    P.reason = 'none';
+    P.shown = false;
+  }
+  function chooseStart(q) {
+    const p = q.map(v => Math.max(-40, Math.min(40, v)));
+    restartClimb(p);
+    $('phone-x').value = round2(p[0]);
+    $('phone-y').value = round2(p[1]);
+    drawPhone();
+    phoneSay('Start chosen at ' + xyText(p) + '. Log-likelihood ' + num(phoneModel(...p).score) + '.');
+    PG.event({ type: 'start', near: Math.hypot(p[0] - P.tw[0][0], p[1] - P.tw[0][1]) <= 12 });
+  }
+  function setPressed() {
+    document.querySelectorAll('#tower-toggles [data-tower]').forEach(b => {
+      const i = Number(b.dataset.tower), only = P.on[i] && P.on.filter(Boolean).length === 1;
+      b.setAttribute('aria-pressed', String(P.on[i]));
+      b.setAttribute('aria-disabled', String(only)); // at least one tower stays on
+    });
+    document.querySelectorAll('#tower-layout [data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === P.layout)));
+    $('counts-expected').setAttribute('aria-pressed', String(!P.sampled));
+    $('counts-random').setAttribute('aria-pressed', String(P.sampled));
+  }
+  function switched(e, say) {
+    restartClimb();
+    phoneModelChanged();
+    setPressed();
+    drawPhone();
+    phoneSay(say);
+    PG.event(e);
+  }
+  const countsText = () => 'Counts ' + P.k.join(', ') + ' of 50.';
+
+  function takeStep() {
+    const m = nextMove(cur(), P.trail.length - 1);
+    if (m.stop) {
+      P.reason = m.stop;
+    } else {
+      P.trail.push(m.q);
+      P.last = { d: m.d, dl: m.dl };
+      P.reason = 'moved';
+    }
+    return m;
+  }
+  function stepButton() {
+    if (!allOn() || P.timer !== null) return;
+    const m = takeStep();
+    P.stepAlpha = P.alpha;
+    drawPhone();
+    phoneSay(m.stop ? stopText() : 'Log-likelihood change ' + signed(m.dl) + '.');
+    PG.event({ type: 'step', moved: !m.stop, dl: m.stop ? 0 : m.dl });
+  }
+  function runStopped(reason) {
+    halt();
+    P.reason = reason;
+    drawPhone();
+    phoneSay(stopText() + ' Guess ' + xyText(cur()) + '.');
+    PG.event({ type: 'run-stop', reason });
+  }
+  function runButton() {
+    if (!allOn() || P.timer !== null) return;
+    if (reduceMotion.matches) {
+      // Show the finished path at once.
+      let m;
+      do { m = takeStep(); } while (!m.stop);
+      runStopped(m.stop);
+      return;
+    }
+    P.reason = 'running';
+    P.timer = setInterval(() => {
+      const m = takeStep();
+      if (m.stop) runStopped(m.stop);
+      else drawPhone();
+    }, 30);
+    drawPhone();
+  }
+  function setAlpha(a, from) {
+    P.alpha = a;
+    if (from !== 'box') $('alpha').value = alphaText(a);
+    if (from !== 'range') $('alpha-range').value = Math.max(0.1, Math.min(3, a));
+    if (P.preview) drawPhone();
+    PG.event({ type: 'alpha' });
+  }
+  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  function resetPhoneLab() {
+    halt();
+    P.on = [true, false, false];
+    P.layout = 'tri';
+    P.tw = LAYOUTS.tri;
+    P.sampled = false;
+    P.k = expectedCounts(P.tw);
+    P.preview = false;
+    $('preview').checked = false;
+    setAlpha(0.5);
+    $('phone-x').value = START0[0];
+    $('phone-y').value = START0[1];
+    restartClimb(START0);
+    phoneModelChanged();
+    setPressed();
+    drawPhone();
+    phoneSay('');
+  }
+
+  document.querySelectorAll('#tower-toggles [data-tower]').forEach(b => {
+    b.onclick = () => {
+      const i = Number(b.dataset.tower);
+      if (b.getAttribute('aria-disabled') === 'true') { phoneSay('At least one tower stays on.'); return; }
+      P.on[i] = !P.on[i];
+      switched({ type: 'towers', all: allOn() }, 'Tower ' + 'ABC'[i] + (P.on[i] ? ' on.' : ' off.'));
+    };
+  });
+  document.querySelectorAll('#tower-layout [data-layout]').forEach(b => {
+    b.onclick = () => {
+      P.layout = b.dataset.layout;
+      P.tw = LAYOUTS[P.layout];
+      P.k = P.sampled ? randomCounts(P.tw) : expectedCounts(P.tw);
+      switched({ type: 'layout' }, (P.layout === 'tri' ? 'Triangle layout. ' : 'Towers in a line. ') + countsText());
+    };
+  });
+  $('counts-expected').onclick = () => {
+    P.sampled = false;
+    P.k = expectedCounts(P.tw);
+    switched({ type: 'counts' }, 'Expected counts. ' + countsText());
+  };
+  $('counts-random').onclick = () => {
+    P.sampled = true;
+    P.k = randomCounts(P.tw);
+    switched({ type: 'counts' }, 'New random counts. ' + countsText());
+  };
+  $('start-form').onsubmit = e => {
+    e.preventDefault();
+    chooseStart([Number($('phone-x').value), Number($('phone-y').value)]);
+  };
+  $('phone-map').onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    chooseStart([((e.clientX - r.left) / r.width) * 80 - 40, 40 - ((e.clientY - r.top) / r.height) * 80]);
+  };
+  $('alpha-range').oninput = () => setAlpha(Number($('alpha-range').value), 'range');
+  $('alpha').oninput = () => {
+    const a = Number($('alpha').value);
+    if ($('alpha').value !== '' && Number.isFinite(a) && a >= 0.01 && a <= 100) setAlpha(a, 'box');
+  };
+  $('alpha').onchange = () => setAlpha(Math.max(0.01, Math.min(100, Number($('alpha').value) || P.alpha)));
+  $('step').onclick = stepButton;
+  $('run').onclick = runButton;
+  $('stop').onclick = () => {
+    halt();
+    P.reason = 'stopped';
+    drawPhone();
+    phoneSay(stopText());
+    PG.event({ type: 'stop' });
+  };
+  $('phone-restart').onclick = () => {
+    restartClimb();
+    drawPhone();
+    phoneSay('Climb restarted at ' + xyText(P.start) + '.');
+    PG.event({ type: 'restart' });
+  };
+  $('preview').onchange = () => {
+    P.preview = $('preview').checked;
+    drawPhone();
+    PG.event({ type: 'preview' });
+  };
+  $('reveal-phone').onclick = () => {
+    P.shown = true;
+    drawPhone();
+    phoneSay(stopText() + '.');
+    PG.event({ type: 'reveal' });
+  };
+  document.querySelectorAll('#phone-camera-presets [data-view]').forEach(b => {
+    b.onclick = () => P.view.preset(b.dataset.view);
+  });
+
+  // ---------- Phone guide (approved script, ticket #15, amended by #47 and #51) ----------
+  const atStart0 = () => P.start[0] === START0[0] && P.start[1] === START0[1];
+  const PHONE_SCRIPT = {
+    steps: [
+      {
+        predict: { q: "Where is Tower A's log-likelihood highest?", choices: ['A ring', 'At Tower A'], answer: 'A ring' },
+        text: 'On the terrain we climbed height. Here we climb the log-likelihood. Click beside Tower A.',
+        target: 'candidate-map', focus: 'start-form', highlight: ['candidate-map', 'rates'],
+        done: e => e.type === 'start' && e.near,
+        notice: 'This close, the model expects almost all 50 packets, but Tower A got 16. Too near scores low. The best spots lie on the dashed ring, which runs off the map.'
+      },
+      {
+        text: 'Turn on Tower B, then Tower C. Watch the rings on the map and the peak in the 3D view.',
+        target: 'tower-toggles', highlight: ['tower-toggles', 'candidate-map', 'phone-3d'],
+        get focus() { return P.on[1] ? 'tower-c' : 'tower-b'; },
+        done: e => e.type === 'towers' && e.all,
+        notice: "Three rings, one peak: the towers' log-likelihoods add, and they peak where the rings agree."
+      },
+      {
+        // The setup allows the one Step just taken, so a Step that lowers the log-likelihood can finish the step.
+        setup: () => allOn() && atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.last.dl < 0)),
+        get setupTarget() { return allOn() ? 'start-form' : 'tower-toggles'; },
+        get setupText() { return allOn() ? 'First, choose start x −12, y 0.' : 'First, turn on all three towers.'; },
+        predict: { q: 'Does α = 5 raise the log-likelihood?', choices: ['Yes', 'No'], answer: 'No' },
+        text: 'Type 5 in the step size α box, then press Step. Watch Log-likelihood.',
+        target: 'climb-controls', focus: 'alpha', highlight: ['climb-controls', 'phone-readout'],
+        done: e => e.type === 'step' && e.moved && e.dl < 0,
+        get notice() {
+          return 'Log-likelihood fell: α = ' + alphaText(P.stepAlpha || P.alpha) + ' jumped past the peak. On the terrain you chose each move; here α does.';
+        }
+      },
+      {
+        setup: () => P.alpha <= 2.5,
+        setupTarget: 'climb-controls',
+        setupText: 'First, set α to 0.5.',
+        text: 'Set α to 0.5, then press Run. Watch the trail in the 3D view.',
+        target: 'climb-controls', highlight: ['climb-controls', 'phone-3d', 'stop-line'],
+        done: e => e.type === 'run-stop' && e.reason === 'flat',
+        notice: 'Stopped where the gradient is flat. This is our best guess for the phone. Press Reveal simulated phone to compare.'
+      }
+    ],
+    open: 'Press New random counts a few times and climb. How far does the guess stray from the phone?'
+  };
+  let PG = { event() {} };
+
   function appearance() {
     tokens = PAI.getTokens();
     drawTerrain();
     drawPhone();
     comparisonDraw();
   }
-
-  coordinateForm('phone', candidate);
-  canvasMap('phone-map', candidate);
-
-  $('tower-b').onclick = () => setTowers(enabled >= 2 ? 1 : 2);
-  $('tower-c').onclick = () => setTowers(enabled === 3 ? 2 : 3);
-
-  $('step').onclick = step;
-  $('run').onclick = run;
-  $('stop').onclick = () => stop('You stopped the climb. The endpoint and trail remain visible.');
-  $('phone-restart').onclick = () => resetPhone();
-  $('reveal-phone').onclick = () => {
-    phone.truth = true;
-    drawPhone();
-  };
 
   for (const item of document.querySelectorAll('.check-item')) {
     const select = item.querySelector('select');
@@ -1089,12 +1371,21 @@
     towerModel,
     model,
     computedPath,
+    phoneModel,
     state: () => ({
-      enabled,
-      point: phone.point.slice(),
-      trail: phone.trail.map(p => p.slice()),
-      running: timer !== null,
-      truth: phone.truth
+      on: P.on.slice(),
+      layout: P.layout,
+      counts: P.k.slice(),
+      sampled: P.sampled,
+      start: P.start.slice(),
+      point: cur().slice(),
+      trail: P.trail.map(q => q.slice()),
+      alpha: P.alpha,
+      preview: P.preview,
+      running: P.timer !== null,
+      reason: P.reason,
+      shown: P.shown,
+      view: P.view.mode
     }),
     arrowUnits,
     terrainState: () => ({
@@ -1105,15 +1396,18 @@
     })
   };
 
-  init3D();
   initTerrainView();
+  initPhoneView();
   sizeTo($('map-canvas'), () => { if (tokens) drawMap(); });
-  updateGrid();
+  sizeTo($('phone-map'), () => { if (tokens) drawPhoneMap(); });
+  phoneModelChanged();
+  setPressed();
   appearance();
-  PAI.onAppearanceChange(() => { mapImage = null; appearance(); });
+  PAI.onAppearanceChange(() => { mapImage = null; phoneImage = null; appearance(); });
   G = PAI.guide({
     lab: $('terrain'), id: 'w3-terrain', script: TERRAIN_SCRIPT,
     reset: () => { restartTerrain(); $('terrain-status').textContent = ''; },
-    nextLab: { href: '#phone-title', label: 'Next lab: Build and climb the phone-location score', focus: $('phone-title') }
+    nextLab: { href: '#phone-title', label: 'Next lab: Find the phone by climbing the log-likelihood mountain', focus: $('phone-title') }
   });
+  PG = PAI.guide({ lab: $('phone'), id: 'w3-phone', script: PHONE_SCRIPT, reset: resetPhoneLab });
 })();

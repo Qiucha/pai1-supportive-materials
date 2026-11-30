@@ -14,42 +14,13 @@
       height: auto;
       display: block;
     }
-    .controls > * {
-      min-width: 0;
-      max-width: 100%;
-    }
     select {
       max-width: 100%;
-    }
-    .views {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.9rem;
-      margin-block: 1rem;
-    }
-    .views figure {
-      margin: 0;
-      min-width: 0;
-    }
-    .views canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      border: 1px solid var(--line);
-      border-radius: 0.4rem;
-      background: var(--card);
     }
     figcaption {
       font-size: 0.85rem;
       color: var(--muted);
       margin-top: 0.4rem;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-      margin-block: 0.8rem;
     }
     input[type="number"] {
       width: 6rem;
@@ -58,19 +29,6 @@
       border: 1px solid var(--line);
       padding: 0.4rem;
       border-radius: 0.3rem;
-    }
-    .telemetry {
-      display: block;
-      font: 0.88rem/1.65 var(--mono);
-      white-space: pre-line;
-      margin-block: 0.5rem;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      max-width: 100%;
-    }
-    .guide-piece {
-      position: relative;
     }
     .mini-grid {
       display: grid;
@@ -103,11 +61,6 @@
     }
     .interactive h3 {
       margin-top: 1rem;
-    }
-    @media (min-width: 44rem) {
-      .views {
-        grid-template-columns: 1.15fr 1fr;
-      }
     }
     @media (max-width: 600px) {
       .mini-grid {
@@ -211,67 +164,75 @@
         <div class="guide-strip"></div>
       </section>
 
-      <section class="interactive" id="phone">
-        <span class="eyebrow">Interactive 2</span>
-        <h2 id="phone-title" tabindex="-1">Build and climb the phone-location score</h2>
-        <p>Each tower sends 50 packets. These synthetic rounded expected counts stay fixed during this exploration. Start with A, compare rates, then add B and C.</p>
-        <div class="guide-piece" id="tower-controls">
-          <div class="controls">
-            <button id="tower-a" type="button" aria-pressed="true" disabled>Tower A is on · 16 of 50</button>
-            <button id="tower-b" type="button" aria-pressed="false">Add Tower B · 32 of 50</button>
-            <button id="tower-c" type="button" aria-pressed="false" disabled>Add Tower C · 43 of 50</button>
+      <p class="interactive-lead">A phone is somewhere on the map. Each of three towers sends it 50 packets, and we count how many arrive. These counts stay fixed while we look for the phone.</p>
+      <section class="interactive lab" id="phone" aria-labelledby="phone-title">
+        <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="phone-title" tabindex="-1">Find the phone by climbing the log-likelihood mountain</h2></div>
+        <div class="stage">
+          <div id="tower-group" class="float float-tl" role="group" aria-label="Towers">
+            <div id="tower-toggles" class="piece" role="group" aria-label="Towers on or off">
+              <button type="button" id="tower-a" data-tower="0" aria-pressed="true">Tower A</button>
+              <button type="button" id="tower-b" data-tower="1" aria-pressed="false">Tower B</button>
+              <button type="button" id="tower-c" data-tower="2" aria-pressed="false">Tower C</button>
+            </div>
+            <div id="tower-layout" class="piece" role="group" aria-label="Tower layout">
+              <button type="button" data-layout="tri" aria-pressed="true">Triangle</button>
+              <button type="button" data-layout="line" aria-pressed="false">In a line</button>
+            </div>
+            <div id="counts" class="piece" role="group" aria-label="Packet counts">
+              <button type="button" id="counts-expected" aria-pressed="true">Expected counts</button>
+              <button type="button" id="counts-random" aria-pressed="false">New random counts</button>
+            </div>
+            <button type="button" class="info" popovertarget="tip-towers" aria-label="About the towers">i</button>
+            <div popover id="tip-towers" class="info-pop"><p>In the triangle, Towers A, B and C stand at (−24, −18), (24, −18) and (0, 24). In a line, they stand at (−26, 0), (0, 0) and (26, 0). Each tower is 8 units tall.</p><p>Expected counts are made-up counts that the model expects. For the triangle they are 16, 32 and 43 of 50. New random counts draws fresh counts on every press. Changing the layout or the counts restarts the climb.</p><p>In a line, the map has two mirror-image peaks, and a start on the tower line, such as (−12, 0), can stop between them. A tower that got all 50 packets has no ring.</p><p>The 3D surface is rescaled so the peak shows. The real number is in the Log-likelihood row.</p></div>
           </div>
-          <p>Towers A, B, and C stand at $(-24,-18)$, $(24,-18)$, and $(0,24)$. Each tower has height 8.</p>
+          <div id="phone-3d" class="view3d piece">
+            <canvas id="phone-canvas" tabindex="0" role="img" aria-label="3D view of the log-likelihood over the map, with the towers, the trail and the guess. Arrow keys turn the camera."></canvas>
+          </div>
+          <div id="climb-controls" class="float float-bl piece" role="group" aria-label="Climb">
+            <label>Step size α <input id="alpha-range" type="range" min="0.1" max="3" step="0.1" value="0.5" aria-label="Step size α slider"></label>
+            <input id="alpha" type="number" min="0.01" max="100" step="any" value="0.5" aria-label="Step size α">
+            <button type="button" id="step">Step</button>
+            <button type="button" id="run">Run</button>
+            <button type="button" id="stop">Stop</button>
+            <button type="button" id="phone-restart">Restart climb</button>
+            <label><input id="preview" type="checkbox"> Show path preview</label>
+            <button type="button" class="info" popovertarget="tip-climb" aria-label="About the climb">i</button>
+            <div popover id="tip-climb" class="info-pop">Step and Run need all three towers. Each step moves α times the gradient. A climb stops when the gradient is almost flat (steepness below 0.001) or after 300 steps. The path preview uses the same rule as Run.</div>
+          </div>
+          <div id="phone-camera-presets" class="float float-br piece" role="group" aria-label="Camera">
+            <button type="button" data-view="perspective">3D</button>
+            <button type="button" data-view="top">Top</button>
+            <button type="button" data-view="side">Side</button>
+          </div>
         </div>
-        <div class="views guide-piece" id="phone-views">
-          <figure>
-            <canvas id="phone-3d" width="600" height="420" role="img" aria-label="Combined score height plot with towers and ascent trail"></canvas>
-            <figcaption id="render-mode">Fixed score height view.</figcaption>
-          </figure>
-          <figure>
-            <canvas id="phone-map" width="440" height="420" role="img" aria-label="Candidate map with tower letters, matching-rate rings, and ascent trail"></canvas>
-            <figcaption>Triangles mark towers. The circle marks the active position. A square marks the phone after reveal. Dashed rings match each observed rate.</figcaption>
-          </figure>
-        </div>
-        <p>The height view rescales the score so the peak is visible. The score and gradient below use the unscaled log-likelihood.</p>
-        <div class="guide-piece" id="candidate-controls">
-          <form id="phone-form" class="controls">
-            <label>Candidate x <input id="phone-x" type="number" min="-40" max="40" step="any" value="-12" required></label>
-            <label>Candidate y <input id="phone-y" type="number" min="-40" max="40" step="any" value="0" required></label>
+        <div class="side">
+          <div id="candidate-map" class="piece">
+            <canvas id="phone-map" aria-hidden="true"></canvas>
+          </div>
+          <form id="start-form" class="piece">
+            <label>x <input id="phone-x" type="number" min="-40" max="40" step="any" value="-12" required></label>
+            <label>y <input id="phone-y" type="number" min="-40" max="40" step="any" value="0" required></label>
             <button type="submit">Choose start</button>
+            <button type="button" class="info" popovertarget="tip-phone-map" aria-label="About the map">i</button>
+            <div popover id="tip-phone-map" class="info-pop"><p>The map spans −40 to 40 each way, with x growing to the right and y growing upward. Triangles mark the towers. Stronger shading and the solid lines show the log-likelihood. The line is the trail, the dot is the guess, and the arrow points uphill. A square marks the phone after Reveal.</p><p>Each dashed ring is where a tower's expected rate matches the rate it observed. Choosing a start clears the trail. Clicking the map does the same as typing x and y here.</p><p>Unlike the terrain map, this map shows everything: we can work out the log-likelihood at any spot. We climb because it is quicker.</p></div>
           </form>
-          <p>Click the map or enter coordinates. Choosing a start clears the previous trail and hides the phone.</p>
-        </div>
-        <div class="guide-piece table-wrap" id="rates">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tower</th>
-                <th>Observed rate</th>
-                <th>Expected rate</th>
-                <th>Log-likelihood</th>
-              </tr>
-            </thead>
-            <tbody id="rate-rows"></tbody>
-          </table>
-          <p id="ring-note">A ring contains locations where the expected rate matches the observed rate. Too near predicts too many receipts. Too far predicts too few. Both score lower.</p>
-        </div>
-        <div class="guide-piece" id="ascent-controls">
-          <div class="controls">
-            <label>Step size $\alpha$ <input id="alpha" type="number" min="0.01" max="100" step="0.1" value="0.5"></label>
-            <button id="step" type="button" disabled>Step</button>
-            <button id="run" type="button" disabled>Run</button>
-            <button id="stop" type="button" disabled>Stop</button>
-            <button id="phone-restart" type="button">Restart climb</button>
+          <div id="rates" class="piece">
+            <table class="data-table">
+              <thead><tr><th>Tower</th><th>Observed</th><th>Expected</th><th>Log-likelihood</th></tr></thead>
+              <tbody id="rate-rows"></tbody>
+            </table>
           </div>
-          <p>Enable all three towers to climb. Run continues at the current endpoint and stops after at most 300 steps.</p>
+          <div id="phone-readout" class="card piece">
+            <p class="row" id="phone-row-position"></p>
+            <p class="row"><span id="phone-row-gradient"></span><button type="button" class="info" popovertarget="tip-readout" aria-label="About the readout">i</button></p>
+            <p class="row" id="phone-row-steps"></p>
+            <div popover id="tip-readout" class="info-pop"><p>It's the log of a probability, so it's negative. Closer to 0 is better.</p><p>gx is how fast the log-likelihood rises as we move east; gy, as we move north. Steepness is the length of the gradient.</p></div>
+          </div>
+          <p id="stop-line" class="piece"></p>
+          <p id="phone-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+          <div id="reveal" class="piece"><button type="button" id="reveal-phone">Reveal simulated phone</button></div>
         </div>
-        <div class="guide-piece" id="phone-results">
-          <output id="phone-output" class="telemetry"></output>
-          <p id="stop-reason" role="status">Choose a candidate to compare its rates.</p>
-          <button id="reveal-phone" type="button">Reveal simulated phone</button>
-          <p id="truth" hidden></p>
-        </div>
+        <div class="guide-strip"></div>
       </section>
     </div>
 

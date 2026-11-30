@@ -238,13 +238,13 @@
   function setRate(v) { S.rate = v; $('rate').value = v; render(); }
   $('rate').addEventListener('input', e => { const was = S.rate; S.rate = Number(e.target.value); render(); announceSoon(); Gd.event({ type: 'rate', was }); });
 
-  // ---------- Guide (draft script, round 1) ----------
+  // ---------- Guide (approved script, ticket #19) ----------
   const close = () => Math.abs(Number((1.8 + ps()).toFixed(3)) - Number(tMean.toFixed(3))) <= 0.0005 + 0.005; // displayed means within 0.005: 18% or 19%
   const SCRIPT = {
     steps: [
       { id: 'bridge',
         predict: { q: () => 'Drag the slider. What moves?', choices: () => [cap(barWord()), cap(modelWord())], answer: () => cap(modelWord()) },
-        text: () => 'In Count even rolls, the model stayed fixed and the bars grew. Here the survey stays fixed. Drag the slider.',
+        text: () => 'In Count even rolls, the model stayed fixed and the batches piled up. Here the survey stays fixed. Drag the slider.',
         target: 'rate-ctl', highlight: ['rate-ctl', 'chart', 'means'],
         done: e => e.type === 'rate' && e.was !== S.rate,
         notice: () => `Only the ${modelWord()} and your model's mean move. The survey's ${barWord()} and the target mean stay fixed.` },
@@ -253,7 +253,7 @@
         text: () => "Drag the slider until your model's mean is as close as you can get to the target.",
         target: 'rate-ctl', highlight: ['rate-ctl', 'means', 'model'],
         done: e => e.type === 'rate' && close(),
-        notice: () => 'At 18% or 19%, the two means agree to within 0.005. That rate fits our model best.' },
+        notice: () => 'At 18% or 19%, the two means agree to within 0.005. That is the rate our model fits best.' },
       { id: 'gap',
         setups: [[() => Gd.armed || S.rate >= 40, 'rate-ctl', 'First, drag the slider up to 40% or more.']],
         predict: { q: () => 'Is the average gap smallest near the same rate?', choices: () => ['Yes', 'No'], answer: () => 'Yes' },

@@ -20,7 +20,7 @@
   .lesson.one-screen {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "context" "hook" "model" "interactive" "math" "check" "deeper" "pointer" "unlock";
+      "context" "hook" "model" "interactive" "math" "check" "deeper" "unlock";
   }
 }
 

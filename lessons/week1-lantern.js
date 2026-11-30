@@ -24,7 +24,7 @@
       });
     });
     $('branch-tree').innerHTML = s;
-    $('tree-table').tBodies[0].innerHTML = words.map((w, a) => `<tr><th>${w}</th><td>${pct(first[a])}</td><td>${pct(glow[a])}${S.chancesShown ? ' (ending ' + pct(first[a] * glow[a]) + ')' : ''}</td><td>${pct(1 - glow[a])}${S.chancesShown ? ' (ending ' + pct(first[a] * (1 - glow[a])) + ')' : ''}</td></tr>`).join('');
+    $('tree-table').tBodies[0].innerHTML = words.map((w, a) => `<tr><th>${w}</th><td>${pct(first[a])}</td><td>${pct(glow[a])}${S.chancesShown ? ' (continuation ' + pct(first[a] * glow[a]) + ')' : ''}</td><td>${pct(1 - glow[a])}${S.chancesShown ? ' (continuation ' + pct(first[a] * (1 - glow[a])) + ')' : ''}</td></tr>`).join('');
   }
   function render() {
     const rn = S.rule === 'sample' ? 'Sample' : 'Pick the highest', L = S.latest;
@@ -68,24 +68,24 @@
   // Approved lantern script, with the Week 1 polish amendments.
   const SCRIPT = {
     steps: [
-      { id: 'sample-run', text: "A word's chance can depend on the word before it, too. Press Run 1 until the tree picks a first word other than warm.", target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
+      { id: 'sample-run', text: "A token's probability can also depend on the token before it. Press Run 1 until the first token isn't warm.", target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
         done: e => e.type === 'run' && e.rule === 'sample' && e.picks.some(a => a > 0),
-        notice: 'Sample picked a less likely word. It draws at random, weighted by the branch chances.' },
+        notice: 'Sample picked a less likely token. It draws at random, using the probabilities on the branches.' },
       { id: 'highest', setup: () => S.rule === 'highest', setupTarget: 'rule-select', setupText: 'First, choose Pick the highest.',
-        predict: { q: 'Pick the highest, 20 runs?', choices: ['All warm glow', 'A mix'], answer: 'All warm glow' },
+        predict: { q: 'What will 20 runs of Pick the highest give?', choices: ['All warm glow', 'A mix'], answer: 'All warm glow' },
         text: 'Press Run 20. Watch the counts.', target: 'run-controls', highlight: ['run-controls', 'counts'],
         done: e => e.type === 'run' && e.n === 20 && e.rule === 'highest',
-        notice: '20 of 20 are warm glow: it takes the top word at each step, every run.' },
-      { id: 'multiply', predict: { q: 'On the tree, which ending has the larger chance: warm light or faint light?', choices: ['Warm light', 'Faint light'], answer: 'Faint light' },
-        text: 'Tick Show continuation chances.', target: 'chances-toggle', highlight: ['chances-toggle', 'branch-tree'],
+        notice: 'All 20 runs gave warm glow. Pick the highest takes the most likely token at each step.' },
+      { id: 'multiply', predict: { q: 'On the tree, which continuation has the higher probability, warm light or faint light?', choices: ['Warm light', 'Faint light'], answer: 'Faint light' },
+        text: 'Tick Show continuation probabilities.', target: 'chances-toggle', highlight: ['chances-toggle', 'branch-tree'],
         done: e => e.type === 'chances' && S.chancesShown,
-        notice: 'Faint light 18% beats warm light 12.5%: multiply along the path, and light is likelier after faint.' },
+        notice: 'Faint light has 18% and warm light has 12.5%. Multiply along each path. Light is more likely after faint.' },
       { id: 'batch', setup: () => S.rule === 'sample', setupTarget: 'rule-select', setupText: 'First, choose Sample.',
         text: "Press Run 20. Compare warm glow's count with 20 × 37.5% = 7.5.", target: 'run-controls', highlight: ['run-controls', 'counts', 'branch-tree'],
         done: e => e.type === 'run' && e.n === 20 && e.rule === 'sample',
-        notice: "One batch's counts. 20 × chance is what the average approaches over many batches: 7.5 for warm glow." },
+        notice: "These are one batch's counts. Over many batches, warm glow's average count approaches 20 × 37.5% = 7.5." },
     ],
-    open: "Reset and Run 20 a few times. How far does warm glow's count stray from 7.5?",
+    open: "Reset and Run 20 a few times. How far is warm glow's count from 7.5 each time?",
   };
   const G = PAI.guide({
     lab: $('lantern'), id: 'w1-lantern', script: SCRIPT,

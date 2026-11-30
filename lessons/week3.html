@@ -39,12 +39,6 @@
       width: 100%;
       height: auto;
     }
-    .check-item {
-      margin-block: 1rem;
-    }
-    .check-item select {
-      max-width: 100%;
-    }
     button[aria-pressed="true"] {
       border: 2px solid var(--accent);
     }
@@ -102,19 +96,22 @@
   <main id="main-content" class="lesson one-screen" tabindex="-1">
     <aside class="context" aria-label="Where we are">
       <span class="eyebrow">Where we are</span>
-      <p><strong>Week 3 · Fitting.</strong> We used probability models to describe observations. Now we fit a model's parameters to observations.</p>
+      <p><strong>Week 3 · Fitting.</strong> In Week 2 we moved a yes rate by hand until the model matched the survey. This week the model has two unknown numbers, the phone's x and y, and we let the slope tell us which way to move.</p>
     </aside>
 
     <header class="hook">
       <h1>Can you locate a phone using only how many packets it received from each tower?</h1>
-      <p>Compare candidate locations by how likely they make the observed counts. Then use a gradient to improve a candidate.</p>
+      <p>We'll guess a location and ask how likely the counts we saw would be if the phone were there. Then we'll follow the slope of that number toward a better guess.</p>
     </header>
 
     <section class="model reading-prose">
-      <h2>A position and a score</h2>
-      <p>The candidate parameter pair is $(x,y)$. Each position has a score. In a height plot, height represents that score.</p>
-      <p>The gradient points toward the steepest local increase. Its magnitude measures local steepness. Your move distance is a separate choice. A long move can pass a peak and land lower.</p>
-      <p>A small gradient is a stopping cue. A zero gradient at an interior point can occur at a peak, a valley, or a saddle. It does not certify the highest score.</p>
+      <h2>One number to climb</h2>
+      <p>Each guess $(x,y)$ for the phone gets one number: the log-likelihood. It's the log of the probability of the counts we saw, if the phone were at this spot. A better guess makes the counts more probable, so the number is higher. Finding the phone becomes climbing to the top of that number.</p>
+      <div class="think-first">
+        <p class="think-q">We can work out the log-likelihood at any spot on the phone map. Why climb step by step instead of checking every spot? Decide, then reveal the answer.</p>
+        <button type="button" class="think-reveal" aria-controls="grid-why" aria-expanded="false">Reveal the answer</button>
+        <div id="grid-why" class="think-a is-hidden" tabindex="-1" aria-hidden="true" inert><p>With two unknowns, checking a grid is easy: 81 × 81 is 6,561 spots. Real models have millions of numbers to set. A grid that size is impossible, but the slope still tells us which way to go.</p></div>
+      </div>
     </section>
 
     <div class="interactive-stack">
@@ -163,9 +160,11 @@
         <div class="guide-strip"></div>
       </section>
 
-      <p class="interactive-lead">A climber is somewhere on a hilly terrain in thick fog. They can't see the peaks, only the ground right where they stand. We choose each move for them and try to reach a top.</p>
-      <p class="interactive-lead">Without a map, we can still climb. We feel which way the ground rises where we stand, take a step that way, and feel again. When the ground feels flat, we stop. The next lab climbs the same way, on a different kind of mountain.</p>
-      <p class="interactive-lead">A phone is somewhere on the map. Each of three towers sends it 50 packets, and we count how many arrive. These counts stay fixed while we look for the phone.</p>
+      <div class="reading-prose between-labs">
+        <p>A climber is somewhere on a hilly terrain in thick fog. They can't see the peaks, only the ground right where they stand. We choose each move for them and try to reach a top.</p>
+        <p>Without a map, we can still climb. We feel which way the ground rises where we stand, take a step that way, and feel again. When the ground feels flat, we stop. The next lab climbs the same way, on a different kind of mountain.</p>
+        <p>A phone is somewhere on the map. Each of three towers sends it 50 packets, and we count how many arrive. These counts stay fixed while we look for the phone.</p>
+      </div>
       <section class="interactive lab" id="phone" aria-labelledby="phone-title">
         <div class="lab-head"><span class="eyebrow">Interactive 2</span><h2 id="phone-title" tabindex="-1">Find the phone by climbing the log-likelihood mountain</h2></div>
         <div class="stage">
@@ -235,95 +234,52 @@
         </div>
         <div class="guide-strip"></div>
       </section>
+
+      <section class="reading-prose after-labs" aria-labelledby="flat-title">
+        <h2 id="flat-title">What a flat arrow does and doesn't tell us</h2>
+        <p>Both labs climbed the same way: feel the slope, step uphill, feel again. This is called gradient ascent. The gradient is the arrow on the map. It points the way the ground rises fastest, and it gets shorter as the ground flattens.</p>
+        <p>The arrow only describes the ground where we stand. How far we step is our own choice. A long step can pass the peak and land lower, as α = 5 did in the phone lab.</p>
+        <p>When the arrow is almost flat, we stop. But a flat spot doesn't prove we're on the highest peak. On the terrain, the west climb stopped on the lower peak, about 11 high, while the east peak is about 16.</p>
+      </section>
     </div>
 
     <section class="math reading-prose">
       <h2>The math</h2>
       <details class="disclosure">
-        <summary>Score one tower</summary>
+        <summary>One tower's count</summary>
         <div class="disclosure-body">
-          <p>The model uses distance including tower height. The midpoint distance is 32 and the scale is 4.5.</p>
+          <p>The model measures the distance from the phone to the top of the tower, which is 8 units tall. At 32 units, a packet arrives with probability 1/2. The 4.5 sets how quickly that probability drops as the phone moves farther away.</p>
           <div class="formula">$$d_i=\sqrt{(x-x_i)^2+(y-y_i)^2+8^2}$$</div>
           <div class="formula">$$p_i=\frac{1}{1+e^{(d_i-32)/4.5}}$$</div>
-          <p>Here $p_i$ is a packet's receipt probability. With $n=50$ independent packet trials and $k_i$ receipts, the count likelihood is</p>
+          <p>Here $p_i$ is the probability that one packet from tower $i$ arrives. Each packet either arrives or doesn't, like Week 2's even rolls, so a tower's count is a Binomial count with $n=50$. If $k_i$ packets arrived, the probability of that count is</p>
           <div class="formula">$$\begin{aligned}L_i(x,y)&=P(K_i=k_i\mid x,y)\\&=\binom{50}{k_i}p_i^{k_i}(1-p_i)^{50-k_i}.\end{aligned}$$</div>
-          <p>The binomial coefficient stays fixed for each observed count. We omit it when comparing locations. The displayed contribution is $k_i\log p_i+(50-k_i)\log(1-p_i)$, a log-likelihood rather than a probability.</p>
+          <p>The binomial coefficient is the same at every spot, so we leave it out when we compare spots. The table in the phone lab shows each tower's log-likelihood, $k_i\log p_i+(50-k_i)\log(1-p_i)$.</p>
         </div>
       </details>
       <details class="disclosure">
         <summary>Combine towers</summary>
         <div class="disclosure-body">
-          <p>We assume the tower counts are conditionally independent given the candidate location. Their likelihoods multiply. Their log-likelihoods add.</p>
+          <p>We assume that, given the phone's location, one tower's count tells us nothing more about another's. So their probabilities multiply, and their log-likelihoods add.</p>
           <div class="formula">$$P(\text{packets}\mid x,y)=\prod_i L_i(x,y)$$</div>
           <div class="formula">$$\ell(x,y)=\sum_i\log L_i(x,y)$$</div>
-          <p>Taking the logarithm preserves the maximizing location. This scores observed counts given a location. It does not give a posterior probability of the location.</p>
+          <p>We take the log because it turns a product of tiny probabilities into a sum, which is easier to work with. The log never changes which spot is highest, so the peak stays in the same place.</p>
         </div>
       </details>
       <details class="disclosure">
         <summary>Take one uphill step</summary>
         <div class="disclosure-body">
-          <p>The parameter pair is $\boldsymbol\theta=(x,y)$. The step size $\alpha$ multiplies the gradient of the combined log-likelihood.</p>
-          <div class="formula">$$\boldsymbol\theta_{\mathrm{next}}=\boldsymbol\theta+\alpha\nabla\ell(\boldsymbol\theta)$$</div>
+          <p>Each step moves the guess by the step size $\alpha$ times the gradient. Here $\nabla\ell$ is the gradient, the arrow on the map.</p>
+          <div class="formula">$$(x,y)_{\text{next}}=(x,y)+\alpha\,\nabla\ell(x,y)$$</div>
           <p id="numeric-update"></p>
-          <p>The gradient only describes local change. A finite step can lower the score.</p>
         </div>
       </details>
     </section>
 
-    <section class="check">
-      <h2>Predict, then reveal</h2>
-      <div class="check-item" id="check-start">
-        <h3>Will both starts reach the same peak?</h3>
-        <label>Your prediction
-          <select>
-            <option value="">Choose</option>
-            <option>The same peak</option>
-            <option>Different peaks</option>
-          </select>
-        </label>
-        <div class="actions">
-          <button class="check-reveal" type="button" disabled>Reveal paths</button>
-          <button class="check-reset" type="button">Retry</button>
-        </div>
-        <div class="check-answer" hidden>
-          <canvas id="paths-map" class="full-canvas" width="440" height="340" role="img" aria-label="Computed uphill paths from the two warm-up presets"></canvas>
-          <p id="paths-answer"></p>
-          <p>These computed comparison paths use small uphill steps. You still choose every move in Interactive 1.</p>
-        </div>
-      </div>
-      <div class="check-item" id="check-step">
-        <h3>Does a larger step always score higher?</h3>
-        <label>Your prediction
-          <select>
-            <option value="">Choose</option>
-            <option>The larger step wins</option>
-            <option>The smaller step wins</option>
-          </select>
-        </label>
-        <div class="actions">
-          <button class="check-reveal" type="button" disabled>Reveal moves</button>
-          <button class="check-reset" type="button">Retry</button>
-        </div>
-        <p class="check-answer" id="step-answer" hidden></p>
-      </div>
-      <div class="check-item" id="check-ring">
-        <h3>What region fits one tower?</h3>
-        <label>Your prediction
-          <select>
-            <option value="">Choose</option>
-            <option>A ring around the tower</option>
-            <option>The tower position</option>
-          </select>
-        </label>
-        <div class="actions">
-          <button class="check-reveal" type="button" disabled>Reveal regions</button>
-          <button class="check-reset" type="button">Retry</button>
-        </div>
-        <div class="check-answer" hidden>
-          <canvas id="rings-map" class="full-canvas" width="440" height="340" role="img" aria-label="One matching-rate ring compared with three rings and their narrow overlap"></canvas>
-          <p>One tower gives a ring of equal count likelihood. Three towers narrow the high-score region near the rings' overlap. Their rings need not meet at one point. The count likelihood is $P(\text{observed packets}\mid x,y)$. It is not a posterior.</p>
-        </div>
-      </div>
+    <section class="check" aria-labelledby="check-title">
+      <h2 id="check-title">Predict, then reveal</h2>
+      <div class="check-item"><h3>1. A tower that got every packet</h3><p>Tower B got 50 of 50 packets. Where is the best spot for Tower B alone?</p><details><summary>Reveal the best spot</summary><p>Right at the tower. Moving closer always makes each packet more likely to arrive. Every packet arrived, so the spot nearest the tower fits best, and there is no ring.</p></details></div>
+      <div class="check-item"><h3>2. Two towers instead of three</h3><p>We remove Tower C. Can one climb still find the phone?</p><details><summary>Reveal what two towers give</summary><p>Not for sure. Tower A's ring and Tower B's ring cross at two points, one on each side of the line between the towers. So the map has two peaks of the same height, and like the terrain, the start decides which one we reach.</p></details></div>
+      <div class="check-item"><h3>3. More packets, a different ring</h3><p>A tower got 40 of 50 packets. Is its ring nearer to the tower than Tower A's ring (16 of 50), or farther?</p><details><summary>Reveal the answer</summary><p>Nearer. More packets arriving means the phone is closer to the tower.</p></details></div>
     </section>
 
     <section class="deeper reading-prose">
@@ -331,53 +287,58 @@
       <details class="disclosure">
         <summary>Where the gradient comes from</summary>
         <div class="disclosure-body">
-          <p>At the current phone candidate, the horizontal arrow shows the x partial derivative. The vertical arrow shows the y partial derivative. A negative partial derivative points along the negative axis.</p>
-          <canvas class="axis-view" id="axis-map" width="420" height="260" role="img" aria-label="Computed arrows for the two partial derivatives"></canvas>
+          <p>The gradient has two parts: how fast the log-likelihood changes as we move east, and how fast it changes as we move north. At the phone lab's current guess, the horizontal arrow shows the east part and the vertical arrow shows the north part. A negative part points west or south.</p>
+          <canvas class="axis-view" id="axis-map" width="420" height="260" role="img" aria-label="Arrows for the east and north parts of the gradient"></canvas>
           <p id="axis-values"></p>
+          <p>Each tower's part comes from three slopes multiplied together (the chain rule). The count slope says how the log-likelihood changes with $p_i$:</p>
           <div class="formula">$$\frac{\partial\ell_i}{\partial p_i}=\frac{k_i-50p_i}{p_i(1-p_i)}$$</div>
+          <p>The arrival slope says how $p_i$ changes with the distance $d_i$:</p>
           <div class="formula">$$\frac{\partial p_i}{\partial d_i}=-\frac{p_i(1-p_i)}{4.5}$$</div>
+          <p>The distance slope says how $d_i$ changes as we move east and north:</p>
           <div class="formula">$$\nabla d_i=\frac{(x-x_i,y-y_i)}{d_i}$$</div>
+          <p>Multiplying them gives one tower's gradient, and the towers' gradients add:</p>
           <div class="formula">$$\nabla\ell_i=\frac{50p_i-k_i}{4.5d_i}(x-x_i,y-y_i)$$</div>
           <div class="formula">$$\nabla\ell=\sum_i\nabla\ell_i$$</div>
-          <p>The chain rule multiplies the count slope, receipt slope, and distance slope. Each enabled tower contributes to both components.</p>
         </div>
       </details>
       <details class="disclosure">
-        <summary>What a small gradient tells you</summary>
+        <summary>What a flat spot can be</summary>
         <div class="disclosure-body">
-          <p>All three terrains have height 0 and gradient $(0,0)$ at the center. Check the nearby heights at axis distance 1.</p>
+          <p>All three terrains below are flat at the center, where the height is 0. To tell them apart, step 1 unit east or north from the center and compare heights.</p>
           <div class="mini-grid">
             <figure>
               <canvas id="mini-peak" width="220" height="180" role="img" aria-label="Peak with zero central slope"></canvas>
-              <figcaption>Peak: $h=-x^2-y^2$. Both axis neighbors have height -1.</figcaption>
+              <figcaption>Peak: $h=-x^2-y^2$. One step east or north lowers the height to −1.</figcaption>
             </figure>
             <figure>
-              <canvas id="mini-valley" width="220" height="180" role="img" aria-label="Valley with zero central slope"></canvas>
-              <figcaption>Valley: $h=x^2+y^2$. Both axis neighbors have height 1.</figcaption>
+              <canvas id="mini-valley" width="220" height="180" role="img" aria-label="Valley, flat at the center"></canvas>
+              <figcaption>Valley: $h=x^2+y^2$. One step east or north raises the height to 1.</figcaption>
             </figure>
             <figure>
-              <canvas id="mini-saddle" width="220" height="180" role="img" aria-label="Saddle with zero central slope"></canvas>
-              <figcaption>Saddle: $h=x^2-y^2$. The x neighbor has height 1. The y neighbor has height -1.</figcaption>
+              <canvas id="mini-saddle" width="220" height="180" role="img" aria-label="Saddle, flat at the center"></canvas>
+              <figcaption>Saddle: $h=x^2-y^2$. One step east raises the height to 1, but one step north lowers it to −1.</figcaption>
             </figure>
           </div>
-          <p>A zero gradient alone does not establish a peak. Even a local peak need not have the highest height elsewhere.</p>
+          <p>A saddle is like a mountain pass: lowest along the path between two peaks, highest across it. The arrow is flat at all three centers, so a flat arrow alone can't tell us we're on a peak. Even on a peak, a higher one may stand somewhere else.</p>
+          <p>Try it in the phone lab: turn on all three towers, choose <em>In a line</em>, and press Run from (−12, 0). The climb stops flat between two peaks, on a saddle.</p>
+          <p>Week 4's single neuron has only one peak, so the start can't trap it. Bigger networks have many flat points, and most are saddles.</p>
         </div>
       </details>
       <details class="disclosure">
-        <summary>Why the fitted location can miss the phone</summary>
+        <summary>Why the guess can miss the phone</summary>
         <div class="disclosure-body">
-          <p>Both synthetic datasets use the same simulated phone at $(4,2)$. One rounds expected counts. The other draws 50 independent packet trials per tower with seed 2026. The generator uses $s_{j+1}=(1664525s_j+1013904223)\bmod 2^{32}$ and $u_j=s_j/2^{32}$. A trial receives a packet when $u_j&lt;p_i$.</p>
-          <canvas id="noise-map" class="full-canvas" width="440" height="340" role="img" aria-label="Phone square and two separately fitted synthetic estimates"></canvas>
+          <p>Both sets of counts come from the same simulated phone at $(4,2)$. One set is the counts the model expects, rounded to whole packets. The other sends 50 packets from each tower and lets each one arrive at random with probability $p_i$, using the same random draws every time (seed 2026).</p>
+          <canvas id="noise-map" class="full-canvas" width="440" height="340" role="img" aria-label="The phone's square and the two guesses, one from each set of counts"></canvas>
           <p id="noise-results"></p>
-          <p>Both fits start at $(-12,0)$ with step size 0.5. Each stops when the gradient magnitude falls below 0.001 or after 300 steps. Packet noise can make the rings disagree. The combined fit compromises between their scores. Even rounded expected counts need not recover the phone exactly.</p>
-          <p>These results depend on the reception model and conditional independence given location. A different model can change the fit.</p>
+          <p>Both climbs start at $(-12,0)$ with step size 0.5. Each stops when the steepness falls below 0.001 or after 300 steps. Random counts can make the rings disagree, and the climb then settles on a spot between them. Even the rounded expected counts don't land exactly on the phone.</p>
+          <p>These guesses also depend on the model being right. Real links lose packets in bursts, so real counts vary more than this model predicts.</p>
         </div>
       </details>
     </section>
 
     <footer class="unlock">
       <span class="eyebrow">What this unlocks</span>
-      <p>Week 4 fits a neuron's weights and bias to data. Those parameters replace the two location coordinates. A score and its gradient still determine each update.</p>
+      <p>We climbed one number over two unknowns, x and y. Week 4 climbs the same kind of number over a neuron's settings. It turns the log-likelihood upside down, calls it the loss, and walks downhill on it. That's the same step as here, and α gets the name learning rate.</p>
       <nav class="lesson-nav" aria-label="Lessons">
         <a href="week2.html">Previous: Week 2</a>
         <a href="../index.html">All lessons</a>

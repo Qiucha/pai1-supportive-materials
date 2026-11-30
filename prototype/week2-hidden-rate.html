@@ -255,7 +255,7 @@
         done: e => e.type === 'rate' && close(),
         notice: () => 'At 18% or 19%, the two means agree to within 0.005. That rate fits our model best.' },
       { id: 'gap',
-        setups: [[() => S.rate >= 40, 'rate-ctl', 'First, drag the slider up to 40% or more.']],
+        setups: [[() => Gd.armed || S.rate >= 40, 'rate-ctl', 'First, drag the slider up to 40% or more.']],
         predict: { q: () => 'Is the average gap smallest near the same rate?', choices: () => ['Yes', 'No'], answer: () => 'Yes' },
         text: () => 'Now drag the slider slowly down to 0% and watch the average gap.',
         target: 'rate-ctl', highlight: ['rate-ctl', 'chart', 'gap'],

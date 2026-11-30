@@ -6,6 +6,8 @@
   <title>Week 3 · Fitting | Probability for AI</title>
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../shared/site.css">
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="week3.css">
   <style>
     .full-canvas {
       width: 100%;
@@ -67,30 +69,6 @@
       overflow-x: auto;
       max-width: 100%;
     }
-    .guide {
-      position: sticky;
-      bottom: 0.5rem;
-      z-index: 5;
-      border: 2px solid var(--accent);
-      background: var(--card);
-      padding: 1rem;
-      border-radius: 0.5rem;
-      margin-top: 1rem;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    }
-    .guide p {
-      margin-block: 0.3rem;
-    }
-    .guided .guide-piece {
-      opacity: 0.22;
-    }
-    .guided .guide-piece.spot {
-      opacity: 1;
-      outline: 3px solid var(--accent);
-      outline-offset: 3px;
-      background: var(--card);
-      border-radius: 0.3rem;
-    }
     .guide-piece {
       position: relative;
     }
@@ -126,15 +104,12 @@
     .interactive h3 {
       margin-top: 1rem;
     }
-    @media (min-width: 44rem) and (max-width: 63.99rem) {
+    @media (min-width: 44rem) {
       .views {
         grid-template-columns: 1.15fr 1fr;
       }
     }
     @media (max-width: 600px) {
-      .guide {
-        padding: 0.65rem;
-      }
       .mini-grid {
         grid-template-columns: 1fr;
       }
@@ -171,7 +146,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="lesson" tabindex="-1">
+  <main id="main-content" class="lesson one-screen" tabindex="-1">
     <aside class="context" aria-label="Where we are">
       <span class="eyebrow">Where we are</span>
       <p><strong>Week 3 · Fitting.</strong> We used probability models to describe observations. Now we fit a model's parameters to observations.</p>
@@ -190,52 +165,55 @@
     </section>
 
     <div class="interactive-stack">
-      <section class="interactive" id="terrain">
-        <span class="eyebrow">Interactive 1</span>
-        <h2>Walk a two-peak terrain</h2>
-        <p>Click the overhead map to place your start. Click again to choose each whole move. Predict the uphill direction before you reveal the arrow.</p>
-        <div class="views">
-          <figure>
-            <canvas id="warm-3d" width="600" height="390" role="img" aria-label="Fixed height view of the two peaks and your trail"></canvas>
-            <figcaption>The left peak is lower. The dot and trail match the overhead map.</figcaption>
-          </figure>
-          <figure>
-            <canvas id="warm-map" width="440" height="390" role="img" aria-label="Overhead terrain map. Use the coordinate controls below as a keyboard alternative."></canvas>
-            <figcaption>The map spans negative 40 to 40 on each axis. Up increases y. A circle marks your position.</figcaption>
-          </figure>
+      <p class="interactive-lead">A climber is somewhere on a hilly terrain in thick fog. They can't see the peaks, only the ground right where they stand. We choose each move for them and try to reach a top.</p>
+      <section class="interactive lab" id="terrain" aria-labelledby="terrain-title">
+        <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="terrain-title" tabindex="-1">Walk a two-peak terrain</h2></div>
+        <div class="stage">
+          <div id="start-buttons" class="float float-tl piece" role="group" aria-label="Start a climb">
+            <button type="button" id="start-west">Start on the west side</button>
+            <button type="button" id="start-east">Start on the east side</button>
+            <button type="button" id="terrain-restart">Restart terrain</button>
+          </div>
+          <div id="terrain-3d" class="view3d piece">
+            <canvas id="terrain-canvas" tabindex="0" role="img" aria-label="Outside view of the whole terrain, the trails and the climber. The climber can't see this. Arrow keys turn the camera."></canvas>
+            <p class="view-label" aria-hidden="true">Outside view: the climber can't see this</p>
+          </div>
+          <div id="camera-presets" class="float float-br piece" role="group" aria-label="Camera">
+            <button type="button" data-view="perspective">3D</button>
+            <button type="button" data-view="top">Top</button>
+            <button type="button" data-view="side">Side</button>
+          </div>
         </div>
-        <div class="controls">
-          <button id="start-left" type="button">Start west of the valley</button>
-          <button id="start-right" type="button">Start east of the valley</button>
-          <button id="warm-restart" type="button">Restart terrain</button>
+        <div class="side">
+          <div id="terrain-map" class="piece">
+            <p class="map-label">Climber's view: only where you've stood</p>
+            <canvas id="map-canvas" aria-hidden="true"></canvas>
+          </div>
+          <form id="move-form" class="piece">
+            <label>x <input id="move-x" type="number" min="-40" max="40" step="any" value="-20" required></label>
+            <label>y <input id="move-y" type="number" min="-40" max="40" step="any" value="-12" required></label>
+            <button type="submit">Place or move</button>
+            <button type="button" class="info" popovertarget="tip-map" aria-label="About the climber's map">i</button>
+            <div popover id="tip-map" class="info-pop">The map spans −40 to 40 each way, with x growing to the right and y growing upward. We see equal-height lines only within 2 units of each spot the climber has stood on. Stronger shading means higher ground, on the same scale everywhere. The lines are the trails, the dot is the climber, and the arrow points uphill. The arrow gets shorter where the ground is flatter. Typing x and y here does the same as clicking the map.</div>
+          </form>
+          <div id="readout" class="card piece">
+            <p class="row" id="row-position"></p>
+            <p class="row" id="row-move"></p>
+            <p class="row" id="row-gradient"></p>
+          </div>
+          <p id="terrain-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+          <div id="show-terrain" class="piece">
+            <button type="button" id="show-whole">Show whole terrain</button>
+            <button type="button" class="info" popovertarget="tip-show" aria-label="About the hidden terrain">i</button>
+            <div popover id="tip-show" class="info-pop">The climber knows only the slope where they stand.</div>
+          </div>
         </div>
-        <form id="warm-form" class="controls">
-          <label>x <input id="warm-x" type="number" min="-40" max="40" step="any" value="-20" required></label>
-          <label>y <input id="warm-y" type="number" min="-40" max="40" step="any" value="-12" required></label>
-          <button type="submit">Place or move</button>
-        </form>
-        <div class="controls">
-          <label>My uphill prediction
-            <select id="warm-predict">
-              <option value="">Choose a direction</option>
-              <option>North</option>
-              <option>South</option>
-              <option>East</option>
-              <option>West</option>
-              <option>Northeast</option>
-              <option>Northwest</option>
-              <option>Southeast</option>
-              <option>Southwest</option>
-            </select>
-          </label>
-          <button id="warm-reveal" type="button" disabled>Reveal gradient</button>
-        </div>
-        <output id="warm-output" class="telemetry" aria-live="polite"></output>
+        <div class="guide-strip"></div>
       </section>
 
       <section class="interactive" id="phone">
         <span class="eyebrow">Interactive 2</span>
-        <h2>Build and climb the phone-location score</h2>
+        <h2 id="phone-title" tabindex="-1">Build and climb the phone-location score</h2>
         <p>Each tower sends 50 packets. These synthetic rounded expected counts stay fixed during this exploration. Start with A, compare rates, then add B and C.</p>
         <div class="guide-piece" id="tower-controls">
           <div class="controls">
@@ -293,19 +271,6 @@
           <p id="stop-reason" role="status">Choose a candidate to compare its rates.</p>
           <button id="reveal-phone" type="button">Reveal simulated phone</button>
           <p id="truth" hidden></p>
-        </div>
-        <div class="controls">
-          <button id="guide-open" type="button">Open the eight-step guide</button>
-        </div>
-        <p>Opening the guide restarts with Tower A and hides the phone. Exit keeps your current exploration.</p>
-        <div id="guide" class="guide" hidden>
-          <p id="guide-instruction" aria-live="polite"></p>
-          <p id="guide-feedback" role="status"></p>
-          <div class="controls">
-            <button id="guide-back" type="button">Back</button>
-            <button id="guide-next" type="button">Next</button>
-            <button id="guide-exit" type="button">Exit guide</button>
-          </div>
         </div>
       </section>
     </div>
@@ -464,6 +429,7 @@
   <script src="../vendor/katex/contrib/auto-render.min.js"></script>
   <script src="../vendor/three.min.js"></script>
   <script src="../shared/site.js"></script>
+  <script src="../shared/guide.js"></script>
   <script src="week3.js"></script>
 </body>
 </html>

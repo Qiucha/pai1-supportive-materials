@@ -9,17 +9,8 @@
   let enabled = 1;
   let tokens;
   let timer = null;
-  let guide = -1;
-  let guideDone = false;
   let view3;
   let gridMax = 0;
-
-  const warm = {
-    point: null,
-    trail: [],
-    reveal: false,
-    delta: ''
-  };
 
   const phone = {
     point: [-12, 0],
@@ -72,24 +63,6 @@
   const fmt = (v, n = 3) => v.toFixed(n);
   const pair = p => '(' + p.map(v => fmt(v)).join(', ') + ')';
 
-  function compassDirection(grad) {
-    const mag = Math.hypot(grad[0], grad[1]);
-    if (mag < 1e-6) return 'Flat';
-    const angle = (Math.atan2(grad[1], grad[0]) * 180) / Math.PI;
-    const normalized = ((angle % 360) + 360) % 360;
-    const names = [
-      'East',
-      'Northeast',
-      'North',
-      'Northwest',
-      'West',
-      'Southwest',
-      'South',
-      'Southeast'
-    ];
-    return names[Math.round(normalized / 45) % 8];
-  }
-
   function computedPath(start, fn, alpha, limit = 300) {
     let p = start.slice();
     const path = [p];
@@ -120,7 +93,7 @@
     };
   }
 
-  function arrow(ctx, a, b, color) {
+  function arrow(ctx, a, b, color, head = 10) {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 2.5;
@@ -132,8 +105,8 @@
     const t = Math.atan2(b[1] - a[1], b[0] - a[0]);
     ctx.beginPath();
     ctx.moveTo(...b);
-    ctx.lineTo(b[0] - 10 * Math.cos(t - 0.4), b[1] - 10 * Math.sin(t - 0.4));
-    ctx.lineTo(b[0] - 10 * Math.cos(t + 0.4), b[1] - 10 * Math.sin(t + 0.4));
+    ctx.lineTo(b[0] - head * Math.cos(t - 0.4), b[1] - head * Math.sin(t - 0.4));
+    ctx.lineTo(b[0] - head * Math.cos(t + 0.4), b[1] - head * Math.sin(t + 0.4));
     ctx.fill();
   }
 
@@ -264,7 +237,8 @@
     c.fillText('y increases up', 8, 17);
   }
 
-  function isoDraw(id, heightFn, paths = [], point = null, gradient = null, n = 0, truth = false, span = 40) {
+  // opts.label replaces the phone's point label; opts.arrowUnits replaces the fixed arrow length.
+  function isoDraw(id, heightFn, paths = [], point = null, gradient = null, n = 0, truth = false, span = 40, opts = {}) {
     const cv = $(id);
     const c = cv.getContext('2d');
     const w = cv.width;
@@ -314,17 +288,15 @@
     }
 
     if (point) {
-      const label = paths.length && paths[0].length > 1 ? 'Estimate' : 'Candidate';
+      const label = 'label' in opts ? opts.label : paths.length && paths[0].length > 1 ? 'Estimate' : 'Candidate';
       dot(c, proj(...point, heightFn(...point) + 0.5), label, tokens.negative);
       if (gradient && Math.hypot(...gradient) > 0.00001) {
         const len = Math.hypot(...gradient);
-        const nextPt = [point[0] + (gradient[0] / len) * 7, point[1] + (gradient[1] / len) * 7];
-        arrow(
-          c,
-          proj(...point, heightFn(...point) + 1),
-          proj(...nextPt, heightFn(...nextPt) + 1),
-          tokens.negative
-        );
+        const units = opts.arrowUnits === undefined ? 7 : opts.arrowUnits;
+        const nextPt = [point[0] + (gradient[0] / len) * units, point[1] + (gradient[1] / len) * units];
+        const a = proj(...point, heightFn(...point) + 1);
+        const b = proj(...nextPt, heightFn(...nextPt) + 1);
+        arrow(c, a, b, tokens.negative, Math.min(10, 0.45 * Math.hypot(b[0] - a[0], b[1] - a[1])));
       }
     }
 
@@ -446,48 +418,6 @@
     $('render-mode').textContent = 'Fixed three-dimensional score view. Towers have height 8.';
   }
 
-  function warmDraw() {
-    const p = warm.point;
-    const v = p ? terrain(...p) : null;
-    mapDraw('warm-map', terrain, [warm.trail], p, warm.reveal && v ? v.grad : null);
-    isoDraw('warm-3d', (x, y) => terrain(x, y).score, [warm.trail], p, warm.reveal && v ? v.grad : null);
-
-    if (!p) {
-      $('warm-output').textContent = 'Place a start on the map or use a preset.';
-    } else if (!warm.reveal) {
-      const lines = ['Position ' + pair(p) + '. Height ' + fmt(v.score) + '.'];
-      if (warm.delta) lines.push(warm.delta);
-      lines.push('Predict a direction, then reveal the gradient.');
-      $('warm-output').textContent = lines.join('\n');
-    } else {
-      const actualDir = compassDirection(v.grad);
-      const predicted = $('warm-predict').value;
-      const comparison = actualDir === 'Flat'
-        ? 'The slope is nearly flat here.'
-        : predicted === actualDir
-          ? 'The gradient points ' + actualDir.toLowerCase() + '. Your prediction matches.'
-          : 'The gradient points ' + actualDir.toLowerCase() + '. You predicted ' + predicted.toLowerCase() + '.';
-      const lines = ['Position ' + pair(p) + '. Height ' + fmt(v.score) + '.'];
-      if (warm.delta) lines.push(warm.delta);
-      lines.push('Gradient ' + pair(v.grad) + '. Magnitude ' + fmt(Math.hypot(...v.grad)) + '. ' + comparison);
-      $('warm-output').textContent = lines.join('\n');
-    }
-
-    $('warm-reveal').disabled = !p || !$('warm-predict').value;
-  }
-
-  function moveWarm(p) {
-    const old = warm.point;
-    warm.delta = old
-      ? 'Distance moved ' + fmt(Math.hypot(p[0] - old[0], p[1] - old[1])) + '. Height change ' + fmt(terrain(...p).score - terrain(...old).score) + '.'
-      : '';
-    warm.point = p;
-    warm.trail.push(p);
-    warm.reveal = false;
-    $('warm-predict').value = '';
-    warmDraw();
-  }
-
   function updateGrid() {
     gridMax = -Infinity;
     for (let x = -40; x <= 40; x += 2) {
@@ -545,11 +475,6 @@
 
   function resetPhone(p = phone.start) {
     stop();
-    if (guide > 0) {
-      guideDone = false;
-      $('guide-next').disabled = true;
-      $('guide-feedback').textContent = 'Complete this action before continuing.';
-    }
     phone.point = p.slice();
     phone.start = p.slice();
     phone.trail = [p.slice()];
@@ -563,15 +488,6 @@
     resetPhone(p);
     $('phone-x').value = fmt(p[0]);
     $('phone-y').value = fmt(p[1]);
-    if (guide === 1 && Math.hypot(p[0] + 24, p[1] + 18) < 12) {
-      completeGuide('The nearby candidate has a high expected receipt rate.');
-    }
-    if (guide === 2 && Math.hypot(p[0] + 24, p[1] + 18) > 33) {
-      completeGuide('The expected rate falls with distance. The dashed ring matches 16 of 50.');
-    }
-    if (guide === 5) {
-      completeGuide('The arrow shows the gradient at your chosen start.');
-    }
   }
 
   function setTowers(n) {
@@ -617,21 +533,13 @@
       '. Score change ' + fmt(model(...next).score - v.score) + '.';
     phone.reason = 'The endpoint is the current fitted estimate.';
     drawPhone();
-
-    if (guide === 6) {
-      completeGuide('The results show the actual move distance and score change.');
-    }
     return true;
   }
 
   function run() {
     if (timer !== null || enabled !== 3) return;
     phone.reason = 'The climb is running.';
-    timer = setInterval(() => {
-      if (!step() && guide === 7) {
-        completeGuide('The run stopped. Its fitted endpoint and trail remain visible. Reveal the phone when ready.');
-      }
-    }, 30);
+    timer = setInterval(step, 30);
     drawPhone();
   }
 
@@ -661,50 +569,6 @@
       '. The y partial derivative is ' + fmt(g[1]) + '.';
   }
 
-  const instructions = [
-    ["Read Tower A's 16 receipts out of 50 sent packets.", 'tower-controls', 'rates'],
-    ['Choose a candidate within 12 map units of Tower A. Compare expected and observed rates.', 'candidate-controls', 'phone-views', 'rates'],
-    ['Choose a candidate more than 33 map units from Tower A. Inspect the matching-rate ring.', 'candidate-controls', 'phone-views', 'rates'],
-    ['Add Tower B. Inspect the two rings and their high-score overlap.', 'tower-controls', 'phone-views', 'rates'],
-    ['Add Tower C. Inspect the combined peak and the three contributions.', 'tower-controls', 'phone-views', 'rates'],
-    ['Choose an ascent start on the map or with coordinates. Inspect its gradient arrow.', 'candidate-controls', 'phone-views', 'phone-results'],
-    ['Choose a step size and press Step. Compare distance moved and score change.', 'ascent-controls', 'phone-views', 'phone-results'],
-    ['Press Run. Wait for a stop or press Stop. Inspect the endpoint, then choose whether to reveal the simulated phone.', 'ascent-controls', 'phone-views', 'phone-results']
-  ];
-
-  function completeGuide(message) {
-    guideDone = true;
-    $('guide-feedback').textContent = message;
-    $('guide-next').disabled = false;
-  }
-
-  function guideStep(i) {
-    stop();
-    guide = i;
-    guideDone = i === 0;
-    $('guide').hidden = false;
-    $('phone').classList.add('guided');
-    document.querySelectorAll('.guide-piece').forEach(e => {
-      e.classList.toggle('spot', instructions[i].slice(1).includes(e.id));
-    });
-    $('guide-instruction').textContent = 'Step ' + (i + 1) + ' of 8. ' + instructions[i][0];
-    $('guide-feedback').textContent = i === 0
-      ? 'These synthetic rounded expected counts stay fixed.'
-      : 'Complete this action before continuing.';
-    $('guide-back').disabled = i === 0;
-    $('guide-next').disabled = !guideDone;
-    $('guide-next').textContent = i === 7 ? 'Finish guide' : 'Next';
-  }
-
-  function exitGuide() {
-    guide = -1;
-    stop();
-    $('guide').hidden = true;
-    $('phone').classList.remove('guided');
-    document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'));
-    $('guide-open').focus();
-  }
-
   function comparisonDraw() {
     const a = computedPath([-20, -12], terrain, 1);
     const b = computedPath([20, -12], terrain, 1);
@@ -712,7 +576,7 @@
     $('paths-answer').textContent =
       'The west start ends at ' + pair(a.at(-1)) + ', height ' + fmt(terrain(...a.at(-1)).score) +
       '. The east start ends at ' + pair(b.at(-1)) + ', height ' + fmt(terrain(...b.at(-1)).score) +
-      '. The valley separates their uphill paths.';
+      '. The low ground between the peaks separates their uphill paths.';
 
     const p = [-12, 0];
     const v = model(...p, 3);
@@ -755,106 +619,450 @@
     });
   }
 
+  // ---------- Terrain lab (spec: ticket #9 with the amendments from #47 and #51) ----------
+  // The outside 3D view shows everything; the climber's map shows only discs around spots stood on.
+  const START = { west: [-20, -12], east: [20, -12] };
+  const T = { point: null, trails: [], shown: false, last: null, view: null };
+  const DISC = 2; // disc radius in map units (about 4 across)
+  const HMAX = 16; // fixed height scale, so a disc's shading means the same before and after the reveal
+  const ARROW_UNITS = 8;
+  const ARROW_CAP = 0.72; // the west climb's largest steepness; steeper ground keeps the longest arrow
+  const arrowUnits = s => (ARROW_UNITS * Math.min(s, ARROW_CAP)) / ARROW_CAP;
+  const Z = 1.25; // vertical stretch of the 3D surface
+  const round2 = v => Math.round(v * 100) / 100;
+  const num = v => (round2(v) < 0 ? '−' : '') + Math.abs(round2(v)).toFixed(2);
+  const signed = v => (round2(v) > 0 ? '+' : round2(v) < 0 ? '−' : '') + Math.abs(round2(v)).toFixed(2);
+  const xyText = p => '(' + num(p[0]) + ', ' + num(p[1]) + ')';
+  const current = () => T.trails[T.trails.length - 1];
+  const onTrail = tag => !!T.point && current().tag === tag;
+  // The guide's done rules use the readout's rounded values, so "below 0.3" never fires while it shows 0.30.
+  function reading() {
+    if (!T.point) return null;
+    const v = terrain(...T.point);
+    return { h: round2(v.score), s: round2(Math.hypot(...v.grad)), steep: Math.hypot(...v.grad), grad: v.grad };
+  }
+  const atPeak = limit => { const r = reading(); return !!r && r.s < limit && r.h > 10; };
+
+  function colorRgb(color) {
+    const c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = color;
+    c.fillRect(0, 0, 1, 1);
+    return c.getImageData(0, 0, 1, 1).data;
+  }
+
+  // Whole-terrain image: shading on the fixed 0–16 scale plus equal-height lines every 1 unit.
+  let mapImage = null;
+  function terrainImage(px) {
+    const off = document.createElement('canvas');
+    off.width = off.height = px;
+    const c = off.getContext('2d');
+    const img = c.createImageData(px, px);
+    const hs = new Float32Array(px * px);
+    for (let j = 0; j < px; j++) {
+      for (let i = 0; i < px; i++) hs[j * px + i] = terrain(-40 + ((i + 0.5) * 80) / px, 40 - ((j + 0.5) * 80) / px).score;
+    }
+    const bg = colorRgb(tokens.card), fill = colorRgb(tokens.chart1), ink = colorRgb(tokens.ink);
+    for (let j = 0; j < px; j++) {
+      for (let i = 0; i < px; i++) {
+        const k = j * px + i, h = hs[k];
+        const level = Math.floor(h);
+        const edge = (i + 1 < px && Math.floor(hs[k + 1]) !== level) || (j + 1 < px && Math.floor(hs[k + px]) !== level);
+        const a = 0.06 + 0.6 * Math.min(1, h / HMAX);
+        for (let ch = 0; ch < 3; ch++) {
+          let v = bg[ch] * (1 - a) + fill[ch] * a;
+          if (edge) v = v * 0.45 + ink[ch] * 0.55;
+          img.data[4 * k + ch] = v;
+        }
+        img.data[4 * k + 3] = 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    return off;
+  }
+
+  function drawMap() {
+    const cv = $('map-canvas');
+    const size = cv.getBoundingClientRect().width || 266;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.round(size * dpr);
+    if (cv.width !== px) {
+      cv.width = cv.height = px;
+      mapImage = null;
+    }
+    if (!mapImage) mapImage = terrainImage(px);
+    const c = cv.getContext('2d');
+    c.setTransform(px / size, 0, 0, px / size, 0, 0);
+    const k = size / 80;
+    const xy = p => [(p[0] + 40) * k, (40 - p[1]) * k];
+
+    // Unseen ground is tinted like fog, so the discs the climber has seen stand out.
+    c.fillStyle = tokens.panel;
+    c.fillRect(0, 0, size, size);
+    c.save();
+    if (!T.shown) {
+      c.beginPath();
+      T.trails.forEach(t => t.pts.forEach(p => {
+        const [x, y] = xy(p);
+        c.moveTo(x + DISC * k, y);
+        c.arc(x, y, DISC * k, 0, Math.PI * 2);
+      }));
+      c.clip();
+    }
+    c.drawImage(mapImage, 0, 0, size, size);
+    c.restore();
+
+    c.strokeStyle = tokens.line;
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let q = -20; q <= 20; q += 20) {
+      c.moveTo(...xy([q, -40])); c.lineTo(...xy([q, 40]));
+      c.moveTo(...xy([-40, q])); c.lineTo(...xy([40, q]));
+    }
+    c.stroke();
+
+    T.trails.forEach((t, n) => {
+      c.strokeStyle = n === T.trails.length - 1 ? tokens.negative : tokens.ink;
+      c.lineWidth = 2;
+      c.beginPath();
+      t.pts.forEach((p, j) => c[j ? 'lineTo' : 'moveTo'](...xy(p)));
+      c.stroke();
+    });
+    const r = reading();
+    if (r) {
+      const a = xy(T.point);
+      if (r.steep > 1e-6) {
+        const len = arrowUnits(r.steep);
+        const b = xy([T.point[0] + (r.grad[0] / r.steep) * len, T.point[1] + (r.grad[1] / r.steep) * len]);
+        arrow(c, a, b, tokens.negative, Math.min(9, 0.45 * len * k));
+      }
+      dot(c, a, '', tokens.negative);
+    }
+  }
+
+  function drawReadout() {
+    const r = reading();
+    const k = s => '<span class="k">' + s + '</span>';
+    const sep = ' <span class="sep">·</span> ';
+    if (!r) {
+      $('row-position').textContent = 'Press a start button or click the map.';
+      $('row-move').innerHTML = '&nbsp;';
+      $('row-gradient').innerHTML = '&nbsp;';
+      return;
+    }
+    $('row-position').innerHTML = k('Position') + ' ' + xyText(T.point) + sep + k('Height') + ' ' + num(r.h);
+    $('row-move').innerHTML = T.last
+      ? k('Last move') + ' ' + num(T.last.d) + sep + k('Height change') + ' ' + signed(T.last.dh)
+      : k('Last move') + ' none yet';
+    $('row-gradient').innerHTML = k('Gradient') + ' ' + xyText(r.grad) + sep + k('Steepness') + ' ' + num(r.s);
+  }
+
+  function drawTerrain() {
+    drawMap();
+    drawReadout();
+    if (T.view) T.view.draw();
+  }
+
+  // ---------- Outside 3D view ----------
+  // A camera that turns by dragging, touch and the arrow keys, with main's 3D / Top / Side presets
+  // (radius scaled from main's ±35 map to this ±40 one).
+  // Map (x, y) sits at three.js (x, height, −y), so the Top view matches the overhead map.
+  const CAMERA_PRESETS = {
+    perspective: { radius: 118, theta: 0.65, phi: 0.85, y: 0 },
+    top: { radius: 108, theta: 0, phi: 0.05, y: 0 },
+    side: { radius: 118, theta: 0, phi: Math.PI / 2 - 0.05, y: 8 }
+  };
+  function orbitCamera(canvas, camera, render) {
+    const o = { radius: 105, theta: 0.65, phi: 0.85, target: new THREE.Vector3() };
+    function update() {
+      camera.position.set(
+        o.target.x + o.radius * Math.sin(o.phi) * Math.sin(o.theta),
+        o.target.y + o.radius * Math.cos(o.phi),
+        o.target.z + o.radius * Math.sin(o.phi) * Math.cos(o.theta)
+      );
+      camera.lookAt(o.target);
+      render();
+    }
+    function turn(dTheta, dPhi) {
+      o.theta -= dTheta;
+      o.phi = Math.max(0.05, Math.min(Math.PI / 2 - 0.04, o.phi - dPhi));
+      update();
+    }
+    let drag = null;
+    canvas.addEventListener('pointerdown', e => {
+      drag = [e.clientX, e.clientY];
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      turn((e.clientX - drag[0]) * 0.008, (e.clientY - drag[1]) * 0.008);
+      drag = [e.clientX, e.clientY];
+    });
+    const end = () => { drag = null; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('keydown', e => {
+      const keys = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06] };
+      if (!keys[e.key]) return;
+      e.preventDefault();
+      turn(...keys[e.key]);
+    });
+    return {
+      preset(name) {
+        const p = CAMERA_PRESETS[name];
+        o.radius = p.radius; o.theta = p.theta; o.phi = p.phi; o.target.set(0, p.y, 0);
+        update();
+      },
+      update
+    };
+  }
+
+  function sizeTo(el, fn) {
+    const go = () => { const r = el.getBoundingClientRect(); if (r.width && r.height) fn(r.width, r.height); };
+    if (window.ResizeObserver) new ResizeObserver(go).observe(el);
+    else window.addEventListener('resize', go);
+    go();
+  }
+
+  // Trails follow the surface: each move is cut into short pieces lifted just above the ground.
+  function surfacePath(pts) {
+    const out = [];
+    pts.forEach((p, j) => {
+      if (!j) { out.push(p); return; }
+      const q = pts[j - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.5));
+      for (let m = 1; m <= n; m++) out.push([q[0] + ((p[0] - q[0]) * m) / n, q[1] + ((p[1] - q[1]) * m) / n]);
+    });
+    return out;
+  }
+
+  function initTerrainView() {
+    const box = $('terrain-3d');
+    let canvas = $('terrain-canvas');
+    let gl = null;
+    try {
+      gl = window.THREE && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    } catch (e) {
+      // The isometric canvas below is the fallback.
+    }
+    if (!gl) {
+      const flat = canvas.cloneNode();
+      canvas.replaceWith(flat);
+      canvas = flat;
+      canvas.setAttribute('aria-label', 'Outside view of the whole terrain, the trails and the climber, drawn flat because 3D is unavailable. The climber can\'t see this.');
+      const draw = () => {
+        const r = reading();
+        isoDraw('terrain-canvas', (x, y) => terrain(x, y).score, T.trails.map(t => t.pts), T.point, r && r.grad, 0, false, 40,
+          { label: '', arrowUnits: r ? arrowUnits(r.steep) : 0 });
+      };
+      sizeTo(box, (w, h) => { canvas.width = Math.round(w); canvas.height = Math.round(h); if (tokens) draw(); });
+      T.view = { mode: 'flat', draw, preset() {} };
+      return;
+    }
+
+    const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 664 / 466, 0.5, 1000);
+    const render = () => renderer.render(scene, camera);
+
+    const geometry = new THREE.PlaneGeometry(80, 80, 40, 40);
+    geometry.rotateX(-Math.PI / 2);
+    const pos = geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, terrain(pos.getX(i), -pos.getZ(i)).score * Z);
+    pos.needsUpdate = true;
+    geometry.computeBoundingSphere();
+    const material = new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.55 });
+    scene.add(new THREE.Mesh(geometry, material));
+
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(1.5, 14, 10), new THREE.MeshBasicMaterial({ depthTest: false }));
+    marker.renderOrder = 3;
+    scene.add(marker);
+    const gradArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 6);
+    gradArrow.line.material.depthTest = false;
+    gradArrow.cone.material.depthTest = false;
+    gradArrow.renderOrder = 4;
+    scene.add(gradArrow);
+    let lines = [];
+
+    const orbit = orbitCamera(canvas, camera, render);
+    sizeTo(box, (w, h) => {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      render();
+    });
+
+    T.view = {
+      mode: '3d',
+      preset: orbit.preset,
+      draw() {
+        scene.background = new THREE.Color(tokens.card);
+        material.color.set(tokens.chart1);
+        marker.material.color.set(tokens.negative);
+        lines.forEach(l => { scene.remove(l); l.geometry.dispose(); l.material.dispose(); });
+        lines = T.trails.map((t, n) => {
+          const g = new THREE.BufferGeometry().setFromPoints(
+            surfacePath(t.pts).map(p => new THREE.Vector3(p[0], terrain(...p).score * Z + 0.35, -p[1])));
+          const l = new THREE.Line(g, new THREE.LineBasicMaterial({
+            color: n === T.trails.length - 1 ? tokens.negative : tokens.ink, depthTest: false }));
+          l.renderOrder = 2;
+          scene.add(l);
+          return l;
+        });
+        const r = reading();
+        marker.visible = !!r;
+        gradArrow.visible = !!r && r.steep > 1e-6;
+        if (r) {
+          marker.position.set(T.point[0], r.h * Z + 1, -T.point[1]);
+          if (gradArrow.visible) {
+            const len = arrowUnits(r.steep);
+            gradArrow.position.copy(marker.position);
+            gradArrow.setDirection(new THREE.Vector3(r.grad[0] / r.steep, 0, -r.grad[1] / r.steep));
+            gradArrow.setColor(tokens.negative);
+            gradArrow.setLength(Math.max(len, 0.01), Math.min(2, 0.4 * len), Math.min(1.2, 0.3 * len));
+          }
+        }
+        render();
+      }
+    };
+    orbit.preset('perspective');
+  }
+
+  // ---------- Terrain actions ----------
+  function setForm(p) {
+    $('move-x').value = round2(p[0]);
+    $('move-y').value = round2(p[1]);
+  }
+  function say(extra) {
+    const r = reading();
+    $('terrain-status').textContent = (extra ? extra + ' ' : '') + 'Climber at ' + xyText(T.point) + '. Height ' + num(r.h) + '. Steepness ' + num(r.s) + '.';
+  }
+  function startAt(tag) {
+    const p = START[tag].slice();
+    T.trails.push({ tag, pts: [p] });
+    T.point = p;
+    T.last = null;
+    setForm(p);
+    drawTerrain();
+    say('New climb from the ' + tag + ' side.');
+    G.event({ type: 'start', tag });
+  }
+  function moveTo(q) {
+    const p = q.map(v => Math.max(-40, Math.min(40, v)));
+    if (!T.point) {
+      T.trails.push({ tag: 'custom', pts: [p] });
+      T.point = p;
+      T.last = null;
+      setForm(p);
+      drawTerrain();
+      say('Climber placed.');
+      G.event({ type: 'place' });
+      return;
+    }
+    const old = T.point, dh = terrain(...p).score - terrain(...old).score;
+    T.last = { d: Math.hypot(p[0] - old[0], p[1] - old[1]), dh };
+    current().pts.push(p);
+    T.point = p;
+    setForm(p);
+    drawTerrain();
+    say('Height change ' + signed(dh) + '.');
+    G.event({ type: 'move', rise: round2(dh) });
+  }
+  function restartTerrain() {
+    T.point = null;
+    T.trails = [];
+    T.shown = false;
+    T.last = null;
+    setForm(START.west);
+    drawTerrain();
+  }
+
+  $('start-west').onclick = () => startAt('west');
+  $('start-east').onclick = () => startAt('east');
+  $('terrain-restart').onclick = () => {
+    restartTerrain();
+    $('terrain-status').textContent = 'Terrain restarted. Every trail is cleared.';
+    G.event({ type: 'restart' });
+  };
+  $('show-whole').onclick = () => {
+    T.shown = true;
+    drawTerrain();
+    $('terrain-status').textContent = 'The whole terrain is now shown on the map.';
+    G.event({ type: 'show' });
+  };
+  $('move-form').onsubmit = e => {
+    e.preventDefault();
+    moveTo([Number($('move-x').value), Number($('move-y').value)]);
+  };
+  $('map-canvas').onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    moveTo([((e.clientX - r.left) / r.width) * 80 - 40, 40 - ((e.clientY - r.top) / r.height) * 80]);
+  };
+  document.querySelectorAll('#camera-presets [data-view]').forEach(b => {
+    b.onclick = () => T.view.preset(b.dataset.view);
+  });
+
+  // ---------- Terrain guide (approved script, ticket #9) ----------
+  // Steps 1 and 2 ask for a climb from the west start, so step 4's "the west climb" stays true.
+  const westSetup = {
+    setup: () => onTrail('west'),
+    setupTarget: 'start-buttons',
+    setupText: 'First, press Start on the west side.'
+  };
+  const TERRAIN_SCRIPT = {
+    steps: [
+      Object.assign({}, westSetup, {
+        text: "On the climber's map, click a spot a few units along the arrow. Watch Height in the readout.",
+        target: 'terrain-map', focus: 'move-form', highlight: ['terrain-map', 'readout'],
+        done: e => e.type === 'move' && e.rise > 0,
+        notice: "Height rose. The arrow points uphill, and the map shows only where you've stood."
+      }),
+      Object.assign({}, westSetup, {
+        text: 'Keep clicking along the arrow until Steepness in the readout falls below 0.3. Watch the arrow shrink.',
+        target: 'terrain-map', focus: 'move-form', highlight: ['terrain-map', 'readout', 'terrain-3d'],
+        done: () => atPeak(0.3),
+        notice: 'Steepness fell below 0.3, a cue to stop. From the map alone, this looks like the top.'
+      }),
+      {
+        predict: { q: 'Will the east start reach the same peak?', choices: ['Same peak', 'Different peaks'], answer: 'Different peaks' },
+        text: 'Press Start on the east side, then climb the same way.',
+        // After the east start, the tag and keyboard focus move on to the map and its x, y boxes.
+        get target() { return onTrail('east') ? 'terrain-map' : 'start-buttons'; },
+        get focus() { return onTrail('east') ? 'move-form' : 'start-east'; },
+        highlight: ['start-buttons', 'terrain-map', 'readout'],
+        done: () => onTrail('east') && atPeak(0.5),
+        notice: 'A different peak: Height is about 16 here, against about 11 in the west.'
+      },
+      {
+        text: 'Press Show whole terrain. Compare where your two climbs stopped.',
+        target: 'show-terrain', highlight: ['show-terrain', 'terrain-map'],
+        done: e => e.type === 'show',
+        notice: 'The west climb stopped on the lower peak. A flat gradient says stop, not highest.'
+      }
+    ],
+    open: 'Is there a start where one small move decides which peak you reach?'
+  };
+  let G = { event() {} };
+
   function appearance() {
     tokens = PAI.getTokens();
-    warmDraw();
+    drawTerrain();
     drawPhone();
     comparisonDraw();
   }
 
-  $('warm-restart').onclick = () => {
-    warm.point = null;
-    warm.trail = [];
-    warm.reveal = false;
-    warm.delta = '';
-    $('warm-predict').value = '';
-    warmDraw();
-  };
-
-  $('start-left').onclick = () => {
-    $('warm-restart').click();
-    moveWarm([-20, -12]);
-  };
-
-  $('start-right').onclick = () => {
-    $('warm-restart').click();
-    moveWarm([20, -12]);
-  };
-
-  $('warm-predict').onchange = warmDraw;
-  $('warm-reveal').onclick = () => {
-    warm.reveal = true;
-    warmDraw();
-  };
-
-  coordinateForm('warm', moveWarm);
-  canvasMap('warm-map', moveWarm);
   coordinateForm('phone', candidate);
   canvasMap('phone-map', candidate);
 
-  $('tower-b').onclick = () => {
-    setTowers(enabled >= 2 ? 1 : 2);
-    if (guide === 3 && enabled === 2) {
-      completeGuide('Tower B adds its contribution. The two rings cross near high combined scores.');
-    }
-  };
-
-  $('tower-c').onclick = () => {
-    setTowers(enabled === 3 ? 2 : 3);
-    if (guide === 4 && enabled === 3) {
-      completeGuide('Three contributions now sum to the combined score.');
-    }
-  };
+  $('tower-b').onclick = () => setTowers(enabled >= 2 ? 1 : 2);
+  $('tower-c').onclick = () => setTowers(enabled === 3 ? 2 : 3);
 
   $('step').onclick = step;
   $('run').onclick = run;
-  $('stop').onclick = () => {
-    stop('You stopped the climb. The endpoint and trail remain visible.');
-    if (guide === 7) {
-      completeGuide('The stopped endpoint remains visible. Reveal the phone when ready.');
-    }
-  };
+  $('stop').onclick = () => stop('You stopped the climb. The endpoint and trail remain visible.');
   $('phone-restart').onclick = () => resetPhone();
   $('reveal-phone').onclick = () => {
     phone.truth = true;
     drawPhone();
-  };
-
-  $('guide-open').onclick = () => {
-    setTowers(1);
-    resetPhone([-12, 0]);
-    guideStep(0);
-    $('guide-next').focus();
-  };
-
-  $('guide-next').onclick = () => {
-    if (!guideDone) return;
-    if (guide === 7) {
-      exitGuide();
-      return;
-    }
-    guideStep(guide + 1);
-  };
-
-  $('guide-back').onclick = () => {
-    const i = guide - 1;
-    setTowers(i < 3 ? 1 : i === 3 ? 1 : i === 4 ? 2 : 3);
-    resetPhone([-12, 0]);
-    guideStep(i);
-  };
-
-  $('guide-exit').onclick = exitGuide;
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && guide >= 0) exitGuide();
-  });
-
-  // New actions invalidate a previously completed guide task, avoiding stale feedback.
-  $('alpha').oninput = () => {
-    if (guide === 6) {
-      guideDone = false;
-      $('guide-next').disabled = true;
-    }
   };
 
   for (const item of document.querySelectorAll('.check-item')) {
@@ -886,13 +1094,26 @@
       point: phone.point.slice(),
       trail: phone.trail.map(p => p.slice()),
       running: timer !== null,
-      truth: phone.truth,
-      guide
+      truth: phone.truth
+    }),
+    arrowUnits,
+    terrainState: () => ({
+      point: T.point && T.point.slice(),
+      trails: T.trails.map(t => ({ tag: t.tag, pts: t.pts.map(q => q.slice()) })),
+      shown: T.shown,
+      view: T.view.mode
     })
   };
 
   init3D();
+  initTerrainView();
+  sizeTo($('map-canvas'), () => { if (tokens) drawMap(); });
   updateGrid();
   appearance();
-  PAI.onAppearanceChange(appearance);
+  PAI.onAppearanceChange(() => { mapImage = null; appearance(); });
+  G = PAI.guide({
+    lab: $('terrain'), id: 'w3-terrain', script: TERRAIN_SCRIPT,
+    reset: () => { restartTerrain(); $('terrain-status').textContent = ''; },
+    nextLab: { href: '#phone-title', label: 'Next lab: Build and climb the phone-location score', focus: $('phone-title') }
+  });
 })();

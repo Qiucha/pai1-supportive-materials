@@ -8,7 +8,8 @@
  *   script   { steps: [...], open: '...' }; a step is
  *            { text, target, highlight: [ids], done(e), notice,
  *              setup(), setupTarget, setupText, predict: { q, choices: [...], answer },
- *              enter() (optional, runs each time the step shows) }
+ *              enter() (optional, runs each time the step shows),
+ *              focus (optional id: when the target has a keyboard alternative, Next and Back focus it instead) }
  *   reset()  puts the lab in the guide's start state (called on start and Replay)
  *   nextLab  { href, label, focus: element } (optional)
  */
@@ -89,7 +90,9 @@
       var st = steps[i];
       if (st.predict && !choice[i] && !done[i]) return chips.querySelector('[tabindex="0"]');
       var id = activeTarget();
-      return id ? firstFocusable(document.getElementById(id)) : nextBtn;
+      if (!id) return nextBtn;
+      if (id === st.target && st.focus) return firstFocusable(document.getElementById(st.focus));
+      return firstFocusable(document.getElementById(id));
     }
 
     function placeTag() {

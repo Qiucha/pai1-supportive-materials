@@ -6,6 +6,8 @@
 <title>Week 2 · Models | Probability for AI</title>
 <link rel="stylesheet" href="../vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="../shared/lab.css">
+<link rel="stylesheet" href="week2.css">
 <style>
 .two-lists { display: grid; gap: .8rem; margin-block: 1rem; }
 .subhead { margin-block-start: 1.2rem; }
@@ -42,7 +44,7 @@
 .check details p { margin-block-start: .6rem; }
 .predict { display: block; margin-block: .65rem; font-size: .9rem; }
 .predict input { width: 6rem; padding: .35rem; background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
-#die-status, #survey-means, #prediction { font-variant-numeric: tabular-nums; }
+#survey-means, #prediction { font-variant-numeric: tabular-nums; }
 @media (min-width: 40rem) and (max-width: 63.99rem) { .two-lists { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
@@ -55,14 +57,14 @@
 <label class="bar-control" for="palette-select">Palette <select id="palette-select"><option value="default">Standard</option><option value="cb">High-contrast</option></select></label>
 </div>
 </header>
-<main id="main-content" class="lesson" tabindex="-1">
+<main id="main-content" class="lesson one-screen" tabindex="-1">
 <aside class="context" aria-label="Where we are"><span class="eyebrow">Where we are</span><p><strong>Week 2 · Models.</strong> Week 1 introduced events and their probabilities. Week 2 uses those probabilities to model yes/no outcomes and counts.</p></aside>
 <header class="hook"><h1>If students report only how many statements they agree with, can we estimate how many used ChatGPT to cheat on an assignment or test?</h1><p>Start with yes/no outcomes and counts on a fair die, then apply the same models to a two-list survey.</p></header>
 <section class="model" aria-labelledby="mental-model">
 <h2 id="mental-model">One outcome, then a count</h2>
 <p>A random variable assigns a number to an outcome. On one fair die roll, the face can be 1, 2, 3, 4, 5, or 6. Each face has probability $1/6$.</p>
-<p>Ask "Did it land on 5?" Let $Y=1$ for yes and $Y=0$ for no. Then $P(Y=1)=1/6$ and $P(Y=0)=5/6$. This is a Bernoulli outcome.</p>
-<p>Now ask "How many 5s did we get?" Let $X$ count the 5s in a batch of $n$ rolls. Each roll is one trial. A Binomial model counts successes in a fixed number of independent trials, each with the same success probability $p$. Here, $p=1/6$ and $n$ counts rolls in this batch.</p>
+<p>Ask "Is it even?" Let $Y=1$ for yes and $Y=0$ for no. Three of the six faces (2, 4 and 6) are even, so $P(Y=1)=1/2$ and $P(Y=0)=1/2$. This is a Bernoulli outcome.</p>
+<p>Now ask "How many even rolls did we get?" Let $X$ count the even rolls in a batch of $n$ rolls. Each roll is one trial. A Binomial model counts successes in a fixed number of independent trials, each with the same success probability $p$. Here, $p=1/2$ and $n$ counts rolls in this batch.</p>
 <h3 class="subhead">Two lists, one reported total</h3>
 <p>A survey can count yeses too. Give each respondent one of two lists. Ask them to report how many statements they agree with. They do not report each answer.</p>
 <div class="two-lists" aria-label="Two survey lists with four shared statements and one extra treatment statement">
@@ -73,14 +75,36 @@
 <p class="citation">We adapted the list design from Nguyen and Goto, 2024, <a href="https://doi.org/10.1007/s10639-024-12495-4"><cite>Unmasking academic cheating behavior in the artificial intelligence era: Evidence from Vietnamese undergraduates</cite></a>. The study surveyed undergraduates at Thai Nguyen University in Vietnam. The paper permits reuse under the Creative Commons Attribution 4.0 license. We reworded the statements and drew this diagram.</p>
 </section>
 <div class="interactive-stack">
-<section class="interactive" aria-labelledby="die-title">
-<h2 id="die-title">Count 5s</h2>
-<p>Each batch rolls a fair die 10 times and counts the 5s. Click either roll button multiple times to collect more batches. As they accumulate, the sample bars tend to look more like the probability model’s outlined bars.</p>
-<div class="actions"><button id="roll-one" class="primary">Roll 1 batch</button><button id="roll-hundred">Roll 100 batches</button><button id="reset-die">Reset</button></div>
-<p id="die-status" class="result-status" role="status"></p>
-<div id="die-chart" class="chart"></div>
-<p class="muted">The solid bars show sample frequencies; the faint outlined bars show the Binomial model’s PMF at each whole-number count. Both use the same probability scale. Keep clicking to compare the sampled heights with the outlines. A finite sample need not match the model exactly.</p>
-<details class="numeric"><summary>Read the die chart values</summary><div class="table-scroll"><table class="data-table"><caption>Counts of 5s per batch</caption><thead><tr><th scope="col">Count</th><th scope="col">Batches</th><th scope="col">Sample frequency</th><th scope="col">Exact probability</th></tr></thead><tbody id="die-values"></tbody></table></div></details>
+<p class="interactive-lead">Each batch rolls a fair die 10 times and counts the even rolls. Each roll is even with probability 1/2.</p>
+<section class="interactive lab" id="evens" aria-labelledby="evens-title">
+  <div class="lab-head"><span class="eyebrow">Interactive 1</span><h2 id="evens-title" tabindex="-1">Count even rolls</h2></div>
+
+  <div class="stage">
+    <div class="toolbar">
+      <button type="button" id="roll-one" class="piece primary">Roll 1 batch</button>
+      <button type="button" id="roll-hundred" class="piece">Roll 100 batches</button>
+      <button type="button" id="reset-die" class="piece">Reset</button>
+      <label id="show-model" class="piece"><input type="checkbox" id="model-on"> Show model outlines</label>
+    </div>
+    <div class="plot"><svg id="evens-chart" class="piece" viewBox="0 0 660 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+    <table class="sr-only" id="evens-values"><caption>Counts of even rolls per batch</caption><thead><tr><th scope="col">Count</th><th scope="col">Batches</th><th scope="col">Sample frequency</th><th scope="col">Model probability</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="side">
+    <div id="evens-legend" class="card piece">
+      <div><span style="color:var(--chart-1)" aria-hidden="true">■</span> Your batches (solid bars)<button type="button" class="info" popovertarget="tip-evens-legend" aria-label="About the bars and outlines">i</button></div>
+      <div id="legend-model"><span style="color:var(--chart-2)" aria-hidden="true">▯</span> Binomial model, n = 10, p = 1/2 (outlines)</div>
+      <div id="legend-hidden" class="muted"><span aria-hidden="true">▯</span> Model outlines hidden</div>
+      <div popover id="tip-evens-legend" class="info-pop">A solid bar shows the share of your batches with that many even rolls. An outline shows the model's probability of that count: C(10, k)·(1/2)^10. Both use the same scale. A finite sample need not match the model exactly.</div>
+    </div>
+    <p id="evens-batches" class="piece"></p>
+    <div id="evens-gap" class="card piece"><span id="evens-gap-text"></span><button type="button" class="info" popovertarget="tip-evens-gap" aria-label="About the average gap">i</button>
+      <div popover id="tip-evens-gap" class="info-pop">For each count from 0 to 10, take how far the bar sits from its outline, then average the 11 distances. A point is one percentage point.</div>
+    </div>
+    <p id="evens-status" class="piece" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="guide-strip"></div>
 </section>
 <section class="interactive" aria-labelledby="fit-title">
 <h2 id="fit-title">Fit the hidden yes rate</h2>
@@ -102,11 +126,11 @@
 <section class="math" aria-labelledby="math-heading">
 <h2 id="math-heading">The math</h2>
 <details class="disclosure"><summary>One roll and a count</summary><div class="disclosure-body">
-<p>A Bernoulli variable has two values. For one roll, $Y\sim\operatorname{Ber}(p)$ with $p=1/6$.</p>
+<p>A Bernoulli variable has two values. For one roll, $Y\sim\operatorname{Ber}(p)$ with $p=1/2$.</p>
 <div class="formula">$$P(Y=1)=p,\qquad P(Y=0)=1-p.$$</div>
 <p>For a fixed $n$ independent rolls, $X\sim\operatorname{Bin}(n,p)$. One specified arrangement of $k$ successes has probability $p^k(1-p)^{n-k}$. There are $\binom{n}{k}$ ways to place those successes among the rolls. Add their probabilities for $k = 0, \ldots, n$.</p>
 <div class="formula">$$P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}$$</div>
-<p>The factor $\binom{n}{k}=n!/[k!(n-k)!]$ counts those placements. Here $p=1/6$.</p>
+<p>The factor $\binom{n}{k}=n!/[k!(n-k)!]$ counts those placements. Here $p=1/2$.</p>
 </div></details>
 <details class="disclosure"><summary>A count and a hidden rate</summary><div class="disclosure-body">
 <p>Let $H$ count yeses on the four shared items. Let $S$ be 1 for a sensitive yes and 0 for a sensitive no. The treatment total is $A=H+S$, and $p_s$ is the probability of a sensitive yes.</p>
@@ -122,7 +146,7 @@
 </section>
 <section class="check" aria-labelledby="check-title">
 <h2 id="check-title">Predict, then reveal</h2>
-<div class="check-item"><h3>1. Which model fits?</h3><p>Classify each variable before you open the answer: the face on one die roll, whether it landed on 5, and the number of 5s in ten rolls.</p><details><summary>Reveal the models</summary><p>The face is a six-outcome random variable. Whether it landed on 5 is a Bernoulli outcome with $p=1/6$. The number of 5s in ten independent rolls is a Binomial count with $n=10$ and $p=1/6$.</p></details></div>
+<div class="check-item"><h3>1. Which model fits?</h3><p>Classify each variable before you open the answer: the face on one die roll, whether it is even, and the number of even rolls in ten rolls.</p><details><summary>Reveal the models</summary><p>The face is a six-outcome random variable. Whether it is even is a Bernoulli outcome with $p=1/2$. The number of even rolls in ten independent rolls is a Binomial count with $n=10$ and $p=1/2$.</p></details></div>
 <div class="check-item"><h3>2. What can one total reveal?</h3><p>A treatment respondent reports 3. Can you determine their sensitive answer?</p><details><summary>Reveal what 3 tells us</summary><p>No. They could have three shared yeses and a sensitive no. They could also have two shared yeses and a sensitive yes.</p></details><p class="followup-q">What if they report 5? Predict before you open the answer.</p><details><summary>Reveal what 5 tells us</summary><p>All five answers must be yes. This total reveals the sensitive answer.</p></details></div>
 <div class="check-item"><h3>3. What can two groups reveal?</h3><p>Use the simulated group means above to estimate the sensitive yes rate. What difference do you get?</p><label class="predict" for="guess">Your estimate <input id="guess" type="number" min="-100" max="100" step="0.1"> %</label>
 <details id="estimate-reveal"><summary>Reveal the estimate and the study results</summary>
@@ -145,6 +169,8 @@
 <script src="../vendor/katex/katex.min.js"></script>
 <script src="../vendor/katex/contrib/auto-render.min.js"></script>
 <script src="../shared/site.js"></script>
+<script src="../shared/guide.js"></script>
+<script src="week2-evens.js"></script>
 <script>
 (function () {
   'use strict';
@@ -182,9 +208,6 @@
   var controlMean = controlTotal / 457;
   var treatmentMean = treatmentTotal / 467;
   var difference = treatmentMean - controlMean;
-  var n = 10;
-  var batches = 0;
-  var counts = Array(n + 1).fill(0);
   var predicted = [];
   var hProb = binomial(4, 0.45);
   function percent(value) {
@@ -244,23 +267,6 @@
     if (errors) markup += '<span>↕ Prediction − treatment (pp)</span>';
     el(id).innerHTML = markup + '</div>';
   }
-  function drawDie() {
-    var exact = binomial(n, 1 / 6);
-    var frequencies = counts.map(function (c) { return batches ? c / batches : 0; });
-    el('die-status').textContent = batches ? batches + ' sampled batches of ' + n + ' rolls each.' : 'No sampled batches yet. Choose Roll 1 batch or Roll 100 batches to start.';
-    chart('die-chart', [{ name: 'Sample frequency, solid bars', values: frequencies }, { name: 'Binomial PMF, faint outlines', values: exact, shape: 'outline' }], counts.map(function (_, k) { return k; }), 'Number of 5s in a batch');
-    el('die-values').innerHTML = counts.map(function (c, k) { return '<tr><th scope="row">' + k + '</th><td>' + c + '</td><td>' + (batches ? percent(frequencies[k]) : 'No samples') + '</td><td>' + percent(exact[k]) + '</td></tr>'; }).join('');
-  }
-  function clearDie() { batches = 0; counts = Array(n + 1).fill(0); drawDie(); }
-  function roll(batchCount) {
-    for (var b = 0; b < batchCount; b++) {
-      var successes = 0;
-      for (var r = 0; r < n; r++) if (Math.floor(Math.random() * 6) + 1 === 5) successes++;
-      counts[successes]++;
-    }
-    batches += batchCount;
-    drawDie();
-  }
   function signedPoints(value) {
     var rounded = (value * 100).toFixed(2);
     return Number(rounded) === 0 ? '0.00' : (value > 0 ? '+' : '−') + Math.abs(Number(rounded)).toFixed(2);
@@ -281,13 +287,9 @@
   }
   el('sample-estimate').textContent = 'The simulated sample estimate is ' + (difference * 100).toFixed(1) + '%. We subtract the control sample mean of ' + controlMean.toFixed(3) + ' from the treatment sample mean of ' + treatmentMean.toFixed(3) + '.';
   el('exact-estimate').textContent = 'Using the exact totals, ' + treatmentTotal + '/467 minus ' + controlTotal + '/457 equals ' + difference.toFixed(4) + ', or ' + (difference * 100).toFixed(2) + '%. With about 460 people per list, this difference-in-means estimate typically misses the true rate by about 7 percentage points.';
-  el('roll-one').addEventListener('click', function () { roll(1); });
-  el('roll-hundred').addEventListener('click', function () { roll(100); });
-  el('reset-die').addEventListener('click', clearDie);
   el('sensitive-rate').addEventListener('input', drawSurvey);
   document.querySelectorAll('details').forEach(function (detail) { detail.addEventListener('toggle', function () { if (detail.open) PAI.renderMath(detail); }); });
-  PAI.onAppearanceChange(function () { drawDie(); drawSurvey(); });
-  drawDie();
+  PAI.onAppearanceChange(drawSurvey);
   drawSurvey();
 })();
 </script>

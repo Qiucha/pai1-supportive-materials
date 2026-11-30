@@ -1,0 +1,23 @@
+/* Week 2 lab views and fixed readouts; layout and guide are shared (shared/lab.css, shared/guide.js). */
+
+/* Count even rolls: a top-docked toolbar over a view-only chart. */
+#evens .stage { display: flex; flex-direction: column; }
+#evens .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; padding: .35rem .55rem; border-block-end: 1px solid var(--line); }
+#evens .toolbar .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+#show-model { display: flex; align-items: center; gap: .35rem; margin-inline-start: auto; font-weight: 600; }
+#evens .plot { position: relative; flex: 1; min-block-size: 0; }
+#evens-chart { display: block; inline-size: 100%; block-size: 100%; }
+#evens-legend { margin: 0; padding: .45rem .6rem; font-size: .85rem; line-height: 1.5; }
+#evens-legend .info, #evens-gap .info { margin-inline-start: .3rem; vertical-align: middle; }
+#evens-batches { margin: 0; font-size: 1.05rem; font-weight: 700; block-size: 1.5em; } /* fixed 1 line */
+#evens-gap { margin: 0; padding: .45rem .6rem; line-height: 1.45; block-size: 4.6em; } /* fixed 2 lines */
+#evens-gap .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+#evens-status { margin: 0; font-size: .8rem; line-height: 1.35; block-size: 2.7em; color: var(--muted); } /* fixed 2 lines */
+#evens-chart .bar { fill: var(--chart-1); }
+#evens-chart .outline { fill: none; stroke: var(--chart-2); stroke-width: 2; stroke-opacity: .8; }
+#evens-chart .axis text { font: 13px var(--sans); fill: var(--ink); }
+#evens-chart .grid { stroke: var(--line); }
+@media (max-width: 63.99rem) {
+  #evens .plot { order: -1; flex: none; inline-size: 100%; aspect-ratio: 660 / 460; }
+  #evens .toolbar { border-block: 1px solid var(--line); }
+}

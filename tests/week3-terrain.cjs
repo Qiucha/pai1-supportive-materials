@@ -141,7 +141,7 @@ const noWebGL = () => {
   assert.equal((await state(page)).shown, true);
   assert.match(await text('.g-notice'), /The west climb stopped on the lower peak\. A flat gradient says stop, not highest\./);
   assert.equal(await text('.g-open'), 'Is there a start where one small move decides which peak you reach?');
-  assert.equal(await lab.locator('[data-a=next-lab]').innerText(), 'Next lab: Build and climb the phone-location score');
+  assert.equal(await lab.locator('[data-a=next-lab]').innerText(), 'Next lab: Find the phone by climbing the log-likelihood mountain');
   assert.equal(await lab.locator('[data-a=next-lab]').getAttribute('href'), '#phone-title');
   await fit(page, lab); await snapshot('terrain-explore');
 

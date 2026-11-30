@@ -1,10 +1,10 @@
-/* Week 3 terrain lab views and fixed readouts; layout and guide are shared (shared/lab.css, shared/guide.js). */
+/* Week 3 terrain and phone lab views and fixed readouts; layout and guide are shared (shared/lab.css, shared/guide.js). */
 
-#terrain .view3d { position: relative; }
-#terrain-canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: pan-y; cursor: grab; border-radius: .4rem; }
-#terrain-canvas:active { cursor: grabbing; }
-#terrain-canvas:focus { outline: none; }
-#terrain-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.lab .view3d { position: relative; }
+#terrain-canvas, #phone-canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: pan-y; cursor: grab; border-radius: .4rem; }
+#terrain-canvas:active, #phone-canvas:active { cursor: grabbing; }
+#terrain-canvas:focus, #phone-canvas:focus { outline: none; }
+#terrain-canvas:focus-visible, #phone-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 #terrain .view-label {
   position: absolute; top: .55rem; right: .6rem; margin: 0;
   font-size: .78rem; font-weight: 650; color: var(--muted); pointer-events: none;
@@ -28,11 +28,51 @@
 #show-terrain { display: flex; align-items: center; gap: .4rem; }
 
 @media (min-width: 64rem) {
-  #terrain .view3d { position: absolute; inset: 0; }
-  #terrain .float-br { bottom: .5rem; right: .5rem; }
+  .lab .view3d { position: absolute; inset: 0; }
+  .lab .float-br { bottom: .5rem; right: .5rem; }
   #terrain .view-label { top: auto; bottom: .7rem; left: .7rem; right: auto; }
 }
 @media (max-width: 63.99rem) {
-  #terrain .view3d { order: -1; flex: 0 0 100%; aspect-ratio: 664 / 466; }
+  .lab .view3d { order: -1; flex: 0 0 100%; aspect-ratio: 664 / 466; }
   #readout .row { block-size: auto; white-space: normal; } /* the stacked lab scrolls, so a row may wrap on a phone */
+}
+
+/* ---------- Phone lab ---------- */
+#tower-group { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: .3rem .5rem; }
+#tower-toggles, #tower-layout, #counts, #phone-camera-presets { display: flex; flex-wrap: wrap; gap: .25rem; }
+#tower-toggles [aria-disabled="true"] { cursor: default; }
+#tower-group .info-pop p, #phone .info-pop p { margin: 0 0 .45rem; }
+#tower-group .info-pop p:last-child, #phone .info-pop p:last-child { margin: 0; }
+#climb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; max-inline-size: 26rem; }
+#climb-controls label { display: flex; align-items: center; gap: .3rem; }
+#alpha-range { inline-size: 6.5rem; }
+#phone input[type="number"] {
+  appearance: textfield; inline-size: 3.9rem; padding: .2rem .35rem; background: var(--card); color: var(--ink);
+  border: 1px solid var(--muted); border-radius: .3rem; font-size: .84rem;
+}
+#phone input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+
+#phone .side { gap: .25rem; }
+#candidate-map { display: flex; justify-content: center; }
+#phone-map { display: block; inline-size: 266px; block-size: 266px; max-inline-size: 100%; border: 1px solid var(--line); border-radius: .3rem; background: var(--card); cursor: crosshair; }
+#start-form { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; }
+#start-form label { display: flex; align-items: center; gap: .25rem; }
+#phone .side button { min-block-size: 1.75rem; }
+#phone .side > * { flex: none; }
+#phone .side .info { min-block-size: 0; }
+
+#rates table { inline-size: 100%; margin: 0; font-size: .76rem; font-variant-numeric: tabular-nums; }
+#rates th, #rates td { padding: .04rem .35rem; line-height: 1.2; white-space: nowrap; }
+
+#phone-readout { flex: none; margin: 0; padding: .15rem .4rem; font-size: .74rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+#phone-readout .row { margin: 0; block-size: 1.4em; white-space: nowrap; overflow: hidden; } /* always 3 one-line rows */
+#phone-readout .k { font-weight: 650; }
+#phone-readout .sep { color: var(--muted); }
+#phone-readout .info { inline-size: 1.05rem; block-size: 1.05rem; margin-inline-start: .3rem; font-size: .66rem; vertical-align: top; }
+#stop-line { margin: 0; block-size: 1.4em; font-size: .8rem; line-height: 1.4; white-space: nowrap; overflow: hidden; }
+@media (max-width: 63.99rem) {
+  /* As for the terrain readout: the stacked lab scrolls, so rows may wrap and the table may scroll on a phone. */
+  #phone-readout .row, #stop-line { block-size: auto; white-space: normal; }
+  #rates { overflow-x: auto; }
+  #rates th, #rates td { white-space: normal; }
 }

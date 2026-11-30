@@ -1,7 +1,7 @@
 /* Run with Node and Playwright installed (or PLAYWRIGHT_MODULE pointing to it).
  * Every lesson lays out its top-level sections with named grid areas. A section
  * with no area is auto-placed after the footer, so each one must have an area,
- * and the footer must end the page, on phones and wide screens.
+ * and every other section must end above the footer, on phones and wide screens.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,16 +20,17 @@ const lessons = fs.readdirSync(path.join(root, 'lessons')).filter(f => /^week\d+
       const parts = await page.evaluate(() => [...document.querySelectorAll('main.lesson > *')].map(e => ({
         name: e.tagName.toLowerCase() + (e.className ? '.' + e.className.split(' ')[0] : ''),
         area: getComputedStyle(e).gridRowStart,
+        top: e.getBoundingClientRect().top,
         bottom: e.getBoundingClientRect().bottom,
         unlock: e.classList.contains('unlock'),
       })));
       for (const p of parts) assert.notEqual(p.area, 'auto', `${file} at ${width}px: ${p.name} has no grid area, so it is placed after the footer`);
       const footer = parts.find(p => p.unlock);
       assert.ok(footer, `${file} has a "What this unlocks" footer`);
-      for (const p of parts) assert.ok(p.bottom <= footer.bottom, `${file} at ${width}px: ${p.name} shows below the footer`);
+      for (const p of parts) if (!p.unlock) assert.ok(p.bottom <= footer.top, `${file} at ${width}px: ${p.name} overlaps or shows below the footer`);
     }
     await page.close();
   }
   await browser.close();
-  console.log(`PASS: ${lessons.length} lessons place every section in a grid area above the footer, at 390px and 1440px.`);
+  console.log(`PASS: ${lessons.length} lessons place every section in a grid area, ending above the footer, at 390px and 1440px.`);
 })().catch(error => { console.error(error); process.exit(1); });

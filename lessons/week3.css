@@ -76,3 +76,12 @@
   #rates { overflow-x: auto; }
   #rates th, #rates td { white-space: normal; }
 }
+
+/* Think-first question above the labs (same rules as Week 1). */
+.think-first { margin-block: .75rem; }
+.model .think-q { font-weight: 600; }
+.think-reveal { margin-block-start: .5rem; }
+.think-a { margin-block-start: .6rem; transition: filter .3s; }
+.think-a.is-hidden { filter: blur(6px); user-select: none; }
+.think-a:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .think-a { transition: none; } }

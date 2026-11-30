@@ -180,7 +180,7 @@
       path.forEach((p, j) => c[j ? 'lineTo' : 'moveTo'](...xy(p)));
       c.stroke();
       if (path.length) {
-        dot(c, xy(path[path.length - 1]), paths.length > 1 ? 'Fit ' + (i + 1) : '', c.strokeStyle);
+        dot(c, xy(path[path.length - 1]), paths.length > 1 ? 'Guess ' + (i + 1) : '', c.strokeStyle);
       }
     });
 
@@ -296,33 +296,17 @@
     c.fillText('y', 225, 20);
 
     $('axis-values').textContent =
-      'At ' + pair(cur()) + ', the x partial derivative is ' + fmt(g[0]) +
-      '. The y partial derivative is ' + fmt(g[1]) + '.';
+      'At ' + pair(cur()) + ', the log-likelihood changes by ' + fmt(g[0]) +
+      ' per unit east (gx) and by ' + fmt(g[1]) + ' per unit north (gy).';
   }
 
   function comparisonDraw() {
-    const a = computedPath([-20, -12], terrain, 1);
-    const b = computedPath([20, -12], terrain, 1);
-    mapDraw('paths-map', terrain, [a, b]);
-    $('paths-answer').textContent =
-      'The west start ends at ' + pair(a.at(-1)) + ', height ' + fmt(terrain(...a.at(-1)).score) +
-      '. The east start ends at ' + pair(b.at(-1)) + ', height ' + fmt(terrain(...b.at(-1)).score) +
-      '. The low ground between the peaks separates their uphill paths.';
-
     const p = [-12, 0];
     const v = model(...p, 3);
     const small = p.map((coord, i) => coord + 0.5 * v.grad[i]);
-    const big = p.map((coord, i) => coord + 5 * v.grad[i]);
     $('numeric-update').textContent =
-      'With all towers enabled at (-12, 0), the gradient is ' + pair(v.grad) +
-      '. With step size 0.5, the next point is ' + pair(small) + '.';
-    $('step-answer').textContent =
-      'At (-12, 0), the score is ' + fmt(v.score) +
-      '. Step size 0.5 moves to ' + pair(small) + ' and scores ' + fmt(model(...small, 3).score) +
-      '. Step size 5 moves to ' + pair(big) + ' and scores ' + fmt(model(...big, 3).score) +
-      '. The larger step overshoots and lands lower.';
-
-    mapDraw('rings-map', (x, y) => model(x, y, 3), [], null, null, 3);
+      'For example, with all three towers on, the gradient at (-12, 0) is ' + pair(v.grad) +
+      '. With step size 0.5, the next guess is ' + pair(small) + '.';
 
     let seed = 2026;
     const noisy = towers.map((_, i) => {
@@ -338,15 +322,15 @@
     const fits = [counts, noisy].map(ks => computedPath([-12, 0], (x, y) => model(x, y, 3, ks), 0.5));
     mapDraw('noise-map', (x, y) => model(x, y, 3), fits.map(pt => [pt.at(-1)]), null, null, 0, true);
     $('noise-results').textContent =
-      'Synthetic rounded expected counts 16, 32, 43 give Fit 1 ' + pair(fits[0].at(-1)) +
-      '. Synthetic noisy counts ' + noisy.join(', ') + ' give Fit 2 ' + pair(fits[1].at(-1)) +
+      'The rounded expected counts 16, 32, 43 give Guess 1 at ' + pair(fits[0].at(-1)) +
+      '. The random counts ' + noisy.join(', ') + ' give Guess 2 at ' + pair(fits[1].at(-1)) +
       '. The square is the simulated phone at (4, 2).';
 
     ['peak', 'valley', 'saddle'].forEach(name => {
       const fn = (x, y) => (
         name === 'peak' ? -x * x - y * y : name === 'valley' ? x * x + y * y : x * x - y * y
       ) * 4;
-      isoDraw('mini-' + name, fn, [], [0, 0], null, 0, false, 2);
+      isoDraw('mini-' + name, fn, [], [0, 0], null, 0, false, 2, { label: '' });
     });
   }
 
@@ -1347,23 +1331,11 @@
     comparisonDraw();
   }
 
-  for (const item of document.querySelectorAll('.check-item')) {
-    const select = item.querySelector('select');
-    const answer = item.querySelector('.check-answer');
-    const reveal = item.querySelector('.check-reveal');
-    select.onchange = () => {
-      answer.hidden = true;
-      reveal.disabled = !select.value;
-    };
-    reveal.onclick = () => {
-      answer.hidden = false;
-    };
-    item.querySelector('.check-reset').onclick = () => {
-      select.value = '';
-      reveal.disabled = true;
-      answer.hidden = true;
-    };
-  }
+  document.querySelector('.think-reveal').onclick = e => {
+    const answer = $('grid-why');
+    answer.classList.remove('is-hidden'); answer.removeAttribute('aria-hidden'); answer.inert = false;
+    e.currentTarget.setAttribute('aria-expanded', 'true'); e.currentTarget.hidden = true; answer.focus();
+  };
 
   // Small public calculation seam for independent numerical QA, with no control over truth.
   window.Week3 = {

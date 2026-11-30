@@ -38,6 +38,7 @@
 #legend .info, #gap .info { width: 1.25rem; height: 1.25rem; margin-left: .3rem; vertical-align: middle; }
 #model { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.35; }
 #model .h { font-weight: 650; display: block; margin-bottom: .1rem; }
+#model .info { width: 1.25rem; height: 1.25rem; margin-left: .3rem; vertical-align: middle; }
 #model .katex { font-size: 1.02em; }
 #model .row { display: block; min-height: 1.5em; white-space: nowrap; }
 #sizes { margin: 0; font-size: .8rem; color: var(--muted); min-height: 1.4em; }
@@ -122,9 +123,10 @@
       <p class="mean" id="predicted"><span class="lbl">Your model's treatment mean</span><span class="num" id="pred-num"></span><span class="unit">yeses per person · moves with the slider</span></p>
     </div>
     <div id="model" class="card piece">
-      <span class="h">Our model for one treatment total</span>
+      <span class="h">Our model for one treatment total<button type="button" class="info" popovertarget="tip-model" aria-label="About the model">i</button></span>
       <span class="row" id="m1"></span><span class="row" id="m2"></span><span class="row" id="m3"></span>
     </div>
+    <div popover id="tip-model" class="info-pop">A is one treatment person's total. H counts their yeses on the 4 shared statements, each yes with probability 0.45. S is 1 if they said yes to the extra statement, which happens with probability p_s.</div>
     <div id="legend" class="card piece"></div>
     <p id="sizes">Survey: 457 people got the control list (mean 1.768), 467 the treatment list.</p>
     <div id="gap" class="card piece"></div>
@@ -220,7 +222,7 @@
     $('legend').innerHTML = (design === 'A'
       ? `<div><span style="color:var(--chart-1)">■</span> Control list (solid bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the chart">i</button></div><div><span style="color:var(--chart-2)">▨</span> Treatment list (striped bars)</div><div><span style="color:var(--chart-3)">◆</span> Your model for the treatment list (diamonds)</div>`
       : `<div><span style="color:var(--chart-2)">■</span> Survey: treatment list (bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the chart">i</button></div><div><span style="color:var(--chart-3)">▯</span> Your model for the treatment list (outlines)</div>`);
-    $('tip-legend').textContent = 'A bar shows the share of treatment people who reported that total. H counts yeses on the 4 shared statements, each yes with probability 0.45. S is 1 if the extra statement gets a yes, with probability p_s. We simplified the model, so the survey can look a bit different.';
+    $('tip-legend').textContent = 'A bar shows the share of treatment people who reported that total. An outline shows our model\'s probability of that total. We simplified the model, so the survey can look a bit different.';
     if (window.katex) {
       const K = (id, tex) => katex.render(tex, $(id), { throwOnError: false });
       K('ps-label', 'p_s');

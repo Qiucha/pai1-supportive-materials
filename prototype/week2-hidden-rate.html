@@ -8,6 +8,7 @@
 <title>PROTOTYPE hidden-yes-rate lab · Week 2 | Probability for AI</title>
 <link rel="stylesheet" href="../shared/site.css">
 <link rel="stylesheet" href="proto.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
 <style>
 #fit {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -35,6 +36,10 @@
 #predicted { border-color: var(--chart-3); } #predicted .num { color: var(--chart-3); }
 #legend { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.5; }
 #legend .info, #gap .info { width: 1.25rem; height: 1.25rem; margin-left: .3rem; vertical-align: middle; }
+#model { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.35; }
+#model .h { font-weight: 650; display: block; margin-bottom: .1rem; }
+#model .katex { font-size: 1.02em; }
+#model .row { display: block; min-height: 1.5em; white-space: nowrap; }
 #sizes { margin: 0; font-size: .8rem; color: var(--muted); min-height: 1.4em; }
 #gap { margin: 0; padding: .45rem .6rem; line-height: 1.45; min-height: 3.4em; } /* fixed 2 lines */
 #gap .num { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -103,7 +108,7 @@
   <div class="stage">
     <div class="toolbar">
       <div id="rate-ctl" class="piece">
-        <label for="rate">Yes rate for the extra statement: <output id="rate-out" for="rate">50%</output></label>
+        <label for="rate">Yes rate for the extra statement, <span id="ps-label"></span>: <output id="rate-out" for="rate">50%</output></label>
         <input id="rate" type="range" min="0" max="100" step="1" value="50">
       </div>
     </div>
@@ -115,6 +120,10 @@
     <div id="means" class="piece">
       <p class="mean" id="target"><span class="lbl">Target: the survey's treatment mean</span><span class="num" id="target-num"></span><span class="unit">yeses per person · fixed</span></p>
       <p class="mean" id="predicted"><span class="lbl">Your model's treatment mean</span><span class="num" id="pred-num"></span><span class="unit">yeses per person · moves with the slider</span></p>
+    </div>
+    <div id="model" class="card piece">
+      <span class="h">Our model for one treatment total</span>
+      <span class="row" id="m1"></span><span class="row" id="m2"></span><span class="row" id="m3"></span>
     </div>
     <div id="legend" class="card piece"></div>
     <p id="sizes">Survey: 457 people got the control list (mean 1.768), 467 the treatment list.</p>
@@ -140,6 +149,7 @@
 
 <div class="proto-bar" id="proto-bar"><b>PROTOTYPE</b> <button type="button" id="proto-chart"></button><span class="proto-size" id="proto-size"></span> <span class="proto-state" id="proto-state"></span> <button type="button" id="proto-fresh">Forget guide</button> <span style="color:#aaa">h hides</span></div>
 
+<script src="../vendor/katex/katex.min.js"></script>
 <script src="../shared/site.js"></script>
 <script>
 (function () {
@@ -164,7 +174,7 @@
     C: 'C · Bars vs outlines + gap labels',
   };
   const qs = new URLSearchParams(location.search);
-  let design = DESIGNS[qs.get('chart')] ? qs.get('chart') : 'B';
+  let design = DESIGNS[qs.get('chart')] ? qs.get('chart') : 'C';
   const modelWord = () => design === 'A' ? 'diamonds' : 'outlines';
   const cap = w => w[0].toUpperCase() + w.slice(1);
   const barWord = () => design === 'A' ? 'striped bars' : 'bars';
@@ -210,7 +220,14 @@
     $('legend').innerHTML = (design === 'A'
       ? `<div><span style="color:var(--chart-1)">■</span> Control list (solid bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the chart">i</button></div><div><span style="color:var(--chart-2)">▨</span> Treatment list (striped bars)</div><div><span style="color:var(--chart-3)">◆</span> Your model for the treatment list (diamonds)</div>`
       : `<div><span style="color:var(--chart-2)">■</span> Survey: treatment list (bars)<button type="button" class="info" popovertarget="tip-legend" aria-label="About the chart">i</button></div><div><span style="color:var(--chart-3)">▯</span> Your model for the treatment list (outlines)</div>`);
-    $('tip-legend').textContent = 'A bar shows the share of treatment people who reported that total. Our model says each of the 4 shared statements gets a yes with probability 0.45, and the extra statement with your rate. Its mean is 1.80 plus your rate. We simplified the model, so the survey can look a bit different.';
+    $('tip-legend').textContent = 'A bar shows the share of treatment people who reported that total. H counts yeses on the 4 shared statements, each yes with probability 0.45. S is 1 if the extra statement gets a yes, with probability p_s. We simplified the model, so the survey can look a bit different.';
+    if (window.katex) {
+      const K = (id, tex) => katex.render(tex, $(id), { throwOnError: false });
+      K('ps-label', 'p_s');
+      K('m1', 'A = H + S');
+      K('m2', 'H \\sim \\mathrm{Bin}(4,\\,0.45),\\quad S \\sim \\mathrm{Ber}(p_s)');
+      K('m3', 'E[A] = 1.80 + p_s = 1.80 + ' + ps().toFixed(2) + ' = ' + (1.8 + ps()).toFixed(2));
+    }
     $('values').tBodies[0].innerHTML = treatment.map((c, k) => `<tr><th>${k}</th><td>${c}</td><td>${(tFreq[k] * 100).toFixed(1)}%</td><td>${(m[k] * 100).toFixed(1)}%</td><td>${sp(m[k] - tFreq[k])} points</td></tr>`).join('');
     proto();
   }
@@ -232,7 +249,7 @@
       { id: 'match',
         predict: { q: () => 'Which rate makes the two means match?', choices: () => ['About 20%', 'About 50%'], answer: () => 'About 20%' },
         text: () => "Drag the slider until your model's mean is as close as you can get to the target.",
-        target: 'rate-ctl', highlight: ['rate-ctl', 'means'],
+        target: 'rate-ctl', highlight: ['rate-ctl', 'means', 'model'],
         done: e => e.type === 'rate' && close(),
         notice: () => 'At 18% or 19%, the two means agree to within 0.005. That rate fits our model best.' },
       { id: 'gap',

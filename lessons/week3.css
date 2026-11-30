@@ -1,0 +1,38 @@
+/* Week 3 terrain lab views and fixed readouts; layout and guide are shared (shared/lab.css, shared/guide.js). */
+
+#terrain .view3d { position: relative; }
+#terrain-canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: pan-y; cursor: grab; border-radius: .4rem; }
+#terrain-canvas:active { cursor: grabbing; }
+#terrain-canvas:focus { outline: none; }
+#terrain-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+#terrain .view-label {
+  position: absolute; top: .55rem; right: .6rem; margin: 0;
+  font-size: .78rem; font-weight: 650; color: var(--muted); pointer-events: none;
+}
+#start-buttons, #camera-presets { display: flex; flex-wrap: wrap; gap: .3rem; }
+
+#terrain-map { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+#terrain-map .map-label { margin: 0; font-size: .78rem; font-weight: 650; color: var(--muted); }
+#map-canvas { display: block; inline-size: 266px; block-size: 266px; max-inline-size: 100%; border: 1px solid var(--line); border-radius: .3rem; background: var(--card); cursor: crosshair; }
+
+#move-form { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; }
+#move-form label { display: flex; align-items: center; gap: .25rem; }
+#move-form input::-webkit-inner-spin-button { appearance: none; }
+#move-form input { appearance: textfield; inline-size: 3.9rem; padding: .2rem .35rem; background: var(--card); color: var(--ink); border: 1px solid var(--muted); border-radius: .3rem; font-size: .84rem; }
+
+#readout { margin: 0; padding: .35rem .55rem; font-size: .8rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+#readout .row { margin: 0; block-size: 1.5em; white-space: nowrap; overflow: hidden; } /* always 3 one-line rows */
+#readout .k { font-weight: 650; }
+#readout .sep { color: var(--muted); }
+
+#show-terrain { display: flex; align-items: center; gap: .4rem; }
+
+@media (min-width: 64rem) {
+  #terrain .view3d { position: absolute; inset: 0; }
+  #terrain .float-br { bottom: .5rem; right: .5rem; }
+  #terrain .view-label { top: auto; bottom: .7rem; left: .7rem; right: auto; }
+}
+@media (max-width: 63.99rem) {
+  #terrain .view3d { order: -1; flex: 0 0 100%; aspect-ratio: 664 / 466; }
+  #readout .row { block-size: auto; white-space: normal; } /* the stacked lab scrolls, so a row may wrap on a phone */
+}

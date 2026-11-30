@@ -239,7 +239,7 @@
   $('rate').addEventListener('input', e => { const was = S.rate; S.rate = Number(e.target.value); render(); announceSoon(); Gd.event({ type: 'rate', was }); });
 
   // ---------- Guide (draft script, round 1) ----------
-  const close = () => Math.abs(1.8 + ps() - tMean) <= 0.0051; // 18% or 19%
+  const close = () => Math.abs(Number((1.8 + ps()).toFixed(3)) - Number(tMean.toFixed(3))) <= 0.0005 + 0.005; // displayed means within 0.005: 18% or 19%
   const SCRIPT = {
     steps: [
       { id: 'bridge',

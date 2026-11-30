@@ -21,5 +21,5 @@ with sync_playwright() as p:
       print(d, n, json.dumps(pg.evaluate(FIT))); pg.screenshot(path=f'{shots}/rate-{d}-{n}.png')
     snap('s1-predict'); pg.click('.strip [data-chip]:nth-of-type(2)'); snap('s1'); drag(pg, 35); snap('s1-done'); pg.click('.strip [data-a=next]')
     pg.click('[data-chip="About 20%"]'); snap('s2'); drag(pg, 19); snap('s2-done'); pg.click('.strip [data-a=next]')
-    pg.click('[data-chip="Yes"]'); snap('s3'); drag(pg, 40); snap('free')
+    pg.click('[data-chip="Yes"]'); snap('s3'); snap("s3-setup"); drag(pg, 45); snap("s3-go"); drag(pg, 25); drag(pg, 10); drag(pg, 0); snap("free")
   print('errors', errs); b.close()

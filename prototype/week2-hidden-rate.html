@@ -117,7 +117,7 @@
       <p class="mean" id="predicted"><span class="lbl">Your model's treatment mean</span><span class="num" id="pred-num"></span><span class="unit">yeses per person · moves with the slider</span></p>
     </div>
     <div id="legend" class="card piece"></div>
-    <p id="sizes">Survey: 457 people got the control list, 467 the treatment list.</p>
+    <p id="sizes">Survey: 457 people got the control list (mean 1.768), 467 the treatment list.</p>
     <div id="gap" class="card piece"></div>
     <div popover id="tip-gap" class="info-pop"></div>
     <div popover id="tip-legend" class="info-pop"></div>
@@ -234,14 +234,14 @@
         text: () => "Drag the slider until your model's mean is as close as you can get to the target.",
         target: 'rate-ctl', highlight: ['rate-ctl', 'means'],
         done: e => e.type === 'rate' && close(),
-        notice: () => 'At 18% or 19%, the means agree to within 0.005. That rate is our estimate from this survey.' },
+        notice: () => 'At 18% or 19%, the two means agree to within 0.005. That rate fits our model best.' },
       { id: 'gap',
-        setups: [[() => S.rate < 40, 'rate-ctl', 'First, drag the slider below 40%.']],
+        setups: [[() => S.rate >= 40, 'rate-ctl', 'First, drag the slider up to 40% or more.']],
         predict: { q: () => 'Is the average gap smallest near the same rate?', choices: () => ['Yes', 'No'], answer: () => 'Yes' },
-        text: () => 'Drag the slider up to 40% and watch the average gap.',
+        text: () => 'Now drag the slider slowly down to 0% and watch the average gap.',
         target: 'rate-ctl', highlight: ['rate-ctl', 'chart', 'gap'],
-        done: e => e.type === 'rate' && e.was < 40 && S.rate >= 40,
-        notice: () => 'The gap grows from about 1.7 to over 3 points. The rate that matches the means also fits the bars best.' },
+        done: e => { if (e.type !== 'rate') return false; if (e.was >= 40) Gd.armed = true; return Gd.armed && S.rate <= 5; },
+        notice: () => 'The gap fell, bottomed out near 18%, then rose again. Matching the means also fits the bars best.' },
     ],
     open: 'Can any rate bring the average gap down to 0? Why not?',
   };
@@ -261,7 +261,7 @@
     lab.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     show(0);
   }
-  function show(n) { Gd.i = n; lab.classList.add('guided'); paint(); }
+  function show(n) { Gd.i = n; Gd.armed = false; lab.classList.add('guided'); paint(); }
   function paint() {
     const st = SCRIPT.steps[Gd.i], d = Gd.done[Gd.i];
     q('.free').hidden = true;

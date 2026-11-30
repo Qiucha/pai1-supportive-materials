@@ -29,6 +29,8 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.match(await page.locator('.why-sample h2').innerText(), /^Why would we want a model to choose less likely tokens\?$/);
   assert.equal(await page.locator('.why-sample li').count(), 4);
   assert.equal(await page.locator('.interactive-stack + .why-sample + .math').count(), 1, 'the section sits between the lantern lab and the math');
+  const shown = await page.evaluate(() => ['.interactive-stack', '.why-sample', '.math', '.unlock'].map(s => document.querySelector(s).getBoundingClientRect().top));
+  assert.ok(shown[0] < shown[1] && shown[1] < shown[2] && shown[2] < shown[3], 'the section shows between the lantern lab and the math, above the footer');
   await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
   assert.equal(await page.locator('.katex-error').count(), 0, 'every formula renders');
   const firstScreen = await page.locator('.context, .hook, .model').allInnerTexts();

@@ -99,7 +99,7 @@ const noWebGL = () => {
   await clickMap(page, lab, [10, 10]);
   assert.match(await text('.g-text'), /^On the terrain we climbed height/);
   await clickMap(page, lab, [-17, -14]);
-  assert.equal(await text('.g-text'), 'You said A ring ✓. This close, the model expects almost all 50 packets, but Tower A got 16. Too near scores low. The best spots lie on the dashed ring, which runs off the map.');
+  assert.equal(await text('.g-text'), 'You said A ring ✓. This close, the model expects almost all 50 packets, but Tower A got 16. Too near gives a low log-likelihood. The best spots lie on the dashed ring, which runs off the map.');
   assert.equal((await state(page)).trail.length, 1);
   await fit(page, lab); await snapshot('phone-step1-done');
 
@@ -157,7 +157,7 @@ const noWebGL = () => {
   assert.equal(await page.locator('#phone-status').innerText(), 'Stopped: almost flat. Maybe not the highest peak. Guess (4.04, 2.01).');
   await fit(page, lab); await snapshot('phone-explore');
   await lab.locator('#reveal-phone').click();
-  assert.equal(await text('#stop-line'), 'Phone (4, 2) · guess is 0.05 away'); // live: (4.044, 2.010) after the guide's α = 5 step
+  assert.equal(await text('#stop-line'), 'Phone (4, 2) · guess is about 0.05 away'); // live: (4.044, 2.010) after the guide's α = 5 step
   await fit(page, lab); await snapshot('phone-revealed');
 
   // Explore freely: limit, Stop, preview, In a line (B gets 50 of 50 and has no ring), random counts.

@@ -1069,7 +1069,7 @@
   function stopText() {
     if (P.shown) {
       const p = cur();
-      return 'Phone (4, 2) · guess is ' + num(Math.hypot(p[0] - PHONE[0], p[1] - PHONE[1])) + ' away';
+      return 'Phone (4, 2) · guess is about ' + num(Math.hypot(p[0] - PHONE[0], p[1] - PHONE[1])) + ' away';
     }
     return STOP_TEXT[P.reason];
   }
@@ -1304,7 +1304,7 @@
         text: 'On the terrain we climbed height. Here we climb the log-likelihood. Click beside Tower A.',
         target: 'candidate-map', focus: 'start-form', highlight: ['candidate-map', 'rates'],
         done: e => e.type === 'start' && e.near,
-        notice: 'This close, the model expects almost all 50 packets, but Tower A got 16. Too near scores low. The best spots lie on the dashed ring, which runs off the map.'
+        notice: 'This close, the model expects almost all 50 packets, but Tower A got 16. Too near gives a low log-likelihood. The best spots lie on the dashed ring, which runs off the map.'
       },
       {
         text: 'Turn on Tower B, then Tower C. Watch the rings on the map and the peak in the 3D view.',

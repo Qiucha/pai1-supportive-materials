@@ -287,7 +287,6 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
     "math"
     "check"
     "deeper"
-    "pointer"
     "unlock";
   gap: 1.5rem;
   max-inline-size: 47rem;
@@ -364,11 +363,6 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
   border-radius: 0 0.45rem 0.45rem 0;
 }
 .deeper { grid-area: deeper; }
-.pointer {
-  grid-area: pointer;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
 .unlock {
   grid-area: unlock;
   border-block-start: 1px solid var(--line);
@@ -387,7 +381,6 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
   font-weight: 650;
   list-style-position: outside;
 }
-.pointer summary { color: inherit; font-weight: 600; }
 
 .disclosure-body {
   margin-block-start: 0.75rem;
@@ -558,7 +551,6 @@ table.data-table td.num, table.data-table th.num {
       "model interactive"
       "math interactive"
       "check deeper"
-      "check pointer"
       "unlock unlock";
     align-items: start;
     column-gap: clamp(1.25rem, 3vw, 2.5rem);

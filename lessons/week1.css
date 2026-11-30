@@ -62,3 +62,9 @@
   #faces .diagram { order: -1; flex: none; inline-size: 100%; aspect-ratio: 480 / 410; }
   #faces .toolbar { border-block: 1px solid var(--line); }
 }
+
+/* Give the "why sample" section a place between the lantern lab and the math. */
+.lesson.one-screen {
+  grid-template-areas: "context" "hook" "model" "interactive" "why" "math" "check" "deeper" "unlock";
+}
+.why-sample { grid-area: why; }

@@ -1,0 +1,205 @@
+/* PROTOTYPE (ticket #20): Week 4 boat lab in layout C with its draft guide script. Never merged. */
+(function () {
+  'use strict';
+  var boats = [
+    {name: 'Open sailboat', x: .90, y: 0, label: true},
+    {name: 'Sailboat with a cabin', x: .55, y: .65, label: true},
+    {name: 'Cabin motorboat', x: .10, y: .90, label: false},
+    {name: 'Motorboat with a tall antenna', x: .60, y: .95, label: false},
+    {name: 'Boat 5', x: .82, y: .10, label: true},
+    {name: 'Boat 6', x: .72, y: .43, label: true},
+    {name: 'Boat 7', x: .40, y: .55, label: true},
+    {name: 'Boat 8', x: .23, y: .76, label: true},
+    {name: 'Boat 9', x: .08, y: .30, label: false},
+    {name: 'Boat 10', x: .32, y: .18, label: false},
+    {name: 'Boat 11', x: .74, y: .35, label: false},
+    {name: 'Boat 12', x: .48, y: .66, label: false}
+  ];
+  var START = [3, -2, -.5], START_BOAT = 1;
+  var selected = START_BOAT;
+  function el(id) { return document.getElementById(id); }
+  function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+  function score(boat, w) { return w[0] * boat.x + w[1] * boat.y + w[2]; }
+  function probability(boat, w) { return sigmoid(score(boat, w)); }
+  function label(yes) { return yes ? 'Sailboat' : 'Not a sailboat'; }
+  function prediction(boat, w) { return label(score(boat, w) >= 0); }
+  function signed(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2); }
+  function signedOutput(id, n) { el(id).textContent = signed(n); el(id).className = n > 0 ? 'positive' : n < 0 ? 'negative' : 'neutral'; }
+  function weights() { return ['w1', 'w2', 'bias'].map(function (id) { return Number(el(id).value); }); }
+  function matches(w) { return boats.filter(function (b) { return (score(b, w) >= 0) === b.label; }).length; }
+
+  function silhouette(index) {
+    var shape = '<path d="M12 76 L149 76 L131 94 L32 94 Z" fill="currentColor"/>';
+    if (index === 0) shape += '<path d="M77 12 V76 M71 18 L38 67 H71 Z M83 29 L112 67 H83 Z" fill="currentColor" stroke="currentColor" stroke-width="3"/>';
+    if (index === 1) {
+      shape += '<path d="M77 29 V76 M71 34 L47 67 H71 Z M83 43 L104 67 H83 Z" fill="currentColor" stroke="currentColor" stroke-width="3"/>';
+      shape += '<path d="M96 55 H127 L140 73 H96 Z" fill="currentColor"/><path d="M104 59 H123 L130 67 H104 Z" fill="var(--card)"/>';
+    }
+    if (index > 1) shape += '<path d="M76 42 H124 L144 73 H76 Z" fill="currentColor"/><path d="M84 48 H119 L129 62 H84 Z" fill="var(--card)"/>';
+    if (index === 2) shape += '<path d="M115 55 V44" stroke="currentColor" stroke-width="3"/>';
+    if (index === 3) shape += '<path d="M112 55 V12 M108 18 H116" stroke="currentColor" stroke-width="3"/>';
+    return '<svg viewBox="0 0 160 110" aria-hidden="true">' + shape + '</svg>';
+  }
+  el('hook-boats').innerHTML = [0, 2, 1].map(function (i) {
+    return '<figure>' + silhouette(i).replace('aria-hidden="true"', 'role="img" aria-label="' + boats[i].name + ' silhouette"') + '<figcaption>' + boats[i].name + '</figcaption></figure>';
+  }).join('');
+  el('boat-options').innerHTML = boats.slice(0, 4).map(function (boat, i) {
+    return '<label class="boat-card">' + silhouette(i) + '<input type="radio" name="boat" value="' + i + '"' + (i === selected ? ' checked' : '') + '><span>' + boat.name + '</span></label>';
+  }).join('');
+
+  // Clip the unit square by the score half-plane. This handles vertical lines too.
+  function region(w, positive) {
+    var square = [[0, 0], [1, 0], [1, 1], [0, 1]], points = [];
+    function value(p) { return (w[0] * p[0] + w[1] * p[1] + w[2]) * (positive ? 1 : -1); }
+    square.forEach(function (a, i) {
+      var b = square[(i + 1) % 4], va = value(a), vb = value(b);
+      if (va >= 0) points.push(a);
+      if ((va < 0 && vb > 0) || (va > 0 && vb < 0)) { var t = va / (va - vb); points.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+    });
+    return points;
+  }
+  function plot(id, w, compare) {
+    var svg = el(id), tokens = PAI.getTokens(), ns = 'http://www.w3.org/2000/svg';
+    svg.querySelectorAll('g').forEach(function (g) { g.remove(); });
+    var group = document.createElementNS(ns, 'g');
+    svg.appendChild(group);
+    function node(tag, attrs, text) {
+      var n = document.createElementNS(ns, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text !== undefined) n.textContent = text;
+      group.appendChild(n); return n;
+    }
+    function X(x) { return 54 + 340 * x; }
+    function Y(y) { return 365 - 320 * y; }
+    function area(points) { return Math.abs(points.reduce(function (s, a, i) { var b = points[(i + 1) % points.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
+    node('rect', {x:54, y:45, width:340, height:320, fill:tokens.card, stroke:tokens.line});
+    [true, false].forEach(function (yes) {
+      var points = region(w, yes);
+      if (area(points) < 1e-10 || (!yes && w.every(function (v) { return v === 0; }))) return;
+      node('polygon', {points:points.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' '), fill:yes ? tokens.positive : tokens.negative, opacity:.12});
+      var c = points.reduce(function (a, p) { return [a[0] + p[0] / points.length, a[1] + p[1] / points.length]; }, [0, 0]);
+      node('text', {x:X(c[0]), y:Y(c[1]), fill:tokens.ink, 'font-size':11, 'text-anchor':'middle', 'paint-order':'stroke', stroke:tokens.card, 'stroke-width':3}, yes ? 'Predict sailboat' : 'Predict not a sailboat');
+    });
+    [0, .25, .5, .75, 1].forEach(function (t) {
+      node('line', {x1:X(t), x2:X(t), y1:45, y2:365, stroke:tokens.line, 'stroke-opacity':.5});
+      node('line', {x1:54, x2:394, y1:Y(t), y2:Y(t), stroke:tokens.line, 'stroke-opacity':.5});
+      node('text', {x:X(t), y:385, fill:tokens.muted, 'text-anchor':'middle', 'font-size':12}, t);
+      node('text', {x:44, y:Y(t) + 4, fill:tokens.muted, 'text-anchor':'end', 'font-size':12}, t);
+    });
+    function boundary(v, dashed) {
+      if (v[0] === 0 && v[1] === 0) return;
+      var pts = region(v, true).filter(function (p) { return Math.abs(v[0] * p[0] + v[1] * p[1] + v[2]) < 1e-9; });
+      if (pts.length < 2) return;
+      node('line', {x1:X(pts[0][0]), y1:Y(pts[0][1]), x2:X(pts[pts.length - 1][0]), y2:Y(pts[pts.length - 1][1]), stroke:tokens.ink, 'stroke-width':2.5, 'stroke-dasharray':dashed ? '7 5' : ''});
+    }
+    boundary(w, false);
+    if (compare) boundary(compare, true);
+    boats.forEach(function (boat, i) {
+      var x = X(boat.x), y = Y(boat.y), attrs = {fill:tokens.card, stroke:tokens.ink, 'stroke-width':2};
+      if (boat.label) node('circle', Object.assign({cx:x, cy:y, r:5}, attrs));
+      else node('rect', Object.assign({x:x - 5, y:y - 5, width:10, height:10}, attrs));
+      if (i === selected && !compare) node('circle', {cx:x, cy:y, r:10, fill:'none', stroke:tokens.accent, 'stroke-width':3});
+      node('text', {x:x + 8, y:y - 8, fill:tokens.ink, 'font-size':12, 'paint-order':'stroke', stroke:tokens.card, 'stroke-width':3}, i + 1);
+    });
+    node('text', {x:224, y:414, fill:tokens.ink, 'text-anchor':'middle', 'font-size':13}, 'Mast prominence →');
+    node('text', {x:224, y:28, fill:tokens.ink, 'text-anchor':'middle', 'font-size':13}, 'Cabin prominence ↑');
+  }
+
+  var sayTimer = 0;
+  function statusText(w) {
+    var b = boats[selected], z = score(b, w);
+    return b.name + ': z ' + signed(z) + ', p ' + sigmoid(z).toFixed(3) + ', ' + label(z >= 0).toLowerCase() + '. Matches ' + matches(w) + ' of 12.';
+  }
+  function update(announce) {
+    var w = weights(), boat = boats[selected], z = score(boat, w), p = sigmoid(z);
+    ['w1-value', 'w2-value', 'bias-value'].forEach(function (id, i) { signedOutput(id, w[i]); });
+    el('selected-name').textContent = boat.name;
+    el('selected-ratings').textContent = 'Mast ' + boat.x.toFixed(2) + ' · Cabin ' + boat.y.toFixed(2) + ' · Known label: ' + label(boat.label).toLowerCase();
+    signedOutput('mast-term', w[0] * boat.x);
+    signedOutput('cabin-term', w[1] * boat.y);
+    signedOutput('bias-term', w[2]);
+    el('score').textContent = signed(z);
+    el('probability').textContent = p.toFixed(3);
+    el('prob-marker').textContent = '▼ ' + p.toFixed(3);
+    el('prob-marker').style.left = Math.min(92, Math.max(8, p * 100)) + '%';
+    el('prediction').textContent = 'Prediction: ' + prediction(boat, w).toLowerCase() + (((z >= 0) === boat.label) ? ' ✓ matches its label' : ' ✗ not its label');
+    el('matches-text').innerHTML = 'Matches the known label: <span class="num">' + matches(w) + ' of 12</span> boats';
+    el('boat-results').innerHTML = boats.map(function (b, i) {
+      return '<tr><th scope="row">' + (i + 1) + '. ' + b.name + '</th><td>' + label(b.label) + '</td><td>' + b.x.toFixed(2) + '</td><td>' + b.y.toFixed(2) + '</td><td>' + probability(b, w).toFixed(3) + '</td><td>' + prediction(b, w) + '</td></tr>';
+    }).join('');
+    plot('feature-plot', w);
+    if (announce) { window.clearTimeout(sayTimer); sayTimer = window.setTimeout(function () { el('status').textContent = statusText(weights()); }, 400); }
+  }
+
+  // ---------- Guide (draft script, ticket #20) ----------
+  var stepStart = {};          // values when the current step showed
+  var SCRIPT = {
+    steps: [
+      { enter: function () { stepStart.w2 = Number(el('w2').value); },
+        setup: function () { return selected === 0; }, setupTarget: 'boats', setupText: 'First, choose the Open sailboat.',
+        predict: { q: "Drag the cabin weight. Does the Open sailboat's probability move?", choices: ['Yes', 'No'], answer: 'No' },
+        text: "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribution and probability.",
+        target: 'w2-ctl', highlight: ['w2-ctl', 'card'],
+        done: function (e) { return e.type === 'w2' && selected === 0 && Number(el('w2').value) !== stepStart.w2; },
+        notice: 'Its cabin rating is 0, so its cabin contribution stays 0 whatever the weight.' },
+      { enter: function () { stepStart.side = score(boats[1], weights()) >= 0; },
+        setup: function () { return selected === 1; }, setupTarget: 'boats', setupText: 'First, choose the Sailboat with a cabin.',
+        predict: { q: 'Its prediction flips when its score z reaches what?', choices: ['0', '0.5'], answer: '0' },
+        text: 'Drag any slider until the Sailboat with a cabin changes prediction. Watch z, p and its ring on the plot.',
+        target: 'w1-ctl', highlight: ['w1-ctl', 'w2-ctl', 'bias-ctl', 'card', 'feature-plot'],
+        // Count a flip only from the moment this boat is chosen in this step.
+        done: function (e) {
+          var side = score(boats[1], weights()) >= 0;
+          if (e.type === 'boat' || e.type === 'reset') { stepStart.side = side; return false; }
+          return selected === 1 && side !== stepStart.side;
+        },
+        notice: 'It flipped as z crossed 0. Then p crossed 0.5 and the boat crossed the line.' },
+      { enter: function () { stepStart.b = Number(el('bias').value); },
+        predict: { q: 'Drag the bias. Does the line tilt or slide?', choices: ['Tilt', 'Slide'], answer: 'Slide' },
+        text: 'Drag the bias b by 1 or more and watch the line on the plot and the matches count.',
+        target: 'bias-ctl', highlight: ['bias-ctl', 'feature-plot', 'matches'],
+        done: function (e) { return e.type === 'bias' && Math.abs(Number(el('bias').value) - stepStart.b) >= 0.95; },
+        notice: 'The line slid without turning. Every probability moved the same way, but only boats crossing the line changed prediction.' }
+    ],
+    open: 'Can any setting get all 12 boats right? Watch the matches count.'
+  };
+  function resetLab() {
+    ['w1', 'w2', 'bias'].forEach(function (id, i) { el(id).value = START[i]; });
+    selected = START_BOAT;
+    document.querySelector('input[name="boat"][value="' + START_BOAT + '"]').checked = true;
+    update(false);
+    el('status').textContent = statusText(START);
+  }
+  var Gd = PAI.guide({ lab: el('boat'), id: 'w4-boat', script: SCRIPT, reset: resetLab });
+
+  document.querySelectorAll('input[name="boat"]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      selected = Number(input.value); update(true);
+      Gd.event({ type: 'boat' });
+    });
+  });
+  ['w1', 'w2', 'bias'].forEach(function (id) { el(id).addEventListener('input', function () { update(true); Gd.event({ type: id }); }); });
+  el('reset').addEventListener('click', function () { resetLab(); Gd.event({ type: 'reset' }); });
+
+  // ---------- Fixed pieces and the checks (unchanged from the live lesson) ----------
+  document.querySelectorAll('#boat .tx').forEach(function (s) { if (window.katex) window.katex.render(s.dataset.tex, s, { throwOnError: false }); });
+  function buildReveals() {
+    el('weight-reveal').innerHTML = [1, 0].map(function (i) {
+      var b = boats[i];
+      return '<h3>' + b.name + '</h3><p>Before: mast ' + signed(3 * b.x) + ', cabin ' + signed(-2 * b.y) + ', bias -0.50. Score ' + signed(score(b, START)) + '. Probability ' + probability(b, START).toFixed(3) + '.</p><p>After: mast ' + signed(3 * b.x) + ', cabin ' + signed(-3 * b.y) + ', bias -0.50. Score ' + signed(score(b, [3, -3, -.5])) + '. Probability ' + probability(b, [3, -3, -.5]).toFixed(3) + '.</p>';
+    }).join('');
+    var flips = [];
+    el('bias-reveal').innerHTML = boats.map(function (b) {
+      var changed = prediction(b, START) !== prediction(b, [3, -2, 0]);
+      if (changed) flips.push(b.name);
+      return '<tr><th scope="row">' + b.name + '</th><td>' + probability(b, START).toFixed(3) + '</td><td>' + probability(b, [3, -2, 0]).toFixed(3) + '</td><td>' + prediction(b, START) + '</td><td>' + prediction(b, [3, -2, 0]) + '</td><td>' + (changed ? 'Changed' : 'Unchanged') + '</td></tr>';
+    }).join('');
+    el('flip-list').textContent = 'These boats change from not a sailboat to sailboat: ' + flips.join(', ') + '.';
+    var p1 = probability(boats[0], START), p2 = 1 - probability(boats[2], START), lp1 = Math.log(p1), lp2 = Math.log(p2), avg = (lp1 + lp2) / 2;
+    el('likelihood-example').innerHTML = '<p>Using these two boats, the average of the natural logs is (' + lp1.toFixed(4) + ' &minus; ' + Math.abs(lp2).toFixed(4) + ') / 2 = ' + avg.toFixed(4) + '. Its exponential is ' + Math.exp(avg).toFixed(4) + ', the square root of the product of their known-label probabilities.</p>';
+    plot('bias-plot', START, [3, -2, 0]);
+  }
+  buildReveals();
+  resetLab();
+  PAI.onAppearanceChange(function () { update(false); buildReveals(); });
+})();

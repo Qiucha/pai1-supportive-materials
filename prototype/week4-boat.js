@@ -162,7 +162,7 @@
         text: "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribution and probability.",
         target: 'w2-ctl', highlight: ['w2-ctl', 'card', 'feature-plot'],
         done: function (e) { return e.type === 'w2' && selected === 0 && Number(el('w2').value) !== stepStart.w2; },
-        notice: 'Cabin rating 0 keeps its score fixed. The line turns about a bottom-edge point, so it never changes side.' },
+        notice: 'Cabin rating 0 keeps the Open sailboat\'s score fixed. The line turns about a bottom-edge point, never crossing the boat.' },
       // Setup: the start settings with the Sailboat with a cabin (press Reset). Once met it stays met for the step.
       { enter: function () { stepStart.armed = false; },
         setup: function () { if (selected !== 1) stepStart.armed = false; if (atStart()) stepStart.armed = true; return stepStart.armed; },

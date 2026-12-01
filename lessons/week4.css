@@ -1,0 +1,63 @@
+/* Week 4 boat lab views and fixed readouts (spec #20); layout and guide are shared (shared/lab.css, shared/guide.js). */
+
+/* ---------- Reading, checks and Going deeper ---------- */
+.hook-boats { display:flex; flex-wrap:wrap; gap:1rem; margin-block-start:1rem; }
+.hook-boats figure { flex:1 1 150px; margin:0; max-width:240px; }
+.hook-boats svg { width:100%; height:95px; color:var(--ink); }
+.hook-boats figcaption { font-size:.85rem; }
+.table-scroll { overflow-x:auto; max-width:100%; min-width:0; }
+.data-table { min-width:400px; }
+.boat-table { margin-block:.6rem; }
+figure.bias { margin:0; }
+.bias img { width:100%; height:auto; background:white; border-radius:.3rem; }
+figcaption { font-size:.85rem; color:var(--muted); }
+.check details { margin-block:.6rem 1rem; }
+.check .disclosure-body { font-size:.93rem; }
+.check h3 { margin-top:1rem; }
+#bias-plot { width:100%; max-width:26rem; height:auto; display:block; margin-inline:auto; }
+.bridge { font:1rem/1.6 var(--serif); }
+
+/* ---------- Stage: the plot, with the slider dock in its right gutter next to the side column ---------- */
+#boat .stage { display:flex; gap:.4rem; padding:.3rem; }
+#boat .plot { position:relative; flex:1 1 auto; min-inline-size:0; }
+#feature-plot { display:block; inline-size:100%; block-size:100%; }
+#boat .plot-info { position:absolute; top:.2rem; right:.2rem; }
+#boat .dock { flex:0 0 12.2rem; display:flex; flex-direction:column; gap:.55rem; padding:.45rem .55rem; border-inline-start:1px solid var(--line); justify-content:center; }
+#boat .slider-row { display:grid; grid-template-columns:1fr auto; gap:.15rem .3rem; padding:.2rem .3rem; }
+#boat .slider-row label { font-weight:600; white-space:nowrap; font-size:.8rem; }
+#boat .slider-row output { font:700 .95rem var(--mono); }
+#boat .slider-row input { grid-column:1/-1; inline-size:100%; margin:0; accent-color:var(--accent); }
+#boat #reset { align-self:flex-start; }
+#boat .weight-legend { display:flex; flex-wrap:wrap; gap:.15rem .6rem; font-size:.75rem; padding:.15rem .3rem; }
+
+/* ---------- Side column: fixed heights so nothing moves while the sliders are dragged ---------- */
+#boats { margin:0; padding:0; border:0; }
+#boat-options { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; }
+.boat-card { position:relative; display:flex; align-items:center; gap:.3rem; block-size:3.3rem; padding:.2rem .35rem; border:1px solid var(--line); border-radius:.4rem; background:var(--card); font-size:.74rem; line-height:1.2; cursor:pointer; }
+.boat-card:has(:checked) { outline:2px solid var(--accent); outline-offset:1px; }
+.boat-card:has(:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
+.boat-card svg { flex:0 0 3.2rem; block-size:2.3rem; color:var(--ink); }
+.boat-card input { position:absolute; opacity:0; pointer-events:none; }
+#card { margin:0; padding:.45rem .6rem; }
+#card .card-h { display:flex; justify-content:space-between; align-items:center; block-size:1.6rem; }
+#card p { margin:0; }
+#selected-ratings { font-size:.76rem; line-height:1.3; block-size:1.3em; }
+.calculation { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; margin-block:.35rem; }
+.term { border:1px solid var(--line); padding:.25rem .2rem; text-align:center; border-radius:.3rem; font-size:.74rem; }
+.term strong { display:block; font:600 1.05rem var(--mono); }
+.zp { font-size:.84rem; }
+.zp output { font:700 .95rem var(--mono); }
+#sigmoid { display:block; inline-size:100%; block-size:96px; margin-block:.2rem; }
+#prediction { font-weight:700; line-height:1.4; block-size:1.4em; }
+#matches { margin:0; padding:.35rem .6rem; display:flex; justify-content:space-between; align-items:center; block-size:2.3rem; font-size:.86rem; }
+#matches .num { font-weight:700; font-variant-numeric:tabular-nums; }
+#status { margin:0; font-size:.76rem; line-height:1.35; block-size:2.7em; color:var(--muted); } /* fixed 2 lines */
+#boat .side .info { flex:none; }
+
+/* Narrow (below 64rem, #41): the plot keeps its 440:430 shape, the slider dock sits in a row right below it, then the side column. */
+@media (max-width: 63.99rem) {
+  #boat .stage { flex-direction:column; flex-wrap:nowrap; }
+  #boat .plot { flex:none; inline-size:100%; aspect-ratio:440 / 430; }
+  #boat .dock { flex:none; flex-direction:row; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; border-inline-start:0; border-block-start:1px solid var(--line); }
+  #boat .slider-row { flex:1 1 11rem; }
+}

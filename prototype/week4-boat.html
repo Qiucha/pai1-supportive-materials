@@ -29,7 +29,7 @@
       <div id="w1-ctl" class="piece slider-row"><label for="w1">Mast weight <span class="tx" data-tex="w_1">w1</span></label><output id="w1-value" for="w1"></output><input id="w1" type="range" min="-5" max="5" step="0.1" value="3"></div>
       <div id="w2-ctl" class="piece slider-row"><label for="w2">Cabin weight <span class="tx" data-tex="w_2">w2</span></label><output id="w2-value" for="w2"></output><input id="w2" type="range" min="-5" max="5" step="0.1" value="-2"></div>
       <div id="bias-ctl" class="piece slider-row"><label for="bias">Bias <span class="tx" data-tex="b">b</span></label><output id="bias-value" for="bias"></output><input id="bias" type="range" min="-5" max="5" step="0.1" value="-0.5"></div>
-      <button id="reset" type="button">Reset</button>
+      <button id="reset" class="piece" type="button">Reset</button>
       <div id="legend" class="piece weight-legend"><span class="weight-legend-item positive"><span class="swatch" aria-hidden="true"></span>+ Positive</span><span class="weight-legend-item negative"><span class="swatch" aria-hidden="true"></span>&minus; Negative</span><span class="weight-legend-item neutral"><span class="swatch" aria-hidden="true"></span>0 Zero</span></div>
     </div>
   </div>
@@ -38,11 +38,11 @@
     <fieldset id="boats" class="piece"><legend class="sr-only">Choose a boat</legend><div id="boat-options"></div></fieldset>
     <div id="card" class="card piece">
       <div class="card-h"><strong id="selected-name"></strong><button type="button" class="info" popovertarget="tip-card" aria-label="About the calculation">i</button></div>
-      <div popover id="tip-card" class="info-pop">The known labels and ratings stay fixed; the weights and bias change the predictions. Each contribution is a weight times its rating. The score z adds them to the bias, and the sigmoid turns z into the probability p. A boat is called a sailboat when p ≥ 0.5.</div>
+      <div popover id="tip-card" class="info-pop">The known labels and ratings stay fixed; the weights and bias change the predictions. Each contribution is a weight times its rating. The score z adds them to the bias, and the sigmoid curve turns z into the probability p: the dot sits at your boat's z. A boat is called a sailboat when p ≥ 0.5, which is exactly when z ≥ 0.</div>
       <p id="selected-ratings" class="muted"></p>
       <div class="calculation"><div class="term">Mast<strong id="mast-term"></strong></div><div class="term">Cabin<strong id="cabin-term"></strong></div><div class="term">Bias<strong id="bias-term"></strong></div></div>
       <p class="zp">Score <span class="tx" data-tex="z">z</span> = <output id="score"></output> &nbsp;·&nbsp; Probability <span class="tx" data-tex="p">p</span> = <output id="probability"></output></p>
-      <div class="probability" aria-hidden="true"><span class="threshold"></span><span id="prob-marker"></span></div>
+      <svg id="sigmoid" viewBox="0 0 300 96" aria-hidden="true"></svg>
       <p class="result" id="prediction"></p>
     </div>
     <div id="matches" class="card piece"><span id="matches-text"></span><button type="button" class="info" popovertarget="tip-matches" aria-label="About the matches">i</button>

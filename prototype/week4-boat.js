@@ -105,6 +105,28 @@
     node('text', {x:224, y:28, fill:tokens.ink, 'text-anchor':'middle', 'font-size':13}, 'Cabin prominence ↑');
   }
 
+  // The sigmoid curve from score z to probability p, with the chosen boat as a dot (z clamped to the drawn range).
+  function drawSigmoid(z, p) {
+    var t = PAI.getTokens(), L = 30, R = 292, T = 6, B = 74, Z = 8;
+    function X(v) { return L + (Math.max(-Z, Math.min(Z, v)) + Z) / (2 * Z) * (R - L); }
+    function Y(v) { return B - v * (B - T); }
+    var d = '';
+    for (var k = 0; k <= 80; k++) { var v = -Z + 2 * Z * k / 80; d += (k ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(sigmoid(v)).toFixed(1); }
+    var s = '<path d="M' + L + ' ' + B + 'H' + R + '" stroke="' + t.line + '"/>' +
+      '<path d="M' + X(0) + ' ' + T + 'V' + B + '" stroke="' + t.muted + '" stroke-dasharray="3 3"/>' +
+      '<path d="M' + L + ' ' + Y(.5) + 'H' + R + '" stroke="' + t.muted + '" stroke-dasharray="3 3"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + t.ink + '" stroke-width="2"/>' +
+      '<text x="' + (L - 4) + '" y="' + (Y(1) + 4) + '" text-anchor="end" font-size="10" fill="' + t.muted + '">1</text>' +
+      '<text x="' + (L - 4) + '" y="' + (Y(.5) + 4) + '" text-anchor="end" font-size="10" fill="' + t.muted + '">0.5</text>' +
+      '<text x="' + (L - 4) + '" y="' + (Y(0) + 4) + '" text-anchor="end" font-size="10" fill="' + t.muted + '">0</text>' +
+      '<text x="' + X(0) + '" y="' + (B + 12) + '" text-anchor="middle" font-size="10" fill="' + t.muted + '">z = 0</text>' +
+      '<text x="' + R + '" y="' + (B + 12) + '" text-anchor="end" font-size="10" fill="' + t.muted + '">score z →</text>' +
+      '<text x="' + L + '" y="' + (B + 12) + '" font-size="10" fill="' + t.muted + '">−8</text>' +
+      '<path d="M' + X(z) + ' ' + B + 'V' + Y(p) + 'H' + L + '" fill="none" stroke="' + t.accent + '" stroke-width="1.2" stroke-opacity=".7"/>' +
+      '<circle cx="' + X(z) + '" cy="' + Y(p) + '" r="5.5" fill="' + t.accent + '" stroke="' + t.card + '" stroke-width="1.5"/>' +
+      '<text x="' + (X(z) + (z > 4 ? -9 : 9)) + '" y="' + (Y(p) + (p > .5 ? 14 : -7)) + '" text-anchor="' + (z > 4 ? 'end' : 'start') + '" font-size="11" font-weight="700" fill="' + t.accent + '">p = ' + p.toFixed(3) + '</text>';
+    el('sigmoid').innerHTML = s;
+  }
   var sayTimer = 0;
   function statusText(w) {
     var b = boats[selected], z = score(b, w);
@@ -120,8 +142,7 @@
     signedOutput('bias-term', w[2]);
     el('score').textContent = signed(z);
     el('probability').textContent = p.toFixed(3);
-    el('prob-marker').textContent = '▼ ' + p.toFixed(3);
-    el('prob-marker').style.left = Math.min(92, Math.max(8, p * 100)) + '%';
+    drawSigmoid(z, p);
     el('prediction').textContent = 'Prediction: ' + prediction(boat, w).toLowerCase() + (((z >= 0) === boat.label) ? ' ✓ matches its label' : ' ✗ not its label');
     el('matches-text').innerHTML = 'Matches the known label: <span class="num">' + matches(w) + ' of 12</span> boats';
     el('boat-results').innerHTML = boats.map(function (b, i) {
@@ -139,21 +160,18 @@
         setup: function () { return selected === 0; }, setupTarget: 'boats', setupText: 'First, choose the Open sailboat.',
         predict: { q: "Drag the cabin weight. Does the Open sailboat's probability move?", choices: ['Yes', 'No'], answer: 'No' },
         text: "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribution and probability.",
-        target: 'w2-ctl', highlight: ['w2-ctl', 'card'],
+        target: 'w2-ctl', highlight: ['w2-ctl', 'card', 'feature-plot'],
         done: function (e) { return e.type === 'w2' && selected === 0 && Number(el('w2').value) !== stepStart.w2; },
-        notice: 'Its cabin rating is 0, so its cabin contribution stays 0 whatever the weight.' },
-      { enter: function () { stepStart.side = score(boats[1], weights()) >= 0; },
-        setup: function () { return selected === 1; }, setupTarget: 'boats', setupText: 'First, choose the Sailboat with a cabin.',
+        notice: 'Cabin rating 0 keeps its score fixed. The line turns about a point on the bottom edge, so it never changes side.' },
+      // Setup: the start settings with the Sailboat with a cabin (press Reset). Once met it stays met for the step.
+      { enter: function () { stepStart.armed = false; },
+        setup: function () { if (atStart()) stepStart.armed = true; return stepStart.armed; },
+        setupTarget: 'reset', setupText: 'First, press Reset to bring back the start settings and the Sailboat with a cabin.',
         predict: { q: 'Its prediction flips when its score z reaches what?', choices: ['0', '0.5'], answer: '0' },
-        text: 'Drag any slider until the Sailboat with a cabin changes prediction. Watch z, p and its ring on the plot.',
-        target: 'w1-ctl', highlight: ['w1-ctl', 'w2-ctl', 'bias-ctl', 'card', 'feature-plot'],
-        // Count a flip only from the moment this boat is chosen in this step.
-        done: function (e) {
-          var side = score(boats[1], weights()) >= 0;
-          if (e.type === 'boat' || e.type === 'reset') { stepStart.side = side; return false; }
-          return selected === 1 && side !== stepStart.side;
-        },
-        notice: 'It flipped as z crossed 0. Then p crossed 0.5 and the boat crossed the line.' },
+        text: 'It is called not a sailboat. Raise the mast weight w₁ until it is called a sailboat. Watch the dot on the curve.',
+        target: 'w1-ctl', highlight: ['w1-ctl', 'card', 'feature-plot'],
+        done: function (e) { return e.type !== 'reset' && selected === 1 && score(boats[1], weights()) >= 0; },
+        notice: 'It flipped as z crossed 0. On the curve, p crossed 0.5; on the plot, the boat crossed the line.' },
       { enter: function () { stepStart.b = Number(el('bias').value); },
         predict: { q: 'Drag the bias. Does the line tilt or slide?', choices: ['Tilt', 'Slide'], answer: 'Slide' },
         text: 'Drag the bias b by 1 or more and watch the line on the plot and the matches count.',
@@ -163,6 +181,7 @@
     ],
     open: 'Can any setting get all 12 boats right? Watch the matches count.'
   };
+  function atStart() { var w = weights(); return selected === START_BOAT && w[0] === START[0] && w[1] === START[1] && w[2] === START[2]; }
   function resetLab() {
     ['w1', 'w2', 'bias'].forEach(function (id, i) { el(id).value = START[i]; });
     selected = START_BOAT;

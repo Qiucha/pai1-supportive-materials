@@ -45,6 +45,7 @@ figcaption { font-size:.85rem; color:var(--muted); }
 .term strong { display:block; font:600 1.05rem var(--mono); }
 .zp { font-size:.84rem; }
 .zp output { font:700 .95rem var(--mono); }
+#sigmoid { display:block; inline-size:100%; block-size:96px; margin-block:.2rem; }
 .probability { position:relative; block-size:1.5rem; margin-block:.2rem 1.15rem; border-bottom:5px solid var(--line); }
 .probability::after { content:'0.5'; position:absolute; left:50%; bottom:-1.15rem; transform:translateX(-50%); font-size:.7rem; color:var(--muted); }
 .threshold { position:absolute; block-size:100%; border-left:2px dashed var(--ink); left:50%; }

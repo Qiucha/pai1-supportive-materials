@@ -14,7 +14,7 @@ figcaption { font-size:.85rem; color:var(--muted); }
 .check details { margin-block:.6rem 1rem; }
 .check .disclosure-body { font-size:.93rem; }
 .check h3 { margin-top:1rem; }
-#bias-plot { width:100%; height:auto; display:block; }
+#bias-plot { width:100%; max-width:26rem; height:auto; display:block; margin-inline:auto; }
 .bridge { font:1rem/1.6 var(--serif); }
 
 /* ---------- Stage: the plot, with the slider dock in its right gutter next to the side column ---------- */

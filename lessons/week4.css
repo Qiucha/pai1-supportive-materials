@@ -8,10 +8,34 @@
 .table-scroll { overflow-x:auto; max-width:100%; min-width:0; }
 .data-table { min-width:400px; }
 .boat-table { margin-block:.6rem; }
+/* Think-first question (same rules as Weeks 1 and 3). */
+.think-first { margin-block: .75rem; }
+.model .think-q { font-weight: 600; }
+.think-reveal { margin-block-start: .5rem; }
+.think-a { margin-block-start: .6rem; transition: filter .3s; }
+.think-a.is-hidden { filter: blur(6px); user-select: none; }
+.think-a:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .think-a { transition: none; } }
+
+/* The static bias sketch: the lab's plot with three bias lines, and two boats moving up the sigmoid. */
 figure.bias { margin:0; }
-.bias img { width:100%; height:auto; background:white; border-radius:.3rem; }
+.bias-sketch { display:block; width:100%; height:auto; font-family:inherit; }
+.bs-frame { fill:var(--card); stroke:var(--line); }
+.bs-tick { fill:var(--muted); font-size:12px; }
+.bs-axis { fill:var(--ink); font-size:13px; }
+.bs-line { stroke:var(--ink); stroke-width:2.5; }
+.bs-label { fill:var(--ink); font-size:12px; paint-order:stroke; stroke:var(--card); stroke-width:3px; }
+.bs-boat { fill:var(--card); stroke:var(--ink); stroke-width:2; }
+.bs-num { fill:var(--accent); font-size:12px; font-weight:700; }
+.bs-axisline { stroke:var(--line); }
+.bs-guide { fill:none; stroke:var(--muted); stroke-dasharray:3 3; }
+.bs-curve { fill:none; stroke:var(--ink); stroke-width:2; }
+.bs-move { fill:none; stroke:var(--accent); stroke-width:4; stroke-opacity:.45; }
+.bs-before { fill:var(--card); stroke:var(--accent); stroke-width:2; }
+.bs-after { fill:var(--accent); stroke:var(--card); stroke-width:1.5; }
 figcaption { font-size:.85rem; color:var(--muted); }
 .check details { margin-block:.6rem 1rem; }
+.check .bias-more { margin-block-start:1.5rem; }
 .check .disclosure-body { font-size:.93rem; }
 .check h3 { margin-top:1rem; }
 #bias-plot { width:100%; max-width:26rem; height:auto; display:block; margin-inline:auto; }

@@ -165,7 +165,7 @@
         notice: 'Cabin rating 0 keeps its score fixed. The line turns about a bottom-edge point, so it never changes side.' },
       // Setup: the start settings with the Sailboat with a cabin (press Reset). Once met it stays met for the step.
       { enter: function () { stepStart.armed = false; },
-        setup: function () { if (atStart()) stepStart.armed = true; return stepStart.armed && selected === 1; },
+        setup: function () { if (selected !== 1) stepStart.armed = false; if (atStart()) stepStart.armed = true; return stepStart.armed; },
         setupTarget: 'reset', setupText: 'First, press Reset to bring back the start settings and the Sailboat with a cabin.',
         predict: { q: 'The Sailboat with a cabin flips when its score z reaches what?', choices: ['0', '0.5'], answer: '0' },
         text: 'The Sailboat with a cabin is called not a sailboat. Raise the mast weight w₁ until it is called a sailboat. Watch the dot on the curve.',

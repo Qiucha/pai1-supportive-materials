@@ -54,8 +54,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await click('[data-chip="Stays 1/6"]');
   assert.equal(await lab.locator('#given-select').evaluate(e => e.classList.contains('act')), true);
   await lab.locator('#given').focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('f'); // Type-ahead to "F: even"; ArrowDown opens the popup on macOS instead of changing the value.
   assert.equal(await lab.locator('#given').inputValue(), 'even');
   assert.match(await text('#compare'), /Given F \(even\): 1 of 3 = 1\/3/);
   assert.equal(await lab.locator('.die.ruled-out').count(), 3);
@@ -81,8 +80,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await lab.locator('#tip-given').evaluate(e => e.matches(':popover-open')), false);
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true);
   await lab.locator('#event').focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('r'); // Every option starts with "Roll", so type-ahead moves to the next one.
   assert.match(await text('#relation'), /Independent: given F, E stays 1\/3/);
   assert.match(await text('.g-text'), /You said Stays 1\/3 ✓/);
   await fit(); await snapshot('faces-step2-done');
@@ -90,8 +88,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await fit(); await snapshot('faces-step3');
   await click('[data-chip="No"]');
   await lab.locator('#event').focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('r'); // Every option starts with "Roll", so type-ahead moves to the next one.
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'event');
   assert.match(await text('.g-notice'), /Sharing no faces isn't independence. Here it makes them dependent/);

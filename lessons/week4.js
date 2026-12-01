@@ -201,22 +201,29 @@
   ['w1', 'w2', 'bias'].forEach(function (id) { el(id).addEventListener('input', function () { update(true); Gd.event({ type: id }); }); });
   el('reset').addEventListener('click', function () { resetLab(); Gd.event({ type: 'reset' }); });
 
-  // ---------- KaTeX in the lab, and the checks (unchanged until the polish PR) ----------
+  // ---------- KaTeX in the lab, the blurred question, and the checks ----------
   document.querySelectorAll('#boat .tx').forEach(function (s) { if (window.katex) window.katex.render(s.dataset.tex, s, { throwOnError: false }); });
+  document.querySelector('.think-reveal').onclick = function (e) {
+    var answer = el('push-why');
+    answer.classList.remove('is-hidden'); answer.removeAttribute('aria-hidden'); answer.inert = false;
+    e.currentTarget.setAttribute('aria-expanded', 'true'); e.currentTarget.hidden = true; answer.focus();
+  };
   function buildReveals() {
     el('weight-reveal').innerHTML = [1, 0].map(function (i) {
       var b = boats[i];
-      return '<h3>' + b.name + '</h3><p>Before: mast ' + signed(3 * b.x) + ', cabin ' + signed(-2 * b.y) + ', bias -0.50. Score ' + signed(score(b, START)) + '. Probability ' + probability(b, START).toFixed(3) + '.</p><p>After: mast ' + signed(3 * b.x) + ', cabin ' + signed(-3 * b.y) + ', bias -0.50. Score ' + signed(score(b, [3, -3, -.5])) + '. Probability ' + probability(b, [3, -3, -.5]).toFixed(3) + '.</p>';
+      return '<h3>' + b.name + '</h3><p>Before: mast ' + signed(3 * b.x) + ', cabin ' + signed(-2 * b.y) + ', bias ' + signed(-.5) + '. Score ' + signed(score(b, START)) + '. Probability ' + probability(b, START).toFixed(3) + '.</p><p>After: mast ' + signed(3 * b.x) + ', cabin ' + signed(-3 * b.y) + ', bias ' + signed(-.5) + '. Score ' + signed(score(b, [3, -3, -.5])) + '. Probability ' + probability(b, [3, -3, -.5]).toFixed(3) + '.</p>';
     }).join('');
-    var flips = [];
+    var RAISED = [3, -2, 0], right = [], wrong = [];
+    function boatName(b) { var i = boats.indexOf(b) + 1; return 'Boat ' + i + (b.name === 'Boat ' + i ? '' : ' (' + b.name + ')'); }
+    function list(names) { return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]; }
     el('bias-reveal').innerHTML = boats.map(function (b) {
-      var changed = prediction(b, START) !== prediction(b, [3, -2, 0]);
-      if (changed) flips.push(b.name);
-      return '<tr><th scope="row">' + b.name + '</th><td>' + probability(b, START).toFixed(3) + '</td><td>' + probability(b, [3, -2, 0]).toFixed(3) + '</td><td>' + prediction(b, START) + '</td><td>' + prediction(b, [3, -2, 0]) + '</td><td>' + (changed ? 'Changed' : 'Unchanged') + '</td></tr>';
+      var changed = prediction(b, START) !== prediction(b, RAISED), nowRight = (score(b, RAISED) >= 0) === b.label;
+      if (changed) (nowRight ? right : wrong).push(boatName(b));
+      return '<tr><th scope="row">' + b.name + '</th><td>' + probability(b, START).toFixed(3) + '</td><td>' + probability(b, RAISED).toFixed(3) + '</td><td>' + prediction(b, START) + '</td><td>' + prediction(b, RAISED) + '</td><td>' + (changed ? (nowRight ? 'Now right' : 'Now wrong') : 'Unchanged') + '</td></tr>';
     }).join('');
-    el('flip-list').textContent = 'These boats change from not a sailboat to sailboat: ' + flips.join(', ') + '.';
+    el('flip-list').textContent = list(right) + ' are known sailboats, so they become right. ' + list(wrong) + ' is not a sailboat, so it becomes wrong. Matches go from ' + matches(START) + ' to ' + matches(RAISED) + ' of 12.';
     var p1 = probability(boats[0], START), p2 = 1 - probability(boats[2], START), lp1 = Math.log(p1), lp2 = Math.log(p2), avg = (lp1 + lp2) / 2;
-    el('likelihood-example').innerHTML = '<p>Using these two boats, the average of the natural logs is (' + lp1.toFixed(4) + ' &minus; ' + Math.abs(lp2).toFixed(4) + ') / 2 = ' + avg.toFixed(4) + '. Its exponential is ' + Math.exp(avg).toFixed(4) + ', the square root of the product of their known-label probabilities.</p>';
+    el('likelihood-example').innerHTML = '<p>The average of their two logs is (&minus;' + Math.abs(lp1).toFixed(4) + ' &minus; ' + Math.abs(lp2).toFixed(4) + ') / 2 = &minus;' + Math.abs(avg).toFixed(4) + '.</p>';
     plot('bias-plot', START, [3, -2, 0]);
   }
   buildReveals();

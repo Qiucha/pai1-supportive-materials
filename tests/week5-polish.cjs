@@ -80,7 +80,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.match(deeper, /backward pass/);
   assert.match(deeper, /vanishing gradients/);
   assert.doesNotMatch(await page.locator('#combination').innerText(), /^C\(/);
-  assert.match(await page.locator('#combination').innerText(), /^\d+$/);
+  assert.match(await page.locator('#combination').innerText(), /^about \d\.\d\d × 10\d+$/);
 
   const text = await page.evaluate(() => document.querySelector('main').innerText + ' ' +
     [...document.querySelectorAll('main [aria-label]')].map(e => e.getAttribute('aria-label')).join(' '));

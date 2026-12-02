@@ -341,6 +341,13 @@ const Attack = (() => {
     for (let i = 1; i <= k; i++) out = (out * BigInt(nn - k + i)) / BigInt(i);
     return out;
   }
+  function sciNotation(big) {
+    const s = big.toString();
+    const exp = s.length - 1;
+    const lead = Math.round(Number(s.slice(0, 4)) / 10) / 100;
+    if (lead >= 10) return 'about 1.00 × 10<sup>' + (exp + 1) + '</sup>';
+    return 'about ' + lead.toFixed(2) + ' × 10<sup>' + exp + '</sup>';
+  }
   // Changing the sample resets both stages. It doesn't touch the checks below the lab.
   function setSample(i) {
     stopRuns();
@@ -352,7 +359,7 @@ const Attack = (() => {
     S.shown = 'none';
     resetEdits();
     const dark = base.filter(v => !v).length;
-    $('combination').textContent = combination(dark, 20).toString();
+    $('combination').innerHTML = sciNotation(combination(dark, 20));
     render();
   }
 

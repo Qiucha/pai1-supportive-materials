@@ -165,7 +165,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await text('.g-text'), 'You said Try every pixel ✓. Try every pixel needed 6, the fewest here, but no way always wins. Wake a neuron needed 24.');
   assert.equal(await oneLine(lab), true);
   assert.equal(await text('#status-line'), "Fooled: the network now says 'not a 3'.");
-  assert.equal(await text('#result-caption'), 'Gradient: 10 pixels added.');
+  assert.equal(await text('#result-caption'), 'Gradient: 10 pixels added. One pixel earlier, Score was 0.13.'); // it stops at the first flip
   assert.equal(await lab.locator('#run-every').isDisabled(), true);
   await fit(page, lab); await snapshot('w5-step3-done');
 
@@ -179,7 +179,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await text('.g-open'), 'Pick another 3. Does the same way win, and does its edit still look like a 3?');
   assert.equal(await lab.locator('[data-a=replay]').getAttribute('aria-label'), 'Replay guide, resets the lab');
   assert.equal(await lab.locator('[data-a=next-lab]').count(), 0);
-  assert.equal(await text('#result-caption'), 'Try every pixel: 6 pixels added.');
+  assert.equal(await text('#result-caption'), 'Try every pixel: 6 pixels added. One pixel earlier, Score was 0.93.');
   assert.equal(await lab.locator('[data-show=every]').getAttribute('aria-pressed'), 'true');
   assert.deepEqual([await text('#score'), await text('#probability')], ['−0.15', '0.464']);
   await fit(page, lab); await snapshot('w5-free');

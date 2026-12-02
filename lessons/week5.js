@@ -266,7 +266,8 @@ const Attack = (() => {
     drawDigit($('result-canvas'), way ? way.x : base, base);
     const w = WAYS.find(v => v.id === S.shown);
     $('result-caption').textContent = !w ? 'Run a way, then click its name to see its edited 3 here.'
-      : w.short + ': ' + (way ? way.n : 0) + ' pixel' + (way && way.n === 1 ? '' : 's') + ' added.';
+      : w.short + ': ' + (way ? way.n : 0) + ' pixel' + (way && way.n === 1 ? '' : 's') + ' added.' +
+        (way && way.state === 'fooled' ? ' One pixel earlier, Score was ' + fz(way.prevZ) + '.' : '');
     $('result-canvas').setAttribute('aria-label', w ? 'The edited 3 from ' + w.name : 'The untouched starting 3');
 
     const cur = S.stage === 1 ? res : (way ? way.res : baseRes);
@@ -356,6 +357,7 @@ const Attack = (() => {
   }
   function addNext(st) {
     if (st.n >= st.order.length) return false;
+    st.prevZ = st.res.z; // the score one pixel earlier, so the overshoot past 0 can be seen
     st.x[st.order[st.n++]] = 1;
     st.res = Attack.forward(net, st.x);
     st.state = Attack.fooled(st.res.p) ? 'fooled' : 'running';

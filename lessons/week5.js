@@ -9,7 +9,7 @@ const Attack = (() => {
     });
     let z = net.b2;
     for (let k = 0; k < 4; k++) z += net.w2[k] * h[k];
-    return { h, p: sig(z) };
+    return { h, z, p: sig(z) };
   }
   const blackPixels = x => {
     const out = [];
@@ -63,37 +63,40 @@ const Attack = (() => {
   return { fooled, forward, tryEvery, chaseNeuron, gradient, pixelsToFool, loudestDisagreer };
 })();
 
+
+// ---------- The lab: two stages behind tabs, one guide (spec #21, amended by #78) ----------
 (function () {
   const net = window.CENTERPIECE;
   const $ = id => document.getElementById(id);
+  const lab = $('attack');
   const samples = net.samples.map(s => Uint8Array.from(s, Number));
-  const strategies = [
-    ['every', 'Try every pixel', Attack.tryEvery, 'Test each dark pixel alone and rank by the lowest resulting probability.'],
-    ['neuron', 'Chase the loudest disagreeing neuron', Attack.chaseNeuron, 'Use the neuron with the most negative output weight. Rank by its largest input weights. This ignores the other hidden neurons.'],
-    ['grad', 'Follow the gradient', Attack.gradient, 'Rank by the most negative log-probability derivative at the starting image. This uses one forward pass and one backward pass.']
+  const START_SAMPLE = 1; // sample 2: 6 / 24 / 10 pixels
+  const WAYS = [
+    { id: 'every', name: 'Try every pixel', short: 'Try every pixel', rank: Attack.tryEvery,
+      tip: 'Add each dark pixel on its own, run the network, and put the pixels in order of how far each one alone drops the score. That is one forward pass per dark pixel.' },
+    { id: 'neuron', name: "Wake the strongest 'not a 3' neuron", short: 'Wake a neuron', rank: Attack.chaseNeuron,
+      tip: "h3 has the most negative output weight, so raising its activation pulls the score down most. Add ink where h3's own weights are largest. This ignores the other three neurons." },
+    { id: 'grad', name: 'Follow the gradient', short: 'Gradient', rank: Attack.gradient,
+      tip: 'Put the pixels in order of how fast each one would lower log p, using the gradient at the starting image. That takes one forward pass and one backward pass.' }
   ];
+  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
-  let base;
-  let baseResult;
-  let x;
-  let currentResult;
-  let plans = {};
-  let ready = false;
-  let active = null;
-  let selectedPixel = null;
-  let previous = null;
+  // State names from the spec: stage, sample, added, h1..h4, z, p, ways.{every, neuron, grad}, shown.
+  const S = { stage: 1, sample: START_SAMPLE, ways: {}, shown: 'none' };
+  let base, baseRes, x, res, last = null, probe = null;
+  let cursor = 13 * 28 + 13, cursorOn = false;
+  let tint = null; // index of the hidden neuron whose weight map tints the edited 3: the learner picks it, and guide steps 1-2 set it
 
-  const signed = n => (n >= 0 ? '+' : '') + n.toFixed(4);
-  const loud = Attack.loudestDisagreer(net);
+  const minus = s => s.replace('-', '−');
+  const fz = z => minus(z.toFixed(2));
+  const signed = n => minus((n >= 0 ? '+' : '') + n.toFixed(2));
+  const rc = j => 'row ' + (Math.floor(j / 28) + 1) + ', column ' + (j % 28 + 1);
+  const addedCount = img => img.reduce((n, v, j) => n + (v && !base[j] ? 1 : 0), 0);
 
-  function parseCssColor(hex) {
-    const clean = (hex || '#ffffff').replace('#', '').trim();
-    const full = clean.length === 3
-      ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]
-      : clean;
-    const n = parseInt(full, 16);
-    if (isNaN(n)) return [255, 255, 255];
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  let sayTimer = 0;
+  function say(text, delay) {
+    window.clearTimeout(sayTimer);
+    sayTimer = window.setTimeout(() => { $('say').textContent = ''; window.setTimeout(() => { $('say').textContent = text; }, 30); }, delay || 0);
   }
 
   // Describe signed weight concentration across a 3x3 spatial grid so positive and negative regions stay distinct.
@@ -105,9 +108,7 @@ const Attack = (() => {
     w.forEach((v, j) => {
       const r = Math.floor(j / 28);
       const c = j % 28;
-      const ri = r < 9 ? 0 : r < 19 ? 1 : 2;
-      const ci = c < 9 ? 0 : c < 19 ? 1 : 2;
-      const idx = ri * 3 + ci;
+      const idx = (r < 9 ? 0 : r < 19 ? 1 : 2) * 3 + (c < 9 ? 0 : c < 19 ? 1 : 2);
       if (v > 0) pos[idx] += v;
       else if (v < 0) neg[idx] += -v;
     });
@@ -117,63 +118,74 @@ const Attack = (() => {
     const name = idx => rows[Math.floor(idx / 3)] + ' ' + cols[idx % 3];
     const p1 = topPos[0][1];
     let n1 = topNeg[0][1];
-    if (n1 === p1 && topNeg[1][0] > topNeg[0][0] * 0.75) {
-      n1 = topNeg[1][1];
-    }
-    if (p1 === n1) {
-      return 'Positive and negative weights mix heavily in the ' + name(p1) + ' region, with secondary positive weights in the ' + name(topPos[1][1]) + '.';
-    }
-    return 'Strongest positive weights concentrate in the ' + name(p1) + '. Strongest negative weights concentrate in the ' + name(n1) + '.';
+    if (n1 === p1 && topNeg[1][0] > topNeg[0][0] * 0.75) n1 = topNeg[1][1];
+    if (p1 === n1) return 'Positive and negative weights mix heavily in the ' + name(p1) + ' region, with more positive weights in the ' + name(topPos[1][1]) + '.';
+    return 'Its strongest positive weights sit in the ' + name(p1) + ', and its strongest negative weights in the ' + name(n1) + '.';
   }
+  const side = k => (net.w2[k] > 0 ? 'for 3' : 'against 3');
 
+  // ---------- Build the heatmaps and the ways table ----------
   const maps = net.W1.map((w, k) => {
+    const n = k + 1;
     const figure = document.createElement('figure');
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 28;
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Hidden neuron ' + (k + 1) + ' input weights');
-    const caption = document.createElement('figcaption');
-    caption.id = 'heat-desc-' + k;
-    canvas.setAttribute('aria-describedby', caption.id);
-    canvas.addEventListener('pointermove', e => {
-      const rect = canvas.getBoundingClientRect();
-      const col = Math.floor(((e.clientX - rect.left) / rect.width) * 28);
-      const row = Math.floor(((e.clientY - rect.top) / rect.height) * 28);
-      if (col >= 0 && col < 28 && row >= 0 && row < 28) {
-        const val = w[row * 28 + col];
-        $('heatmap-probe').textContent = 'h' + (k + 1) + ' at row ' + (row + 1) + ', column ' + (col + 1) + ': input weight ' + signed(val) + '.';
-      }
-    });
-    figure.append(canvas, caption);
+    figure.id = 'heatmap-h' + n;
+    figure.className = 'piece';
+    const about = "h" + n + "'s output weight is " + signed(net.w2[k]) + ', so when h' + n + ' wakes it pushes the score ' + (net.w2[k] > 0 ? 'up: it votes for 3. ' : 'down: it votes against 3. ') + describeWeights(w);
+    figure.innerHTML =
+      '<canvas width="28" height="28" role="img" aria-label="h' + n + "'s weight map\" aria-describedby=\"heat-desc-" + n + '"></canvas>' +
+      '<button type="button" class="info" popovertarget="tip-h' + n + '" aria-label="About h' + n + '">i</button>' +
+      '<div popover id="tip-h' + n + '" class="info-pop">' + about + '</div>' +
+      '<figcaption aria-hidden="true"></figcaption><p class="sr-only" id="heat-desc-' + n + '"></p>';
     $('heatmaps').append(figure);
-    return { figure, canvas, caption, pattern: describeWeights(w) };
+    const canvas = figure.querySelector('canvas');
+    canvas.addEventListener('pointermove', e => {
+      const r = canvas.getBoundingClientRect();
+      const col = Math.floor(((e.clientX - r.left) / r.width) * 28);
+      const row = Math.floor(((e.clientY - r.top) / r.height) * 28);
+      if (col < 0 || col > 27 || row < 0 || row > 27) return;
+      const v = w[row * 28 + col];
+      probe = 'h' + n + "'s weight at row " + (row + 1) + ', column ' + (col + 1) + ' is ' + minus((v >= 0 ? '+' : '') + v.toFixed(3)) + '. Ink there ' + (v > 0 ? 'raises' : v < 0 ? 'lowers' : "doesn't change") + ' h' + n + '.';
+      renderTrace();
+    });
+    canvas.addEventListener('pointerleave', () => { probe = null; renderTrace(); });
+    canvas.addEventListener('click', () => setTint(tint === k ? null : k)); // clicking a map shows it on the 3
+    return { canvas, caption: figure.querySelector('figcaption'), desc: figure.querySelector('.sr-only'), about };
   });
 
+  WAYS.forEach(way => {
+    const tr = document.createElement('tr');
+    tr.dataset.way = way.id;
+    tr.innerHTML =
+      '<th scope="row"><div class="way-cell"><button type="button" class="way-name" data-show="' + way.id + '" aria-pressed="false">' + way.name + '</button>' +
+      '<button type="button" class="info" popovertarget="tip-' + way.id + '" aria-label="About ' + way.short + '">i</button></div>' +
+      '<div popover id="tip-' + way.id + '" class="info-pop">' + way.tip + '</div></th>' +
+      '<td class="passes"></td><td class="pixels"></td>' +
+      '<td class="acts"><button type="button" data-act="step" aria-label="Step: ' + way.name + '">Step</button>' +
+      '<button type="button" data-act="run" id="run-' + way.id + '" aria-label="Run: ' + way.name + '">Run</button></td>';
+    $('ways-body').append(tr);
+  });
   samples.forEach((s, i) => $('sample').add(new Option('Sample ' + (i + 1), i)));
 
-  strategies.forEach(([id, label, , explanation]) => {
-    const row = document.createElement('div');
-    row.className = 'strategy';
-    row.innerHTML =
-      '<div><h4>' + label + '</h4><p>' + explanation + '</p></div>' +
-      '<div class="controls">' +
-      '<button type="button" data-strategy="' + id + '" data-action="step" disabled aria-label="Step: ' + label + '">Step</button>' +
-      '<button type="button" data-strategy="' + id + '" data-action="run" disabled aria-label="Run: ' + label + '">Run</button>' +
-      '</div>';
-    $('strategies').append(row);
-
-    const tr = document.createElement('tr');
-    tr.id = 'result-' + id;
-    tr.innerHTML = '<th scope="row">' + label + '</th><td>Awaiting prediction</td><td>0</td><td>Not started</td>';
-    $('results').append(tr);
-  });
-
-  function drawDigit(canvas, image, original) {
+  // ---------- Drawing ----------
+  function drawDigit(canvas, image, original, withCursor, tintK) {
     const ctx = canvas.getContext('2d');
     const cell = canvas.width / 28;
     ctx.fillStyle = '#141414';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const tokens = PAI.getTokens();
+    // A faint copy of one neuron's weight map on the dark pixels: where to click to raise or lower it.
+    if (tintK != null) {
+      const w = net.W1[tintK], max = Math.max(...w.map(Math.abs));
+      const rgba = (rgb, a) => 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')';
+      // The digit is always on black, so use the palette's bright (dark-theme) colours in both themes.
+      const css = getComputedStyle(document.documentElement);
+      const pos = parseCssColor(css.getPropertyValue('--dark-positive')), neg = parseCssColor(css.getPropertyValue('--dark-negative'));
+      w.forEach((v, j) => {
+        if (image[j] || !v) return;
+        ctx.fillStyle = rgba(v > 0 ? pos : neg, 0.55 * Math.pow(Math.min(1, Math.abs(v) / max), 0.72));
+        ctx.fillRect((j % 28) * cell, Math.floor(j / 28) * cell, cell, cell);
+      });
+    }
     image.forEach((v, j) => {
       if (!v) return;
       const left = (j % 28) * cell;
@@ -186,8 +198,20 @@ const Attack = (() => {
         ctx.fillRect(left + cell * 0.375, top + cell * 0.375, cell * 0.25, cell * 0.25);
       }
     });
+    if (withCursor) {
+      ctx.strokeStyle = tokens.isDark ? '#7cc4fa' : '#2f8fd8';
+      ctx.lineWidth = Math.max(2, cell / 6);
+      ctx.strokeRect((cursor % 28) * cell + 1, Math.floor(cursor / 28) * cell + 1, cell - 2, cell - 2);
+    }
   }
 
+  function parseCssColor(hex) {
+    const clean = (hex || '#ffffff').replace('#', '').trim();
+    const full = clean.length === 3 ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2] : clean;
+    const n = parseInt(full, 16);
+    if (isNaN(n)) return [255, 255, 255];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
   // Diverging ramp from card surface (zero) to positive/negative so both luminance and hue encode |w|.
   function drawHeatmaps() {
     const t = PAI.getTokens();
@@ -207,223 +231,333 @@ const Attack = (() => {
     });
   }
 
-  function describeAdded() {
-    const groups = [0, 0, 0, 0];
-    x.forEach((v, j) => {
-      if (v && !base[j]) groups[(j >= 392 ? 2 : 0) + (j % 28 >= 14 ? 1 : 0)]++;
-    });
-    return ['top left', 'top right', 'bottom left', 'bottom right']
-      .map((name, i) => groups[i] + ' in the ' + name)
-      .join(', ');
+  // ---------- Render ----------
+  function shownWay() { return S.shown !== 'none' && S.ways[S.shown] ? S.ways[S.shown] : null; }
+
+  // The output neuron: h1..h4 on the left, each line labelled with its output weight; the bias sits under the output node.
+  const ow = $('output-weights'), SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return ow.appendChild(e);
+  }
+  const OUT = { x: 286, y: 58 };
+  const actText = net.w2.map((v, k) => {
+    const y = 16 + k * 32;
+    svgEl('line', { x1: 64, y1: y, x2: OUT.x, y2: OUT.y, class: v > 0 ? 'pos' : 'neg', 'stroke-width': (0.8 + 0.9 * Math.abs(v)).toFixed(2) });
+    // The weight sits in a pill near the left end, where the lines are still apart.
+    const lx = 112, ly = y + (OUT.y - y) * (lx - 64) / (OUT.x - 64);
+    svgEl('rect', { x: lx - 24, y: ly - 9, width: 48, height: 18, rx: 9, class: 'ow-pill ' + (v > 0 ? 'pos' : 'neg') });
+    svgEl('text', { x: lx, y: ly + 4, class: 'ow-w ' + (v > 0 ? 'pos' : 'neg'), 'text-anchor': 'middle' }, signed(v));
+    svgEl('circle', { cx: 52, cy: y, r: 12 });
+    svgEl('text', { x: 52, y: y + 4, 'text-anchor': 'middle' }, 'h' + (k + 1));
+    return svgEl('text', { x: 34, y: y + 4, class: 'ow-act', 'text-anchor': 'end' });
+  });
+  svgEl('circle', { cx: OUT.x, cy: OUT.y, r: 20 });
+  svgEl('text', { x: OUT.x, y: OUT.y + 4, 'text-anchor': 'middle' }, 'Score');
+  svgEl('text', { x: OUT.x, y: OUT.y + 36, class: 'ow-bias', 'text-anchor': 'middle' }, 'bias ' + signed(net.b2));
+  $('ow-title').textContent = 'The output weights: ' + net.w2.map((v, k) => 'h' + (k + 1) + ' ' + signed(v)).join(', ') +
+    '. Score is the bias, ' + signed(net.b2) + ', plus each activation times its weight.';
+
+  function renderTrace() {
+    let text;
+    if (probe) text = probe;
+    else if (last) {
+      text = 'Last pixel (' + rc(last.j) + ') changed ' +
+        res.h.map((a, k) => 'h' + (k + 1) + ' ' + signed(a - last.before.h[k])).join(', ') +
+        ', and Score ' + signed(res.z - last.before.z) + '.';
+    } else text = 'Add a pixel to see how much it changes each neuron and the score.';
+    $('trace').textContent = text;
   }
 
   function render() {
-    const result = currentResult;
-    const added = x.reduce((n, v, j) => n + (v && !base[j] ? 1 : 0), 0);
-    drawDigit($('starting'), base);
-    drawDigit($('edited'), x, base);
-
-    $('edited').classList.toggle('locked', ready);
-    $('return-manual').hidden = !ready;
-
-    $('starting-desc').textContent =
-      'Starting sample ' + (+$('sample').value + 1) + '. A handwritten 3 with ' +
-      base.reduce((a, b) => a + b, 0) + ' ink pixels. No additions.';
-    $('edited-desc').textContent =
-      'Edited sample ' + (+$('sample').value + 1) + '. ' + added + ' pixels added: ' +
-      describeAdded() + '. Dark centers mark additions.';
-
-    $('probability').textContent = result.p.toFixed(6);
-    $('status').textContent =
-      added + ' pixels added. ' +
-      (Attack.fooled(result.p) ? 'Fooled. The model says "not a 3".' : 'Not fooled. The model says "yes".');
-    $('view-label').textContent = active
-      ? 'Viewing ' + strategies.find(s => s[0] === active)[1] + '.'
-      : ready
-        ? 'Stage 2 is active. Run a strategy below, or press Return to manual editing.'
-        : 'Viewing manual edits.';
-
-    maps.forEach(({ figure, caption, pattern }, k) => {
-      figure.classList.toggle('chasing', active === 'neuron' && k === loud);
-      caption.textContent =
-        'h' + (k + 1) + '. Activation ' + result.h[k].toFixed(4) +
-        '. Output weight ' + signed(net.w2[k]) + '. ' + pattern;
-      if (k === loud) {
-        const badge = document.createElement('span');
-        badge.className = 'badge';
-        badge.textContent = 'Loudest disagreeing neuron';
-        caption.append(badge);
-      }
+    lab.dataset.stage = String(S.stage);
+    [1, 2].forEach(n => {
+      const tab = $('tab-' + n), on = S.stage === n;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      $('stage-' + n).hidden = !on;
     });
 
-    if (selectedPixel !== null && previous) {
-      const j = selectedPixel;
-      $('trace').textContent =
-        'Last addition: row ' + (Math.floor(j / 28) + 1) + ', column ' + ((j % 28) + 1) + '. ' +
-        result.h.map((a, k) =>
-          'h' + (k + 1) + ': input weight ' + signed(net.W1[k][j]) +
-          ', activation change ' + signed(a - previous.h[k]) +
-          ', output contribution ' + signed(net.w2[k] * a) +
-          ' with change ' + signed(net.w2[k] * (a - previous.h[k])) + '.'
-        ).join(' ');
-    } else {
-      $('trace').textContent = 'Add a pixel to trace its signed connections and activation changes.';
-    }
+    const n = +$('sample').value + 1;
+    const tintOn = tint != null;
+    document.querySelectorAll('#tint-picker [data-tint]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tint === (tint == null ? '' : String(tint)))));
+    drawDigit($('edited-digit'), x, base, cursorOn && document.activeElement === $('edited-digit'), tintOn ? tint : null);
+    drawDigit($('start-canvas'), base);
+    const added = addedCount(x);
+    $('edited-desc').textContent = 'Sample ' + n + ' with ' + added + ' added pixel' + (added === 1 ? '' : 's') + '. Added pixels have a dark center.' + (tintOn ? ' The dark pixels are tinted with h' + (tint + 1) + "'s weight map." : '');
+    $('start-caption').textContent = 'Starting 3: sample ' + n + (S.stage === 1 ? ', before any edits.' : '.');
+    $('start-canvas').setAttribute('aria-label', 'Starting 3, sample ' + n);
 
-    strategies.forEach(([id]) => {
-      const plan = plans[id];
-      const cells = $('result-' + id).children;
-      cells[1].textContent = plan ? (id === 'grad' ? '1 forward + 1 backward' : plan.passes + ' forward') : 'Not ranked';
-      cells[2].textContent = plan ? plan.verifyPasses : 0;
-      cells[3].textContent = !plan
-        ? 'Not started'
-        : plan.done
-          ? (Attack.fooled(plan.result.p) ? String(plan.next) : 'Did not fool the model.')
-          : plan.next + ' so far';
-      document.querySelectorAll('[data-strategy="' + id + '"]').forEach(b => {
-        b.disabled = !ready || !!(plan && plan.done);
-      });
+    const way = shownWay();
+    drawDigit($('result-canvas'), way ? way.x : base, base);
+    const w = WAYS.find(v => v.id === S.shown);
+    $('result-caption').textContent = !w ? 'Run a way, then click its name to see its edited 3 here.'
+      : w.short + ': ' + (way ? way.n : 0) + ' pixel' + (way && way.n === 1 ? '' : 's') + ' added.' +
+        (way && way.state === 'fooled' ? ' One pixel earlier, Score was ' + fz(way.prevZ) + '.' : '');
+    $('result-canvas').setAttribute('aria-label', w ? 'The edited 3 from ' + w.name : 'The untouched starting 3');
+
+    const cur = S.stage === 1 ? res : (way ? way.res : baseRes);
+    $('score').textContent = fz(cur.z);
+    $('probability').textContent = cur.p.toFixed(3);
+    $('status-line').textContent = Attack.fooled(cur.p) ? "Fooled: the network now says 'not a 3'." : 'Still a 3.';
+
+    maps.forEach((m, k) => {
+      m.caption.textContent = 'h' + (k + 1) + ' · ' + side(k) + ' · ' + res.h[k].toFixed(2);
+      m.caption.classList.toggle('on-digit', tint === k);
+      m.desc.textContent = 'Activation ' + res.h[k].toFixed(2) + '. ' + m.about;
     });
+    renderTrace();
+    actText.forEach((t, k) => { t.textContent = res.h[k].toFixed(2); });
 
-    const finished = Object.values(plans).filter(p => p.done && Attack.fooled(p.result.p));
-    $('tradeoff').textContent = finished.length === 3
-      ? 'On this 3, trying every pixel used ' + plans.every.next + ' pixels, neuron chase used ' + plans.neuron.next +
-        ', and the gradient used ' + plans.grad.next + '. Compare those pixel counts with the ranking costs above. Fewest ranking passes need not mean fewest added pixels. Results can change with the starting image.'
-      : 'Run each strategy to reveal its pixel count. A low ranking cost does not guarantee fewer added pixels.';
+    WAYS.forEach(v => {
+      const row = $('ways-body').querySelector('[data-way="' + v.id + '"]');
+      const st = S.ways[v.id];
+      const passes = row.querySelector('.passes'), pixels = row.querySelector('.pixels');
+      passes.textContent = !st ? 'not run yet' : v.id === 'every' ? String(st.passes) : v.id === 'neuron' ? '0' : '1 forward + 1 backward';
+      pixels.textContent = !st ? 'not run yet' : st.state === 'fooled' ? String(st.n) : st.n + ' so far';
+      passes.classList.toggle('wait', !st);
+      pixels.classList.toggle('wait', !st);
+      const finished = !!st && st.state === 'fooled';
+      row.querySelector('[data-act=step]').disabled = finished || !!(st && st.timer);
+      row.querySelector('[data-act=run]').disabled = finished || !!(st && st.timer);
+      row.classList.toggle('shown', S.shown === v.id);
+      row.querySelector('.way-name').setAttribute('aria-pressed', String(S.shown === v.id));
+    });
   }
 
-  function combination(n, k) {
+  // ---------- Actions ----------
+  function stopRuns() {
+    Object.values(S.ways).forEach(st => { if (st.timer) window.clearInterval(st.timer); st.timer = 0; });
+  }
+  function resetEdits() {
+    x = base.slice();
+    res = baseRes;
+    last = null;
+  }
+  function combination(nn, k) {
     let out = 1n;
-    for (let i = 1; i <= k; i++) out = (out * BigInt(n - k + i)) / BigInt(i);
+    for (let i = 1; i <= k; i++) out = (out * BigInt(nn - k + i)) / BigInt(i);
     return out;
   }
-
-  // Resets Centerpiece state without erasing the learner's Check 1 or Check 2 answers.
-  function resetCenterpiece() {
-    base = samples[+$('sample').value];
-    baseResult = Attack.forward(net, base);
-    x = base.slice();
-    currentResult = baseResult;
-    plans = {};
-    ready = false;
-    active = null;
-    selectedPixel = null;
-    previous = null;
-
-    document.querySelectorAll('input[name="prediction"]').forEach(e => { e.checked = false; });
-    $('compare').disabled = true;
-    $('prediction-status').textContent = '';
-
+  // Changing the sample resets both stages. It doesn't touch the checks below the lab.
+  function setSample(i) {
+    stopRuns();
+    S.sample = i;
+    $('sample').value = String(i);
+    base = samples[i];
+    baseRes = Attack.forward(net, base);
+    S.ways = {};
+    S.shown = 'none';
+    resetEdits();
     const dark = base.filter(v => !v).length;
     $('combination').textContent = 'C(' + dark + ', 20) = ' + combination(dark, 20).toString();
     $('answer2').textContent =
-      'Neuron chase needs zero model passes to rank pixels. The gradient needs one forward pass and one backward pass. Trying every pixel needs ' +
-      dark + ' forward passes for this sample\'s ' + dark + ' dark pixels. Ranking cost and pixels needed measure different things.';
+      "Wake the strongest 'not a 3' neuron needs zero passes to make its list. The gradient needs one forward pass and one backward pass. Trying every pixel needs " +
+      dark + ' forward passes for this sample\'s ' + dark + ' dark pixels. Passes to make the list and pixels added measure different things.';
     render();
   }
 
-  function addPixel(j) {
-    if (ready) {
-      $('view-label').textContent = 'Stage 2 is active. Press Return to manual editing if you want to paint pixels by hand.';
+  function addPixel(j, quiet) {
+    if (x[j]) { if (!quiet) say(rc(j) + ' already has ink.'); return; }
+    last = { j, before: res };
+    x[j] = 1;
+    res = Attack.forward(net, x);
+    render();
+    say('Added ' + rc(j) + '. Score ' + fz(res.z) + '.', quiet ? 250 : 0);
+    Gd.event({ type: 'add' });
+  }
+
+  function setStage(n, focusTab) {
+    if (S.stage !== n) {
+      S.stage = n;
+      render();
+    }
+    if (focusTab) $('tab-' + n).focus();
+    Gd.event({ type: 'stage' });
+  }
+
+  function plan(id) {
+    if (!S.ways[id]) {
+      const r = WAYS.find(v => v.id === id).rank(net, base);
+      S.ways[id] = { order: r.order, passes: r.passes, x: base.slice(), n: 0, res: baseRes, state: 'none', timer: 0 };
+    }
+    return S.ways[id];
+  }
+  function addNext(st) {
+    if (st.n >= st.order.length) return false;
+    st.prevZ = st.res.z; // the score one pixel earlier, so the overshoot past 0 can be seen
+    st.x[st.order[st.n++]] = 1;
+    st.res = Attack.forward(net, st.x);
+    st.state = Attack.fooled(st.res.p) ? 'fooled' : 'running';
+    return st.state !== 'fooled' && st.n < st.order.length;
+  }
+  function stopped(st) {
+    return 'Fooled after ' + st.n + ' pixel' + (st.n === 1 ? '' : 's') + '.';
+  }
+  function advance(id, run) {
+    const st = plan(id);
+    if (st.state === 'fooled' || st.timer) return;
+    S.shown = id;
+    if (!run) {
+      addNext(st);
+      render();
+      say('Added ' + rc(st.order[st.n - 1]) + '. Score ' + fz(st.res.z) + '. ' + (st.state === 'fooled' ? stopped(st) : ''));
+      Gd.event({ type: 'way' });
       return;
     }
-    if (x[j]) return;
-    previous = currentResult;
-    selectedPixel = j;
-    x[j] = 1;
-    currentResult = Attack.forward(net, x);
-    render();
-  }
-
-  function advance(id, run) {
-    if (!ready) return;
-    const strategy = strategies.find(s => s[0] === id);
-    if (!plans[id]) {
-      const start = performance.now();
-      const ranking = strategy[2](net, base);
-      plans[id] = {
-        ...ranking,
-        ms: performance.now() - start,
-        x: base.slice(),
-        next: 0,
-        verifyPasses: 0,
-        result: baseResult,
-        done: false
-      };
+    const finish = () => { st.timer = 0; render(); say(stopped(st)); Gd.event({ type: 'way' }); };
+    if (reduceMotion.matches) {
+      while (addNext(st));
+      finish();
+      return;
     }
-    const plan = plans[id];
-    active = id;
-    x = plan.x;
-
-    do {
-      if (plan.done) break;
-      if (Attack.fooled(plan.result.p) || plan.next === plan.order.length) {
-        plan.done = true;
-        break;
-      }
-      previous = plan.result;
-      selectedPixel = plan.order[plan.next++];
-      x[selectedPixel] = 1;
-      plan.result = Attack.forward(net, x);
-      plan.verifyPasses++;
-      plan.done = Attack.fooled(plan.result.p) || plan.next === plan.order.length;
-    } while (run && !plan.done);
-
-    currentResult = plan.result;
+    // Run adds one pixel at a time so the score can be watched falling; only the stop is announced.
+    st.timer = window.setInterval(() => {
+      const more = addNext(st);
+      if (!more) { window.clearInterval(st.timer); finish(); } else render();
+    }, 70);
     render();
   }
+  function show(id) {
+    S.shown = id;
+    render();
+    const w = WAYS.find(v => v.id === id), st = S.ways[id];
+    say('Showing the edited 3 from ' + w.name + ': ' + (st ? st.n : 0) + ' pixels added. Score ' + fz((st ? st.res : baseRes).z) + '.');
+    Gd.event({ type: 'show' });
+  }
 
-  $('sample').addEventListener('change', resetCenterpiece);
-  $('reset').addEventListener('click', resetCenterpiece);
-  $('return-manual').addEventListener('click', resetCenterpiece);
+  // ---------- Guide (approved script, #21 as amended by #78) ----------
+  const colour = sign => {
+    const cb = document.documentElement.dataset.palette === 'cb';
+    return sign > 0 ? (cb ? 'blue' : 'green') : (cb ? 'orange' : 'pink');
+  };
+  const stepStart = {};
+  function winner() {
+    return WAYS.reduce((best, v) => (S.ways[v.id] && (!best || S.ways[v.id].n < S.ways[best.id].n) ? v : best), null);
+  }
+  const SCRIPT = {
+    steps: [
+      { enter: () => { tint = 2; render(); },
+        setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
+        predict: { q: 'h3 votes against 3. If it wakes, Score…', choices: ['Rises', 'Falls'], answer: 'Falls' },
+        get text() { return "Click the edited 3 where h3's map is " + colour(1) + ". Watch h3's activation and Score."; },
+        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h3', 'score-card', 'output-weights'],
+        done: e => {
+          if (e.type !== 'add' || res.h[2] < 0.5) return false;
+          stepStart.woke = { h3: res.h[2], z: res.z };
+          return true;
+        },
+        get notice() {
+          const v = stepStart.woke || { h3: res.h[2], z: res.z };
+          return 'h3 woke to ' + v.h3.toFixed(2) + ' and Score fell to ' + fz(v.z) + '. A neuron that votes against 3 pulls the score down.';
+        } },
+      { enter: () => { stepStart.h1 = res.h[0]; tint = 0; render(); },
+        setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
+        get text() { return "Now click where h1's map is " + colour(-1) + '. h1 votes for 3. Watch its activation and Score.'; },
+        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h1', 'score-card', 'output-weights'],
+        done: e => e.type === 'add' && res.h[0] <= stepStart.h1 - 0.2,
+        notice: "h1 fell and Score fell again. Two ways down: wake a 'not 3' neuron, or quiet an 'is 3' one." },
+      { enter: () => { tint = null; render(); },
+        setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
+        predict: { q: 'Which needs the fewest pixels?', choices: ['Try every pixel', 'Wake a neuron', 'Gradient'],
+          get answer() { const w = winner(); return w ? w.short : 'Try every pixel'; } },
+        text: 'Press Run on all three ways.',
+        target: 'ways-table', focus: 'run-every', highlight: ['ways-table', 'result-digit'],
+        done: e => e.type === 'way' && WAYS.every(v => S.ways[v.id] && S.ways[v.id].state === 'fooled'),
+        get notice() {
+          const w = winner(), n = id => (S.ways[id] ? S.ways[id].n : 0);
+          return (w ? w.short : 'Try every pixel') + ' needed ' + n(w ? w.id : 'every') + ', the fewest here, but no way always wins. Wake a neuron needed ' + n('neuron') + '.';
+        } },
+      { enter: () => { tint = null; render(); },
+        setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
+        text: 'Click the Try every pixel row to show its edited 3 beside the start. Does it still look like a 3?',
+        target: 'ways-table', highlight: ['ways-table', 'result-digit', 'start-thumb'],
+        done: e => e.type === 'show' && S.shown === 'every',
+        notice: 'If you still see a 3, this is an adversarial example: a person says 3, the network says no.' }
+    ],
+    open: 'Pick another 3. Does the same way win, and does its edit still look like a 3?'
+  };
+  function resetLab() {
+    S.stage = 1;
+    cursor = 13 * 28 + 13;
+    setSample(START_SAMPLE);
+  }
 
-  $('add-pixel').addEventListener('click', () => {
-    if (!$('pixel-row').reportValidity() || !$('pixel-col').reportValidity()) return;
-    addPixel((+$('pixel-row').value - 1) * 28 + +$('pixel-col').value - 1);
+  setSample(START_SAMPLE);
+  drawHeatmaps();
+  const Gd = PAI.guide({ lab, id: 'w5-attack', script: SCRIPT, reset: resetLab });
+  function setTint(k) {
+    tint = k;
+    render();
+    say(k == null ? 'No weight map on the edited 3.' : "The edited 3 now shows h" + (k + 1) + "'s weight map on its dark pixels.");
+  }
+  $('tint-picker').addEventListener('click', e => {
+    const b = e.target.closest('[data-tint]');
+    if (b) setTint(b.dataset.tint === '' ? null : +b.dataset.tint);
   });
 
+  // ---------- Wiring ----------
+  const tabs = [$('tab-1'), $('tab-2')];
+  tabs.forEach((tab, k) => {
+    tab.addEventListener('click', () => setStage(k + 1));
+    tab.addEventListener('keydown', e => {
+      const to = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const n = to === 'first' ? 1 : to === 'last' ? 2 : ((k + to + 2) % 2) + 1;
+      setStage(n, true);
+    });
+  });
+
+  $('sample').addEventListener('change', () => { setSample(+$('sample').value); Gd.event({ type: 'sample' }); });
+  $('reset').addEventListener('click', () => { resetEdits(); render(); say('Back to the starting image. Score ' + fz(res.z) + '.'); Gd.event({ type: 'reset' }); });
+
+  const edited = $('edited-digit');
   let painting = false;
   function paint(e) {
-    const rect = $('edited').getBoundingClientRect();
-    const col = Math.floor(((e.clientX - rect.left) / rect.width) * 28);
-    const row = Math.floor(((e.clientY - rect.top) / rect.height) * 28);
-    if (col >= 0 && col < 28 && row >= 0 && row < 28) addPixel(row * 28 + col);
+    const r = edited.getBoundingClientRect();
+    const col = Math.floor(((e.clientX - r.left) / r.width) * 28);
+    const row = Math.floor(((e.clientY - r.top) / r.height) * 28);
+    if (col >= 0 && col < 28 && row >= 0 && row < 28) { cursor = row * 28 + col; addPixel(cursor, true); }
   }
-  $('edited').addEventListener('pointerdown', e => {
+  edited.addEventListener('pointerdown', e => {
+    // Focus first: if this opens the guide, its reset runs before the pixel is added, not after.
+    cursorOn = false;
+    edited.focus({ preventScroll: true });
     painting = true;
-    $('edited').setPointerCapture(e.pointerId);
+    edited.setPointerCapture(e.pointerId);
     paint(e);
   });
-  $('edited').addEventListener('pointermove', e => {
-    if (painting) paint(e);
+  edited.addEventListener('pointermove', e => { if (painting) paint(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => edited.addEventListener(type, () => { painting = false; }));
+  edited.addEventListener('keydown', e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -28, ArrowDown: 28 }[e.key];
+    if (move) {
+      e.preventDefault();
+      const r = Math.floor(cursor / 28), c = cursor % 28;
+      if ((move === -1 && c === 0) || (move === 1 && c === 27) || (move === -28 && r === 0) || (move === 28 && r === 27)) return;
+      cursor += move;
+      cursorOn = true;
+      render();
+      say(rc(cursor) + (x[cursor] ? ', ink.' : ', dark.'), 150);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      cursorOn = true;
+      addPixel(cursor);
+    }
   });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => {
-    $('edited').addEventListener(type, () => { painting = false; });
-  });
+  edited.addEventListener('focus', () => render());
+  edited.addEventListener('blur', () => render());
 
-  document.querySelectorAll('[name="prediction"]').forEach(e => {
-    e.addEventListener('change', () => { $('compare').disabled = false; });
-  });
-
-  $('compare').addEventListener('click', () => {
-    const choice = document.querySelector('[name="prediction"]:checked');
-    if (!choice) return;
-    plans = {};
-    ready = true;
-    active = null;
-    x = base.slice();
-    currentResult = baseResult;
-    selectedPixel = null;
-    previous = null;
-    $('prediction-status').textContent =
-      'You predicted ' + strategies.find(s => s[0] === choice.value)[1] + '. Each strategy now starts with the untouched 3.';
-    $('compare').disabled = true;
-    render();
-  });
-
-  $('strategies').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (b) advance(b.dataset.strategy, b.dataset.action === 'run');
+  $('ways-body').addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    const row = e.target.closest('tr');
+    if (!row) return;
+    if (act) { advance(row.dataset.way, act.dataset.act === 'run'); return; }
+    if (e.target.closest('.info, [popover]')) return;
+    show(row.dataset.way);
   });
 
   ['1', '2'].forEach(i => {
@@ -436,24 +570,18 @@ const Attack = (() => {
   PAI.onAppearanceChange(() => {
     drawHeatmaps();
     render();
+    drawDigit($('hook-digit'), samples[START_SAMPLE]);
+    Gd.event({ type: 'appearance' });
   });
 
-  drawDigit($('hook-digit'), samples[0]);
-  drawHeatmaps();
-  resetCenterpiece();
+  drawDigit($('hook-digit'), samples[START_SAMPLE]);
 
   // Snapshots support numerical and browser regression checks.
   window.Week5 = {
     Attack,
     samples,
-    snapshot: () => ({
-      x: Array.from(x),
-      base: Array.from(base),
-      active,
-      ready,
-      plans,
-      result: currentResult
-    }),
-    render
+    cursor: () => cursor,
+    state: () => ({ stage: S.stage, sample: S.sample, added: addedCount(x), h: res.h.slice(), z: res.z, p: res.p, shown: S.shown,
+      ways: Object.fromEntries(Object.entries(S.ways).map(([k, v]) => [k, { state: v.state, n: v.n, passes: v.passes }])) })
   };
 })();

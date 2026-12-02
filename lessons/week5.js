@@ -85,6 +85,7 @@ const Attack = (() => {
   const S = { stage: 1, sample: START_SAMPLE, ways: {}, shown: 'none' };
   let base, baseRes, x, res, last = null, probe = null;
   let cursor = 13 * 28 + 13, cursorOn = false;
+  let tint = null; // index of the hidden neuron whose weight map tints the edited 3 (guide steps 1 and 2)
 
   const minus = s => s.replace('-', '−');
   const fz = z => minus(z.toFixed(2));
@@ -165,12 +166,25 @@ const Attack = (() => {
   samples.forEach((s, i) => $('sample').add(new Option('Sample ' + (i + 1), i)));
 
   // ---------- Drawing ----------
-  function drawDigit(canvas, image, original, withCursor) {
+  function drawDigit(canvas, image, original, withCursor, tintK) {
     const ctx = canvas.getContext('2d');
     const cell = canvas.width / 28;
     ctx.fillStyle = '#141414';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const tokens = PAI.getTokens();
+    // A faint copy of one neuron's weight map on the dark pixels: where to click to raise or lower it.
+    if (tintK != null) {
+      const w = net.W1[tintK], max = Math.max(...w.map(Math.abs));
+      const rgba = (rgb, a) => 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')';
+      // The digit is always on black, so use the palette's bright (dark-theme) colours in both themes.
+      const css = getComputedStyle(document.documentElement);
+      const pos = parseCssColor(css.getPropertyValue('--dark-positive')), neg = parseCssColor(css.getPropertyValue('--dark-negative'));
+      w.forEach((v, j) => {
+        if (image[j] || !v) return;
+        ctx.fillStyle = rgba(v > 0 ? pos : neg, 0.55 * Math.pow(Math.min(1, Math.abs(v) / max), 0.72));
+        ctx.fillRect((j % 28) * cell, Math.floor(j / 28) * cell, cell, cell);
+      });
+    }
     image.forEach((v, j) => {
       if (!v) return;
       const left = (j % 28) * cell;
@@ -240,10 +254,11 @@ const Attack = (() => {
     });
 
     const n = +$('sample').value + 1;
-    drawDigit($('edited-digit'), x, base, cursorOn && document.activeElement === $('edited-digit'));
+    const tintOn = tint != null && lab.classList.contains('guided');
+    drawDigit($('edited-digit'), x, base, cursorOn && document.activeElement === $('edited-digit'), tintOn ? tint : null);
     drawDigit($('start-canvas'), base);
     const added = addedCount(x);
-    $('edited-desc').textContent = 'Sample ' + n + ' with ' + added + ' added pixel' + (added === 1 ? '' : 's') + '. Added pixels have a dark center.';
+    $('edited-desc').textContent = 'Sample ' + n + ' with ' + added + ' added pixel' + (added === 1 ? '' : 's') + '. Added pixels have a dark center.' + (tintOn ? ' The dark pixels are tinted with h' + (tint + 1) + "'s weight map." : '');
     $('start-caption').textContent = 'Starting 3: sample ' + n + (S.stage === 1 ? ', before any edits.' : '.');
     $('start-canvas').setAttribute('aria-label', 'Starting 3, sample ' + n);
 
@@ -392,7 +407,8 @@ const Attack = (() => {
   }
   const SCRIPT = {
     steps: [
-      { setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
+      { enter: () => { tint = 2; render(); },
+        setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
         predict: { q: 'h3 votes against 3. If it wakes, Score…', choices: ['Rises', 'Falls'], answer: 'Falls' },
         get text() { return "Click the edited 3 where h3's map is " + colour(1) + ". Watch h3's activation and Score."; },
         target: 'edited-digit', focus: 'pixel-form', highlight: ['edited-digit', 'heatmap-h3', 'score-card'],
@@ -405,13 +421,14 @@ const Attack = (() => {
           const v = stepStart.woke || { h3: res.h[2], z: res.z };
           return 'h3 woke to ' + v.h3.toFixed(2) + ' and Score fell to ' + fz(v.z) + '. A neuron that votes against 3 pulls the score down.';
         } },
-      { enter: () => { stepStart.h1 = res.h[0]; },
+      { enter: () => { stepStart.h1 = res.h[0]; tint = 0; render(); },
         setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
         get text() { return "Now click where h1's map is " + colour(-1) + '. h1 votes for 3. Watch its activation and Score.'; },
         target: 'edited-digit', focus: 'pixel-form', highlight: ['edited-digit', 'heatmap-h1', 'score-card'],
         done: e => e.type === 'add' && res.h[0] <= stepStart.h1 - 0.2,
         notice: "h1 fell and Score fell again. Two ways down: wake a 'not 3' neuron, or quiet an 'is 3' one." },
-      { setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
+      { enter: () => { tint = null; render(); },
+        setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
         predict: { q: 'Which needs the fewest pixels?', choices: ['Try every pixel', 'Wake a neuron', 'Gradient'],
           get answer() { const w = winner(); return w ? w.short : 'Try every pixel'; } },
         text: 'Press Run on all three ways.',
@@ -421,7 +438,8 @@ const Attack = (() => {
           const w = winner(), n = id => (S.ways[id] ? S.ways[id].n : 0);
           return (w ? w.short : 'Try every pixel') + ' needed ' + n(w ? w.id : 'every') + ', the fewest here, but no way always wins. Wake a neuron needed ' + n('neuron') + '.';
         } },
-      { setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
+      { enter: () => { tint = null; render(); },
+        setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
         text: 'Click the Try every pixel row to show its edited 3 beside the start. Does it still look like a 3?',
         target: 'ways-table', highlight: ['ways-table', 'result-digit', 'start-thumb'],
         done: e => e.type === 'show' && S.shown === 'every',
@@ -438,6 +456,8 @@ const Attack = (() => {
   setSample(START_SAMPLE);
   drawHeatmaps();
   const Gd = PAI.guide({ lab, id: 'w5-attack', script: SCRIPT, reset: resetLab });
+  // The tint belongs to the guide: it goes when the guide finishes or is skipped.
+  new MutationObserver(() => render()).observe(lab, { attributes: true, attributeFilter: ['class'] });
 
   // ---------- Wiring ----------
   const tabs = [$('tab-1'), $('tab-2')];

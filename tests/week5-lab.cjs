@@ -67,6 +67,12 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     const box = await page.locator('#edited-digit').boundingBox();
     await page.mouse.click(box.x + ((j % 28) + 0.5) * box.width / 28, box.y + (Math.floor(j / 28) + 0.5) * box.height / 28);
   }
+  // The colour of the edited 3 at a pixel's centre: dark pixels show the guide step's weight-map tint.
+  const pixelColour = (page, j) => page.locator('#edited-digit').evaluate((c, j) => {
+    const cell = c.width / 28, d = c.getContext('2d').getImageData((j % 28 + 0.2) * cell, (Math.floor(j / 28) + 0.2) * cell, 1, 1).data;
+    return [d[0], d[1], d[2]];
+  }, j);
+  const black = [20, 20, 20];
   const oneLine = lab => lab.locator('.g-text').evaluate(e => e.getBoundingClientRect().height <= 2 * parseFloat(getComputedStyle(e).lineHeight) + 1);
 
   // ---------- Wide, by mouse ----------
@@ -104,6 +110,8 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   for (const id of ['edited-digit', 'heatmap-h3', 'score-card']) assert.equal(await spot(id), true);
   assert.equal(await spot('heatmap-h1'), false);
   const h3 = await pixelsFor(page, 2, 1);
+  assert.notDeepEqual(await pixelColour(page, h3[0]), black); // tinted with h3's map
+  assert.match(await lab.locator('#edited-desc').textContent(), /tinted with h3's weight map\.$/);
   await clickPixel(page, h3[0]);
   assert.match(await text('#trace'), /^Last pixel \(row \d+, column \d+\) changed h1 [+−]\d\.\d\d, h2 [+−]\d\.\d\d, h3 \+\d\.\d\d, h4 [+−]\d\.\d\d, and Score −\d\.\d\d\.$/);
   for (let k = 1; (await state(page)).h[2] < 0.5; k++) await clickPixel(page, h3[k]);
@@ -119,6 +127,9 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await text('.g-text'), "Now click where h1's map is pink. h1 votes for 3. Watch its activation and Score.");
   for (const id of ['edited-digit', 'heatmap-h1', 'score-card']) assert.equal(await spot(id), true);
   const startH1 = (await state(page)).h[0];
+  const h1Best = (await pixelsFor(page, 0, -1))[0];
+  assert.notDeepEqual(await pixelColour(page, h1Best), black); // now tinted with h1's map
+  assert.match(await lab.locator('#edited-desc').textContent(), /tinted with h1's weight map\.$/);
   for (const j of await pixelsFor(page, 0, -1)) {
     await clickPixel(page, j);
     if ((await state(page)).h[0] <= startH1 - 0.2) break;
@@ -176,6 +187,8 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   // Hand edits are kept across tab switches; a new sample resets both stages.
   await lab.locator('#tab-1').click();
   assert.equal((await state(page)).added, handAdded);
+  // In explore freely the edited 3 has no tint.
+  assert.deepEqual(await pixelColour(page, (await pixelsFor(page, 2, 1))[10]), black); // a strong h3 pixel the test never clicked
   await lab.locator('#sample').selectOption('2');
   let s = await state(page);
   assert.deepEqual([s.sample, s.added, s.shown, Object.keys(s.ways).length], [2, 0, 'none', 0]);

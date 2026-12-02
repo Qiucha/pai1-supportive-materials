@@ -100,6 +100,14 @@
               <select id="sample"></select>
               <button id="reset" type="button">Reset to starting image</button>
             </div>
+            <div id="tint-picker" class="piece tool-group" role="group" aria-labelledby="tint-label">
+              <span id="tint-label">Map on the 3:</span>
+              <button type="button" data-tint="" aria-pressed="true">Off</button>
+              <button type="button" data-tint="0" aria-pressed="false" aria-label="h1's map">h1</button>
+              <button type="button" data-tint="1" aria-pressed="false" aria-label="h2's map">h2</button>
+              <button type="button" data-tint="2" aria-pressed="false" aria-label="h3's map">h3</button>
+              <button type="button" data-tint="3" aria-pressed="false" aria-label="h4's map">h4</button>
+            </div>
           </div>
           <div class="views">
             <canvas id="edited-digit" class="piece" width="448" height="448" tabindex="0" role="img" aria-label="Edited 3. Click a dark pixel to add ink, or use the arrow keys to move a pixel cursor and Enter to add the pixel under it." aria-describedby="edited-desc"></canvas>

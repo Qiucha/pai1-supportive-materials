@@ -97,7 +97,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await lab.locator('#stage-2').isHidden(), true);
   assert.equal(await page.locator('#compare, #prediction, [name=prediction]').count(), 0); // stage 2 never locks
   assert.match(await page.locator('.credit').innerText(), /CC BY-SA 3\.0/);
-  assert.equal(await lab.locator('.piece').count(), 14); // the spec's piece ids, without pixel-form (removed at the click-through), plus the guide's chips
+  assert.equal(await lab.locator('.piece').count(), 15); // the spec's piece ids, without pixel-form and with tint-picker (both from the click-through), plus the guide's chips
   assert.doesNotMatch(await lab.innerText(), /loudest|disagreeing|Chase|cutoff|Runs to make|verification/i);
 
   // Step 1: predict, then wake h3 to 0.5 by clicking where its map is green.
@@ -187,8 +187,18 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   // Hand edits are kept across tab switches; a new sample resets both stages.
   await lab.locator('#tab-1').click();
   assert.equal((await state(page)).added, handAdded);
-  // In explore freely the edited 3 has no tint.
-  assert.deepEqual(await pixelColour(page, (await pixelsFor(page, 2, 1))[10]), black); // a strong h3 pixel the test never clicked
+  // In explore freely the edited 3 starts with no tint; the learner can show any neuron's map on it.
+  const strongH3 = (await pixelsFor(page, 2, 1))[10]; // a strong h3 pixel the test never clicked
+  assert.deepEqual(await pixelColour(page, strongH3), black);
+  assert.equal(await lab.locator('#tint-picker [data-tint=""]').getAttribute('aria-pressed'), 'true');
+  await lab.locator('#tint-picker [data-tint="2"]').click();
+  assert.notDeepEqual(await pixelColour(page, strongH3), black);
+  assert.equal(await lab.locator('#tint-picker [data-tint="2"]').getAttribute('aria-pressed'), 'true');
+  assert.match(await lab.locator('#edited-desc').textContent(), /tinted with h3's weight map\.$/);
+  await lab.locator('#heatmap-h2 canvas').click(); // clicking a map shows it on the 3
+  assert.equal(await lab.locator('#tint-picker [data-tint="1"]').getAttribute('aria-pressed'), 'true');
+  await lab.locator('#heatmap-h2 canvas').click(); // and clicking it again turns it off
+  assert.deepEqual(await pixelColour(page, strongH3), black);
   await lab.locator('#sample').selectOption('2');
   let s = await state(page);
   assert.deepEqual([s.sample, s.added, s.shown, Object.keys(s.ways).length], [2, 0, 'none', 0]);
@@ -278,11 +288,11 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await lab.locator('#tab-2').click(); await lab.locator('#tab-1').click();
   await page.locator('#attack-title').focus();
   const order = [];
-  for (let k = 0; k < 10; k++) {
+  for (let k = 0; k < 15; k++) {
     await page.keyboard.press('Tab');
-    order.push(await page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('popovertarget') || a.getAttribute('data-a'); }));
+    order.push(await page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('popovertarget') || a.getAttribute('data-a') || (a.dataset.tint !== undefined ? 'tint-' + a.textContent : null); }));
   }
-  assert.deepEqual(order, ['tab-1', 'sample', 'reset', 'edited-digit', 'tip-h1', 'tip-h2', 'tip-h3', 'tip-h4', 'tip-legend', 'replay']);
+  assert.deepEqual(order, ['tab-1', 'sample', 'reset', 'tint-Off', 'tint-h1', 'tint-h2', 'tint-h3', 'tint-h4', 'edited-digit', 'tip-h1', 'tip-h2', 'tip-h3', 'tip-h4', 'tip-legend', 'replay']);
   await lab.locator('#sample').selectOption('0'); // a new sample clears the finished ways, so Step and Run are enabled again
   await page.locator('#attack-title').focus();
   await page.keyboard.press('Tab'); await page.keyboard.press('ArrowRight');

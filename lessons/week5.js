@@ -85,7 +85,7 @@ const Attack = (() => {
   const S = { stage: 1, sample: START_SAMPLE, ways: {}, shown: 'none' };
   let base, baseRes, x, res, last = null, probe = null;
   let cursor = 13 * 28 + 13, cursorOn = false;
-  let tint = null; // index of the hidden neuron whose weight map tints the edited 3 (guide steps 1 and 2)
+  let tint = null; // index of the hidden neuron whose weight map tints the edited 3: the learner picks it, and guide steps 1-2 set it
 
   const minus = s => s.replace('-', '−');
   const fz = z => minus(z.toFixed(2));
@@ -148,6 +148,7 @@ const Attack = (() => {
       renderTrace();
     });
     canvas.addEventListener('pointerleave', () => { probe = null; renderTrace(); });
+    canvas.addEventListener('click', () => setTint(tint === k ? null : k)); // clicking a map shows it on the 3
     return { canvas, caption: figure.querySelector('figcaption'), desc: figure.querySelector('.sr-only'), about };
   });
 
@@ -254,7 +255,8 @@ const Attack = (() => {
     });
 
     const n = +$('sample').value + 1;
-    const tintOn = tint != null && lab.classList.contains('guided');
+    const tintOn = tint != null;
+    document.querySelectorAll('#tint-picker [data-tint]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tint === (tint == null ? '' : String(tint)))));
     drawDigit($('edited-digit'), x, base, cursorOn && document.activeElement === $('edited-digit'), tintOn ? tint : null);
     drawDigit($('start-canvas'), base);
     const added = addedCount(x);
@@ -277,6 +279,7 @@ const Attack = (() => {
 
     maps.forEach((m, k) => {
       m.caption.textContent = 'h' + (k + 1) + ' · ' + side(k) + ' · ' + res.h[k].toFixed(2);
+      m.caption.classList.toggle('on-digit', tint === k);
       m.desc.textContent = 'Activation ' + res.h[k].toFixed(2) + '. ' + m.about;
     });
     renderTrace();
@@ -458,8 +461,15 @@ const Attack = (() => {
   setSample(START_SAMPLE);
   drawHeatmaps();
   const Gd = PAI.guide({ lab, id: 'w5-attack', script: SCRIPT, reset: resetLab });
-  // The tint belongs to the guide: it goes when the guide finishes or is skipped.
-  new MutationObserver(() => render()).observe(lab, { attributes: true, attributeFilter: ['class'] });
+  function setTint(k) {
+    tint = k;
+    render();
+    say(k == null ? 'No weight map on the edited 3.' : "The edited 3 now shows h" + (k + 1) + "'s weight map on its dark pixels.");
+  }
+  $('tint-picker').addEventListener('click', e => {
+    const b = e.target.closest('[data-tint]');
+    if (b) setTint(b.dataset.tint === '' ? null : +b.dataset.tint);
+  });
 
   // ---------- Wiring ----------
   const tabs = [$('tab-1'), $('tab-2')];

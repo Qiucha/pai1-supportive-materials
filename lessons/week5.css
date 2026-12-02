@@ -26,6 +26,8 @@
 #attack .tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
 #attack .tools { gap: .4rem .55rem; }
 #sample { padding-inline: .3rem; }
+#tint-picker button { min-inline-size: 2.2rem; padding-inline: .4rem; }
+#tint-picker button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 #attack .tool-group { gap: .3rem .35rem; }
 #attack .views { display: flex; gap: .65rem; align-items: flex-start; }
 #edited-digit { flex: none; box-sizing: border-box; inline-size: 380px; block-size: 380px; image-rendering: pixelated; touch-action: none; cursor: crosshair; border: 1px solid var(--line); border-radius: .35rem; }
@@ -35,6 +37,7 @@
 #attack .heatmaps figure { position: relative; margin: 0; }
 #attack .heatmaps canvas { display: block; box-sizing: border-box; inline-size: 132px; block-size: 132px; image-rendering: pixelated; cursor: crosshair; border: 1px solid var(--line); border-radius: .25rem; }
 #attack .heatmaps figcaption { inline-size: 132px; block-size: 1.4rem; font-size: .74rem; line-height: 1.4rem; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+#attack .heatmaps figcaption.on-digit { font-weight: 700; }
 #attack .heatmaps .info { position: absolute; top: .25rem; right: .25rem; inline-size: 1.35rem; block-size: 1.35rem; font-size: .72rem; background: var(--card); }
 
 /* Stage 2: one table, one row per way, with fixed row heights so it never grows while the ways run. */

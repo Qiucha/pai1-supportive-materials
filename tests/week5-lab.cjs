@@ -49,7 +49,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
       const h = s => { const e = l.querySelector(s); return e.getClientRects().length ? Math.round(e.getBoundingClientRect().height) : 0; };
       const stage = l.dataset.stage;
       const want = stage === '1'
-        ? { '#edited-digit': 380, '#score-card': 105, '#trace': 51, '#legend': 27, '.guide-strip': 84 }
+        ? { '#edited-digit': 380, '#score-card': 105, '#trace': 51, '#legend': 27, '#output-weights': 130, '.guide-strip': 84 }
         : { '#result-canvas': 200, '#start-canvas': 96, '#score-card': 105, '.guide-strip': 84 };
       for (const k in want) if (Math.abs(h(k) - want[k]) > 2) bad.push(k + ' ' + h(k));
       if (stage === '1') for (const n of [1, 2, 3, 4]) if (h('#heatmap-h' + n + ' canvas') !== 132) bad.push('heatmap ' + n);
@@ -97,7 +97,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await lab.locator('#stage-2').isHidden(), true);
   assert.equal(await page.locator('#compare, #prediction, [name=prediction]').count(), 0); // stage 2 never locks
   assert.match(await page.locator('.credit').innerText(), /CC BY-SA 3\.0/);
-  assert.equal(await lab.locator('.piece').count(), 15); // the spec's piece ids, without pixel-form and with tint-picker (both from the click-through), plus the guide's chips
+  assert.equal(await lab.locator('.piece').count(), 16); // the spec's piece ids, without pixel-form and with tint-picker and output-weights (click-through changes), plus the guide's chips
   assert.doesNotMatch(await lab.innerText(), /loudest|disagreeing|Chase|cutoff|Runs to make|verification/i);
 
   // Step 1: predict, then wake h3 to 0.5 by clicking where its map is green.
@@ -107,7 +107,12 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await lab.locator('[data-chip=Falls]').click();
   assert.equal(await text('.g-text'), "Click the edited 3 where h3's map is green. Watch h3's activation and Score.");
   assert.equal(await act('edited-digit'), true);
-  for (const id of ['edited-digit', 'heatmap-h3', 'score-card']) assert.equal(await spot(id), true);
+  for (const id of ['edited-digit', 'heatmap-h3', 'score-card', 'output-weights']) assert.equal(await spot(id), true);
+  // The output weights are drawn with their real values, next to the live activations, and the bias.
+  assert.deepEqual(await lab.locator('#output-weights .ow-w').allTextContents(), ['+4.33', '+4.07', '−4.33', '−3.33']);
+  assert.deepEqual(await lab.locator('#output-weights .ow-act').allTextContents(), ['0.61', '0.94', '0.16', '0.06']);
+  assert.equal(await lab.locator('#output-weights .ow-bias').textContent(), 'bias +1.03');
+  assert.equal(await lab.locator('#output-weights').isVisible(), true);
   assert.equal(await spot('heatmap-h1'), false);
   const h3 = await pixelsFor(page, 2, 1);
   assert.notDeepEqual(await pixelColour(page, h3[0]), black); // tinted with h3's map
@@ -155,6 +160,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.deepEqual(await lab.locator('#ways-body td.passes, #ways-body td.pixels').allInnerTexts(), Array(6).fill('not run yet'));
   assert.equal(await text('#tip-passes').then(t => t.split('. ')[0]), 'Running the network on an image once is one forward pass');
   assert.deepEqual([await text('#score'), await text('#status-line')], ['6.61', 'Still a 3.']); // stage 2 starts from the untouched 3
+  assert.equal(await lab.locator('#output-weights').isHidden(), true);
   await fit(page, lab); await snapshot('w5-step3');
   await lab.locator('#run-every').click();
   assert.match(await text('.g-text'), /^Press Run/);
@@ -343,7 +349,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     assert.equal(await lab.evaluate(e => e.classList.contains('guided')), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await lab.locator('.guide-strip').evaluate(e => getComputedStyle(e).position), 'sticky');
-    const tops = await lab.evaluate(e => ['#attack-title', '#stage-tabs', '#edited-digit', '#heatmap-h1', '#heatmap-h3', '#start-thumb', '#score-card', '#legend', '#trace'].map(s => e.querySelector(s).getBoundingClientRect().top));
+    const tops = await lab.evaluate(e => ['#attack-title', '#stage-tabs', '#edited-digit', '#heatmap-h1', '#heatmap-h3', '#start-thumb', '#score-card', '#legend', '#trace', '#output-weights'].map(s => e.querySelector(s).getBoundingClientRect().top));
     assert.deepEqual(tops, [...tops].sort((a, b) => a - b));
     const digit = await lab.locator('#edited-digit').boundingBox();
     assert.ok(Math.abs(digit.width - digit.height) < 1);

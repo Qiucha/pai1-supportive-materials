@@ -82,6 +82,21 @@
 #legend { gap: .2rem .7rem; font-size: .78rem; block-size: 1.7rem; }
 #legend .info { margin-inline-start: auto; }
 .swatch--zero { background: var(--card); border: 1px solid var(--line); }
+/* The output neuron: each hidden neuron's line is labelled with its output weight, coloured by sign and thicker when stronger. */
+#output-weights { display: block; inline-size: 100%; block-size: 130px; flex: none; }
+#output-weights text { fill: var(--ink); font: 12px var(--sans); }
+#output-weights .ow-act { fill: var(--muted); font: 11px var(--mono); }
+#output-weights .ow-w { font: 700 12px var(--mono); }
+#output-weights .ow-pill { fill: var(--card); stroke-width: 1.5; }
+#output-weights .ow-pill.pos { stroke: var(--positive); }
+#output-weights .ow-pill.neg { stroke: var(--negative); }
+#output-weights .ow-w.pos { fill: var(--positive); }
+#output-weights .ow-w.neg { fill: var(--negative); }
+#output-weights line.pos { stroke: var(--positive); }
+#output-weights line.neg { stroke: var(--negative); }
+#output-weights circle { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+#output-weights .ow-bias { fill: var(--muted); font-size: 11px; }
+#attack[data-stage="2"] #output-weights { display: none; }
 #trace { margin: 0; font-size: .78rem; line-height: 1.35; block-size: 4.05em; color: var(--muted); } /* fixed 3 lines */
 
 /* Narrow (below 64rem, #41): every view stays square, the tabs wrap below the title, and the side pieces stack in order. */

@@ -234,6 +234,32 @@ const Attack = (() => {
   // ---------- Render ----------
   function shownWay() { return S.shown !== 'none' && S.ways[S.shown] ? S.ways[S.shown] : null; }
 
+  // The output neuron: h1..h4 on the left, each line labelled with its output weight; the bias sits under the output node.
+  const ow = $('output-weights'), SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return ow.appendChild(e);
+  }
+  const OUT = { x: 286, y: 58 };
+  const actText = net.w2.map((v, k) => {
+    const y = 16 + k * 32;
+    svgEl('line', { x1: 64, y1: y, x2: OUT.x, y2: OUT.y, class: v > 0 ? 'pos' : 'neg', 'stroke-width': (0.8 + 0.9 * Math.abs(v)).toFixed(2) });
+    // The weight sits in a pill near the left end, where the lines are still apart.
+    const lx = 112, ly = y + (OUT.y - y) * (lx - 64) / (OUT.x - 64);
+    svgEl('rect', { x: lx - 24, y: ly - 9, width: 48, height: 18, rx: 9, class: 'ow-pill ' + (v > 0 ? 'pos' : 'neg') });
+    svgEl('text', { x: lx, y: ly + 4, class: 'ow-w ' + (v > 0 ? 'pos' : 'neg'), 'text-anchor': 'middle' }, signed(v));
+    svgEl('circle', { cx: 52, cy: y, r: 12 });
+    svgEl('text', { x: 52, y: y + 4, 'text-anchor': 'middle' }, 'h' + (k + 1));
+    return svgEl('text', { x: 34, y: y + 4, class: 'ow-act', 'text-anchor': 'end' });
+  });
+  svgEl('circle', { cx: OUT.x, cy: OUT.y, r: 20 });
+  svgEl('text', { x: OUT.x, y: OUT.y + 4, 'text-anchor': 'middle' }, 'Score');
+  svgEl('text', { x: OUT.x, y: OUT.y + 36, class: 'ow-bias', 'text-anchor': 'middle' }, 'bias ' + signed(net.b2));
+  $('ow-title').textContent = 'The output weights: ' + net.w2.map((v, k) => 'h' + (k + 1) + ' ' + signed(v)).join(', ') +
+    '. Score is the bias, ' + signed(net.b2) + ', plus each activation times its weight.';
+
   function renderTrace() {
     let text;
     if (probe) text = probe;
@@ -283,6 +309,7 @@ const Attack = (() => {
       m.desc.textContent = 'Activation ' + res.h[k].toFixed(2) + '. ' + m.about;
     });
     renderTrace();
+    actText.forEach((t, k) => { t.textContent = res.h[k].toFixed(2); });
 
     WAYS.forEach(v => {
       const row = $('ways-body').querySelector('[data-way="' + v.id + '"]');
@@ -416,7 +443,7 @@ const Attack = (() => {
         setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
         predict: { q: 'h3 votes against 3. If it wakes, Score…', choices: ['Rises', 'Falls'], answer: 'Falls' },
         get text() { return "Click the edited 3 where h3's map is " + colour(1) + ". Watch h3's activation and Score."; },
-        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h3', 'score-card'],
+        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h3', 'score-card', 'output-weights'],
         done: e => {
           if (e.type !== 'add' || res.h[2] < 0.5) return false;
           stepStart.woke = { h3: res.h[2], z: res.z };
@@ -429,7 +456,7 @@ const Attack = (() => {
       { enter: () => { stepStart.h1 = res.h[0]; tint = 0; render(); },
         setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
         get text() { return "Now click where h1's map is " + colour(-1) + '. h1 votes for 3. Watch its activation and Score.'; },
-        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h1', 'score-card'],
+        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h1', 'score-card', 'output-weights'],
         done: e => e.type === 'add' && res.h[0] <= stepStart.h1 - 0.2,
         notice: "h1 fell and Score fell again. Two ways down: wake a 'not 3' neuron, or quiet an 'is 3' one." },
       { enter: () => { tint = null; render(); },

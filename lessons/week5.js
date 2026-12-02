@@ -341,6 +341,13 @@ const Attack = (() => {
     for (let i = 1; i <= k; i++) out = (out * BigInt(nn - k + i)) / BigInt(i);
     return out;
   }
+  function sciNotation(big) {
+    const s = big.toString();
+    const exp = s.length - 1;
+    const lead = Math.round(Number(s.slice(0, 4)) / 10) / 100;
+    if (lead >= 10) return 'about 1.00 × 10<sup>' + (exp + 1) + '</sup>';
+    return 'about ' + lead.toFixed(2) + ' × 10<sup>' + exp + '</sup>';
+  }
   // Changing the sample resets both stages. It doesn't touch the checks below the lab.
   function setSample(i) {
     stopRuns();
@@ -352,10 +359,7 @@ const Attack = (() => {
     S.shown = 'none';
     resetEdits();
     const dark = base.filter(v => !v).length;
-    $('combination').textContent = 'C(' + dark + ', 20) = ' + combination(dark, 20).toString();
-    $('answer2').textContent =
-      "Wake the strongest 'not a 3' neuron needs zero passes to make its list. The gradient needs one forward pass and one backward pass. Trying every pixel needs " +
-      dark + ' forward passes for this sample\'s ' + dark + ' dark pixels. Passes to make the list and pixels added measure different things.';
+    $('combination').innerHTML = sciNotation(combination(dark, 20));
     render();
   }
 
@@ -560,12 +564,130 @@ const Attack = (() => {
     show(row.dataset.way);
   });
 
-  ['1', '2'].forEach(i => {
-    document.querySelectorAll('[name="check' + i + '"]').forEach(e => {
-      e.addEventListener('change', () => { $('reveal' + i).disabled = false; });
+  // ---------- Hook blurred reveal ----------
+  const thinkReveal = document.querySelector('.think-reveal');
+  if (thinkReveal) {
+    thinkReveal.addEventListener('click', e => {
+      const answer = $('hook-why');
+      answer.classList.remove('is-hidden');
+      answer.removeAttribute('aria-hidden');
+      answer.inert = false;
+      e.currentTarget.setAttribute('aria-expanded', 'true');
+      e.currentTarget.hidden = true;
+      answer.focus();
     });
-    $('reveal' + i).addEventListener('click', () => { $('answer' + i).hidden = false; });
-  });
+  }
+
+  // ---------- Predict, then reveal checks (built from Attack + CENTERPIECE on sample 2) ----------
+  (function buildChecks() {
+    const sig = z => 1 / (1 + Math.exp(-z));
+    const H3 = 2;
+    const start = samples[START_SAMPLE];
+    const h0 = Attack.forward(net, start).h;
+    const zOf = h => h.reduce((a, hk, k) => a + net.w2[k] * hk, net.b2);
+    const z0 = zOf(h0);
+    const zWith = v => { const h = h0.slice(); h[H3] = v; return zOf(h); };
+    const counts = samples.map(s => WAYS.map(w => Attack.pixelsToFool(net, s, w.rank(net, s).order)));
+    const c2 = counts[START_SAMPLE];
+    const neuronCounts = counts.map(c => c[1]);
+    const nMin = Math.min(...neuronCounts), nMax = Math.max(...neuronCounts);
+    const traces = WAYS.map(w => {
+      const order = w.rank(net, start).order, y = start.slice(), out = [z0];
+      for (let n = 0; n < 30; n++) { y[order[n]] = 1; out.push(Attack.forward(net, y).z); }
+      return out;
+    });
+
+    $('hook-pixels').textContent = String(Math.min(...c2));
+    $('checks-intro').textContent = "Both checks start from the lab's starting 3 (sample 2): Score " + fz(z0) + ', p = ' + sig(z0).toFixed(3) + ". Answering doesn't change your lab.";
+    $('check1-q').textContent = "On the starting 3, h3's activation rises from " + fz(h0[H3]) + " to 0.50 and nothing else changes. Does the network still say 3?";
+    $('check1-a').textContent = "Yes. h3's output weight is " + fz(net.w2[H3]) + ', so the Score falls by ' + fz(-net.w2[H3]) + ' × ' + fz(0.5 - h0[H3]) + ' ≈ ' + fz(z0 - zWith(0.5)) + ', from ' + fz(z0) + ' to ' + fz(zWith(0.5)) + ". That's still well above 0 (the cut-off), so the network isn't fooled. Even with h3 fully awake the Score is " + fz(zWith(1)) + ". Waking one neuron isn't enough; the others have to fall too.";
+    $('check2-q').textContent = 'Wake a neuron needs no passes to make its list (0 in "Passes to make the list"). Is it also the way that adds the fewest pixels?';
+    $('check2-a').textContent = 'No. It adds the most on every one of the six 3s (' + nMin + '–' + nMax + ' pixels) before the network is fooled. Its list follows h3 alone. On the starting 3, h3 is almost fully awake after 5 pixels, and the Score is ' + fz(traces[1][5]) + ". h3 can't wake any further, so the next " + (c2[1] - 5) + ' pixels help only when they happen to wake h4 (also against 3) or quiet h1 and h2.';
+
+    // Chips: choose one before opening the reveal.
+    document.querySelectorAll('.check [data-chip]').forEach(b => b.addEventListener('click', () => {
+      const name = b.dataset.chip;
+      document.querySelectorAll('.check [data-chip="' + name + '"]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+      document.querySelector('.check [data-note="' + name + '"]').textContent = 'You chose: ' + b.textContent + '. Open the reveal to compare.';
+    }));
+
+    // Check 1: Score number line (-1 to 8) + live h3 slider (h0[2] to 1).
+    const xLine = z => 30 + ((z + 1) / 9) * 520;
+    const refs = [[z0, 'start'], [zWith(0.5), 'h3 = 0.50'], [zWith(1), 'h3 = 1']];
+    let lineSvg = '<svg class="check-svg" viewBox="0 0 580 108" role="img" aria-label="Score number line from −1 to 8, with the cut-off at 0">';
+    lineSvg += '<line x1="30" y1="62" x2="550" y2="62" stroke="currentColor"/>';
+    lineSvg += '<line x1="' + xLine(0) + '" y1="36" x2="' + xLine(0) + '" y2="88" stroke="var(--negative)" stroke-width="2"/>';
+    lineSvg += '<text x="' + (xLine(0) + 6) + '" y="102">0 is the cut-off: below it, fooled (not a 3)</text>';
+    for (let t = -1; t <= 8; t++) {
+      lineSvg += '<line x1="' + xLine(t) + '" y1="59" x2="' + xLine(t) + '" y2="65" stroke="currentColor"/>';
+      lineSvg += '<text class="tick-label" x="' + xLine(t) + '" y="80" text-anchor="middle">' + minus(String(t)) + '</text>';
+    }
+    refs.forEach(([z, lab], i) => {
+      lineSvg += '<circle cx="' + xLine(z) + '" cy="62" r="3.5" fill="var(--muted)"/>';
+      lineSvg += '<text class="ref-label" x="' + xLine(z) + '" y="' + (14 + i * 13) + '" text-anchor="middle">' + lab + ' (' + fz(z) + ')</text>';
+    });
+    lineSvg += '<line id="check1-stem" x1="' + xLine(zWith(0.5)) + '" y1="48" x2="' + xLine(zWith(0.5)) + '" y2="62" stroke="var(--accent)" stroke-width="2"/>';
+    lineSvg += '<circle id="check1-dot" cx="' + xLine(zWith(0.5)) + '" cy="62" r="6" fill="var(--accent)"/>';
+    lineSvg += '<text id="check1-tag" class="live-label" x="' + xLine(zWith(0.5)) + '" y="44" text-anchor="middle"></text>';
+    lineSvg += '</svg>';
+    $('check1-line').innerHTML = lineSvg;
+
+    const slider = $('check1-h3');
+    slider.min = h0[H3].toFixed(2);
+    slider.value = '0.50';
+    const dot = $('check1-dot'), stem = $('check1-stem'), tag = $('check1-tag'), live = $('check1-live');
+    function updateH3() {
+      const v = +slider.value, z = zWith(v), p = sig(z), lx = xLine(z);
+      dot.setAttribute('cx', lx);
+      stem.setAttribute('x1', lx);
+      stem.setAttribute('x2', lx);
+      tag.setAttribute('x', lx);
+      tag.textContent = 'Score ' + fz(z);
+      live.textContent = 'h3 ' + v.toFixed(2) + ' → Score ' + fz(z) + ', p = ' + p.toFixed(3) + ': ' + (z >= 0 ? 'still a 3' : 'not a 3 (fooled)');
+    }
+    slider.addEventListener('input', updateH3);
+    updateH3();
+
+    // Check 2: side-by-side Score z and Probability p against pixels added on the starting 3.
+    const col = ['var(--chart-1, #38522f)', 'var(--chart-3, #903e59)', 'var(--chart-2, #16665d)'];
+    const pTraces = traces.map(tr => tr.map(sig));
+    function renderWayChart(opts) {
+      const W = 380, Hh = 248, L = 42, R = 14, T = 26, B = 36;
+      const xC = n => L + (n / 30) * (W - L - R);
+      const yC = v => T + ((opts.max - v) / (opts.max - opts.min)) * (Hh - T - B);
+      let s = '<svg class="check-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + opts.aria + '">';
+      s += '<text x="' + L + '" y="16" style="font-weight:700">' + opts.title + '</text>';
+      opts.ticks.forEach(v => {
+        s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yC(v) + '" y2="' + yC(v) + '" stroke="var(--line)"/>';
+        s += '<text class="tick-label" x="' + (L - 7) + '" y="' + (yC(v) + 4) + '" text-anchor="end">' + opts.fmt(v) + '</text>';
+      });
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yC(opts.cut) + '" y2="' + yC(opts.cut) + '" stroke="var(--negative)" stroke-width="2"/>';
+      s += '<text x="' + xC(16.5).toFixed(1) + '" y="' + (yC(opts.cut) + 15) + '" text-anchor="middle" style="fill:var(--negative);font-size:11.5px">' + opts.cutLabel + '</text>';
+      for (let n = 0; n <= 30; n += 5) {
+        s += '<text class="tick-label" x="' + xC(n) + '" y="' + (Hh - 15) + '" text-anchor="middle">' + n + '</text>';
+      }
+      s += '<text x="' + ((W - R + L) / 2) + '" y="' + (Hh - 1) + '" text-anchor="middle">pixels added</text>';
+      opts.series.forEach((tr, k) => {
+        const stop = Math.min(c2[k], 30);
+        const pts = tr.slice(0, stop + 1).map((v, n) => xC(n).toFixed(1) + ',' + yC(v).toFixed(1)).join(' ');
+        s += '<polyline points="' + pts + '" fill="none" stroke="' + col[k] + '" stroke-width="2.5"/>';
+        s += '<circle cx="' + xC(stop).toFixed(1) + '" cy="' + yC(tr[stop]).toFixed(1) + '" r="4" fill="' + col[k] + '"/>';
+      });
+      return s + '</svg>';
+    }
+    const legend = '<div class="check2-legend">' + WAYS.map((w, k) => '<span style="color:' + col[k] + '"><i aria-hidden="true"></i>' + w.short + ': ' + c2[k] + '</span>').join('') + '</div>';
+    const scoreChart = renderWayChart({
+      title: 'Score z', aria: 'Score against pixels added for the three ways on the starting 3',
+      min: -2, max: 8, ticks: [-2, 0, 2, 4, 6, 8], fmt: v => minus(String(v)),
+      cut: 0, cutLabel: '0 cut-off (fooled below)', series: traces
+    });
+    const probChart = renderWayChart({
+      title: 'Probability p', aria: 'Probability against pixels added for the three ways on the starting 3',
+      min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: v => v === 0 || v === 1 ? String(v) : v.toFixed(2).replace(/0$/, ''),
+      cut: 0.5, cutLabel: '0.5 cut-off (fooled below)', series: pTraces
+    });
+    $('check2-chart').innerHTML = legend + '<div class="check2-charts">' + scoreChart + probChart + '</div>';
+  })();
 
   PAI.onAppearanceChange(() => {
     drawHeatmaps();

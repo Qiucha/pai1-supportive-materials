@@ -36,34 +36,31 @@
   <main id="main-content" class="lesson one-screen" tabindex="-1">
     <aside class="context" aria-label="Where we are">
       <span class="eyebrow">Where we are</span>
-      <p><strong>Week 5 · Neural network.</strong> In Week 4, one neuron combined inputs into a probability. This week, four hidden neurons feed an output neuron. We keep the network fixed and change its input.</p>
+      <p><strong>Week 5 · Neural network.</strong> In Week 4 one neuron weighed two ratings of a boat into a score, and the sigmoid turned the score into a probability. The best it could draw was a straight line. This week five such neurons work together to answer "is this handwritten digit a 3?" In Week 4 we changed the weights and kept the boats fixed. This week the weights are fixed, and we change the digit.</p>
     </aside>
 
     <header class="hook reading-prose">
       <h1>Can a few pixels change the answer?</h1>
       <canvas id="hook-digit" class="hook-digit" width="112" height="112" role="img" aria-label="A clean handwritten 3 from sample 2."></canvas>
-      <p>Can you add a few pixels to a handwritten 3 so it still looks like a 3 to you, but the model says it isn't?</p>
-      <fieldset>
-        <legend>Make a prediction before you edit.</legend>
-        <div class="options">
-          <label><input type="radio" name="hook" value="yes">I think so.</label>
-          <label><input type="radio" name="hook" value="no">I doubt it.</label>
-          <label><input type="radio" name="hook" value="unsure">I am unsure.</label>
+      <div class="think-first">
+        <p class="think-q">Can you add a few pixels to this handwritten 3 so it still looks like a 3 to you, while the network says it isn't? Decide, then reveal the answer.</p>
+        <button type="button" class="think-reveal" aria-controls="hook-why" aria-expanded="false">Reveal the answer</button>
+        <div id="hook-why" class="think-a is-hidden" tabindex="-1" aria-hidden="true" inert>
+          <p>Yes. On this 3, adding <span id="hook-pixels">6</span> pixels is enough, under 1% of the image. When the network says "not a 3" while you still see a 3, we've <em>fooled</em> it. Only you can judge the "still looks like a 3" part; the network can't.</p>
         </div>
-      </fieldset>
-      <p>An adversarial example is an input someone changes to make a model disagree with a person's judgment. A changed model label alone does not prove that the edited digit still looks like a 3. You judge that part.</p>
+      </div>
     </header>
 
     <section class="model reading-prose">
       <h2>A network of neurons</h2>
-      <p>This multilayer perceptron has 784 pixel inputs, four hidden neurons, and one output neuron. Each neuron multiplies its inputs by its weights, adds a bias, then applies the sigmoid function. The sigmoid maps the sum to a value between zero and one.</p>
-      <p>In Week 4 you rated the features by hand; here the network learned its own.</p>
+      <p>Our network has three layers. The first is the image itself: 784 pixels, 28 by 28. The second is four neurons we call <em>hidden</em>, because we never see their outputs on the screen unless we look. The third is one output neuron, which gives the probability that the digit is a 3. Every neuron here is Week 4's neuron: it multiplies each rating by its weight, adds the results and the bias to get a score, and the sigmoid turns the score into a number between 0 and 1.</p>
+      <p>In Week 4 a person rated each boat's two features, mast and cabin, from 0 to 1, and we set the weights and bias by hand. Here nobody picks the features. Each pixel is a rating: 0 for dark, 1 for ink. Each hidden neuron weighs all 784 pixels, so it works like a feature the network found for itself. We didn't set these weights by hand. A computer found them with Week 4's climb, using thousands of labelled digits.</p>
       <svg class="diagram" viewBox="0 0 700 260" role="img" aria-labelledby="architecture-title architecture-desc">
         <title id="architecture-title">The network for "is it a 3?"</title>
-        <desc id="architecture-desc">Each of 784 pixels connects to all four hidden neurons. Each hidden neuron applies its own weights, bias, and sigmoid. Only the four hidden activations feed the output neuron. The output applies its own four weights, bias, and sigmoid to compute the probability of a 3.</desc>
+        <desc id="architecture-desc">Each of 784 pixel ratings connects to all four hidden neurons. Each hidden neuron applies its own weights, bias, and sigmoid. Only the four hidden activations feed the output neuron. The output neuron applies its own four weights, bias, and sigmoid to compute the probability of a 3.</desc>
         <rect x="20" y="65" width="165" height="120" rx="8"/>
         <text x="40" y="100">28 by 28 pixels</text>
-        <text x="40" y="125">784 inputs</text>
+        <text x="40" y="125">784 ratings</text>
         <text x="40" y="150">Dark 0, ink 1</text>
         <path d="M185 125 L300 40 M185 125 L300 100 M185 125 L300 160 M185 125 L300 220 M340 40 L485 125 M340 100 L485 125 M340 160 L485 125 M340 220 L485 125"/>
         <circle cx="320" cy="40" r="20"/>
@@ -79,7 +76,7 @@
         <text x="500" y="140">P(is 3 | x)</text>
         <text x="365" y="245">Output weights v1, v2, v3, v4</text>
       </svg>
-      <p>All four hidden neurons receive the same pixels. Their activations describe internal responses, not calibrated class probabilities. The output neuron receives those activations and multiplies them by its own weights. A higher hidden activation can lower the final probability when its output weight is negative.</p>
+      <p>The output neuron is Week 4's neuron with four ratings instead of two. Its ratings are the four hidden neurons' outputs. We call a hidden neuron's output its <em>activation</em>. It's a number between 0 and 1, like Week 4's probability, but it isn't the probability of anything we named. It just says how strongly that neuron responds to this image. Some hidden neurons push the output toward "is a 3" (positive output weight), and others push it away (negative output weight). Because the output neuron combines four of these responses instead of two fixed ratings, the network isn't limited to one straight line. That's the bend Week 4 promised.</p>
     </section>
 
     <div class="interactive-stack">
@@ -172,75 +169,92 @@
       <details class="disclosure">
         <summary>Trace the forward pass and the gradient</summary>
         <div class="disclosure-body">
-          <p>Write the image as $x$. Each pixel $x_j$ is zero or one. Hidden neuron $i$ has input weights $w_{ij}$ and bias $b_i$. Its activation is $h_i$. The output has weights $v_i$ and bias $b_{\text{out}}$.</p>
+          <p>Write the image as $x$, where each pixel rating $x_j$ is 0 (dark) or 1 (ink). Hidden neuron $i$ gives pixel $j$ the weight $w_{ij}$ and has its own bias $b_i$. Its score goes through the sigmoid to give its activation $h_i$:</p>
           <div class="formula">$$h_i(x)=\sigma\left(b_i+\sum_{j=1}^{784}w_{ij}x_j\right),\quad i=1,\dots,4$$</div>
-          <div class="formula">$$p=P(\text{is 3}\mid x)=\sigma\left(b_{\text{out}}+\sum_{i=1}^{4}v_i h_i(x)\right)$$</div>
-          <p>Here $\sigma(z)=1/(1+e^{-z})$. The model is fooled when $p &lt; 0.5$. At exactly 0.5 it still says "yes".</p>
-          <p>The chain rule multiplies the output slope, the output weight, the hidden sigmoid slope, and the input weight. It sums the contributions through all four hidden neurons.</p>
+          <p>The output neuron treats $h_1,\dots,h_4$ as its four ratings, with weights $v_1,\dots,v_4$ and bias $b_{\text{out}}$. Its score is $z$, as in Week 4, and the sigmoid turns $z$ into the probability $p$:</p>
+          <div class="formula">$$z=b_{\text{out}}+\sum_{i=1}^{4}v_i h_i(x),\qquad p=P(\text{is 3}\mid x)=\sigma(z)$$</div>
+          <p>Here $\sigma(z)=1/(1+e^{-z})$. The network is fooled when the score drops below 0, or equivalently when $p$ drops below the 0.5 cut-off. At $z=0$ ($p=0.5$), it still says "3".</p>
+          <p>The gradient tells us how fast the output changes as each pixel brightens a little. By the chain rule, $\partial p/\partial x_j$ multiplies four slopes, one per link in the chain: $p(1-p)$ is the output sigmoid's slope, $v_i$ is the output weight, $h_i(1-h_i)$ is the hidden sigmoid's slope, and $w_{ij}$ is the pixel's weight. We add this up over all four hidden neurons:</p>
           <div class="formula">$$\begin{aligned}\frac{\partial p}{\partial x_j}&=p(1-p)\sum_{i=1}^{4}v_i h_i(1-h_i)w_{ij}\end{aligned}$$</div>
           <div class="formula">$$\begin{aligned}\frac{\partial\log p}{\partial x_j}&=\frac{1}{p}\frac{\partial p}{\partial x_j}\\&=(1-p)\sum_{i=1}^{4}v_i h_i(1-h_i)w_{ij}\end{aligned}$$</div>
-          <p>At a fixed image, $1/p$ is the same positive factor for every pixel. The probability slope and log-probability slope therefore have identical signs and rankings. The gradient strategy uses the log-probability slope.</p>
-          <p>A derivative describes a small brightness change at the starting image. A full binary flip changes zero to one. The linear approximation can miss that flip's effect because the sigmoid slopes change as the image changes.</p>
+          <p>Why $\log p$? It's the log-likelihood of the label "3", the same quantity Week 4 climbed to train a neuron. Training pushes it up by changing the weights and biases; the attack pushes it down by changing the pixels. At a fixed image, dividing by $p$ scales every pixel's gradient by the same positive factor, so the order of pixels is the same either way. Follow the gradient uses $\partial\log p/\partial x_j$.</p>
+          <p>The gradient tells us what happens if a pixel gets a little brighter. We actually flip it all the way from 0 to 1, which is a big jump. Over a big jump the sigmoid's slopes change, so the gradient's list is a good guess, not a guarantee. That's why it doesn't always win.</p>
         </div>
       </details>
     </section>
 
-    <section class="check">
-      <h2>Predict, then reveal</h2>
+    <section class="check" aria-labelledby="checks-title">
+      <h2 id="checks-title">Predict, then reveal</h2>
+      <p id="checks-intro"></p>
       <div class="check-item">
-        <fieldset>
-          <legend>Check 1: Only one hidden activation rises. Its output weight is negative. What happens to p?</legend>
-          <div class="options">
-            <label><input type="radio" name="check1" value="rise">It rises.</label>
-            <label><input type="radio" name="check1" value="fall">It falls.</label>
+        <h3>1. Is it still a 3?</h3>
+        <p id="check1-q"></p>
+        <p class="choose-label">Choose one:</p>
+        <div class="chips" role="group" aria-label="Choose one">
+          <button type="button" data-chip="c1" aria-pressed="false">Still a 3</button>
+          <button type="button" data-chip="c1" aria-pressed="false">Not a 3</button>
+        </div>
+        <p class="chip-note" data-note="c1" aria-live="polite"></p>
+        <details id="check-one" class="disclosure">
+          <summary>Reveal the Score</summary>
+          <div class="disclosure-body">
+            <div id="check1-line"></div>
+            <label class="h3-slider-row">h3's activation <input id="check1-h3" type="range" min="0.16" max="1" step="0.01" value="0.50"></label>
+            <p class="live" id="check1-live" aria-live="polite"></p>
+            <p id="check1-a"></p>
           </div>
-        </fieldset>
-        <button id="reveal1" type="button" disabled>Reveal answer 1</button>
-        <p id="answer1" hidden>The negative output weight turns the activation increase into a smaller output sum. The sigmoid increases with its input, so p falls.</p>
+        </details>
       </div>
       <div class="check-item">
-        <fieldset>
-          <legend>Check 2: Which strategy needs the fewest passes to rank pixels?</legend>
-          <div class="options">
-            <label><input type="radio" name="check2" value="every">Try every pixel</label>
-            <label><input type="radio" name="check2" value="neuron">Wake the strongest 'not a 3' neuron</label>
-            <label><input type="radio" name="check2" value="grad">Follow the gradient</label>
+        <h3>2. Cheapest list, fewest pixels?</h3>
+        <p id="check2-q"></p>
+        <p class="choose-label">Choose one:</p>
+        <div class="chips" role="group" aria-label="Choose one">
+          <button type="button" data-chip="c2" aria-pressed="false">Yes, fewest</button>
+          <button type="button" data-chip="c2" aria-pressed="false">No</button>
+        </div>
+        <p class="chip-note" data-note="c2" aria-live="polite"></p>
+        <details id="check-two" class="disclosure">
+          <summary>Reveal: Score as each way adds pixels</summary>
+          <div class="disclosure-body">
+            <div id="check2-chart"></div>
+            <p id="check2-a"></p>
           </div>
-        </fieldset>
-        <button id="reveal2" type="button" disabled>Reveal answer 2</button>
-        <p id="answer2" hidden></p>
+        </details>
       </div>
     </section>
 
     <section class="deeper reading-prose">
       <h2>Going deeper</h2>
       <details class="disclosure">
-        <summary>Change what you optimize</summary>
+        <summary>Training and attacking</summary>
         <div class="disclosure-body">
           <svg class="diagram" viewBox="0 0 480 270" role="img" aria-labelledby="training-title training-desc">
-            <title id="training-title">Training and attacking change different quantities</title>
-            <desc id="training-desc">Training keeps a labeled input fixed and changes weights and biases to improve predictions. Attacking keeps weights and biases fixed and changes pixels to lower the probability of a 3.</desc>
+            <title id="training-title">Training and attacking change different things</title>
+            <desc id="training-desc">Training keeps labelled digits fixed and changes the weights and biases to raise log p. Attacking keeps the weights and biases fixed and changes pixels to lower log p.</desc>
             <rect x="15" y="15" width="450" height="110" rx="8"/>
             <text x="30" y="42">Training</text>
-            <text x="30" y="70">Keep labeled input fixed.</text>
-            <text x="30" y="98">Change weights and biases to improve predictions.</text>
+            <text x="30" y="70">Keep labelled digits fixed.</text>
+            <text x="30" y="98">Change weights and biases to raise log p.</text>
             <rect x="15" y="145" width="450" height="110" rx="8"/>
             <text x="30" y="172">Attacking</text>
             <text x="30" y="200">Keep weights and biases fixed.</text>
-            <text x="30" y="228">Change pixels to lower P(is 3 | x).</text>
+            <text x="30" y="228">Change pixels to lower log p.</text>
           </svg>
-          <p>Training changes weights and biases to improve predictions on labeled examples. Attacking keeps those parameters fixed and changes the input to lower the probability of a 3.</p>
-          <p>Adding ink increases a pixel value, so we choose a dark pixel with a negative derivative. Removing ink decreases a pixel value, so we choose a lit pixel with a positive derivative. Both rules use a local approximation.</p>
-          <p>Brightness can take any value between zero and one. A partial brightness adjustment differs from a complete binary flip. Would trying every pixel and chasing a neuron still work? Trying every pixel still works, but you must choose a brightness step size for the comparison. Chasing a neuron still works because its signed weights give the direction to push its activation. Keep each adjusted brightness within zero and one.</p>
-          <p>Trying every pixel tests single additions in isolation. It does not test every combination of additions. For the selected 3, the number of ways to choose 20 dark pixels is <span id="combination"></span>.</p>
-          <p>Reranking after every edit can change the next choice because the current image changes the sigmoid slopes. It also repeats the ranking work. Our comparison ranks once at the starting image. The neuron strategy considers one hidden neuron's weights. The gradient combines all four neurons and their current slopes.</p>
+          <p>Training and attacking use the same number, $\log p$ (the log-likelihood of the right label), and the same gradient. Training keeps the labelled digits fixed and changes the weights and biases to push $\log p$ up. Attacking keeps the weights and biases fixed and changes the pixels to push $\log p$ down.</p>
+          <p>In Stage 2, Follow the gradient makes one forward pass and one backward pass. Why is one backward pass enough for all 784 pixels? The forward pass computes each neuron's activation and stores it. The backward pass walks back through the same connections once, applying the chain rule at each layer, so it costs about as much as one forward pass — not 784 of them.</p>
+          <p>Adding ink raises a pixel's rating from 0 to 1, so we pick a dark pixel whose gradient is negative. Removing ink lowers a pixel's rating from 1 to 0, so we pick an ink pixel whose gradient is positive.</p>
+          <p>If pixels could take any brightness between 0 and 1, all three ways would still work. Try every pixel would need a choice of how much to brighten each pixel. Wake a neuron would still use h3's weights to pick which pixels to brighten, keeping every pixel between 0 and 1.</p>
+          <p>Try every pixel tests each pixel on its own, not in groups. Testing every group of 20 dark pixels on the selected 3 would mean checking <span id="combination"></span> images, far more than any computer could ever run.</p>
+          <p>All three ways make their list once, from the untouched 3. Remaking the list after every added pixel can pick better pixels, because the sigmoid's slopes change as the image changes, but it costs a fresh round of passes each time. Wake a neuron looks only at h3's weights, while Follow the gradient combines all four hidden neurons and their current slopes.</p>
+          <p>Our small network uses the sigmoid in its hidden neurons so every neuron works just like Week 4's. Deeper networks rarely use the sigmoid in hidden layers: when many sigmoid layers are stacked, the gradient shrinks at each layer until it fades away (called <em>vanishing gradients</em>), making early layers hard to train.</p>
         </div>
       </details>
     </section>
 
     <footer class="unlock">
       <span class="eyebrow">What this unlocks</span>
-      <p>Next, we'll use what we've learned so far to evaluate a model that's already been built.</p>
+      <p>This week we kept the weights fixed and found that a network can still be fooled by a handful of added pixels. In Week 6 we take systems someone else built and ask how to judge them: which counts, which comparisons, and what a single headline number does and doesn't tell us.</p>
       <nav class="lesson-nav" aria-label="Lessons">
         <a href="week4.html">Previous: Week 4</a>
         <a href="../index.html">All lessons</a>

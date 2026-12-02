@@ -641,31 +641,45 @@ const Attack = (() => {
     slider.addEventListener('input', updateH3);
     updateH3();
 
-    // Check 2: Score against pixels added on the starting 3, one line per way.
-    const W = 580, Hh = 246, L = 42, R = 152, T = 14, B = 34;
-    const xC = n => L + (n / 30) * (W - L - R);
-    const yC = z => T + ((8 - z) / 10) * (Hh - T - B);
+    // Check 2: side-by-side Score z and Probability p against pixels added on the starting 3.
     const col = ['var(--chart-1, #38522f)', 'var(--chart-3, #903e59)', 'var(--chart-2, #16665d)'];
-    let chartSvg = '<svg class="check-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Score against pixels added for the three ways on the starting 3">';
-    for (let z = -2; z <= 8; z += 2) {
-      chartSvg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yC(z) + '" y2="' + yC(z) + '" stroke="var(--line)"/>';
-      chartSvg += '<text class="tick-label" x="' + (L - 8) + '" y="' + (yC(z) + 4) + '" text-anchor="end">' + minus(String(z)) + '</text>';
+    const pTraces = traces.map(tr => tr.map(sig));
+    function renderWayChart(opts) {
+      const W = 380, Hh = 248, L = 42, R = 14, T = 26, B = 36;
+      const xC = n => L + (n / 30) * (W - L - R);
+      const yC = v => T + ((opts.max - v) / (opts.max - opts.min)) * (Hh - T - B);
+      let s = '<svg class="check-svg" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + opts.aria + '">';
+      s += '<text x="' + L + '" y="16" style="font-weight:700">' + opts.title + '</text>';
+      opts.ticks.forEach(v => {
+        s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yC(v) + '" y2="' + yC(v) + '" stroke="var(--line)"/>';
+        s += '<text class="tick-label" x="' + (L - 7) + '" y="' + (yC(v) + 4) + '" text-anchor="end">' + opts.fmt(v) + '</text>';
+      });
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yC(opts.cut) + '" y2="' + yC(opts.cut) + '" stroke="var(--negative)" stroke-width="2"/>';
+      s += '<text x="' + xC(16.5).toFixed(1) + '" y="' + (yC(opts.cut) + 15) + '" text-anchor="middle" style="fill:var(--negative);font-size:11.5px">' + opts.cutLabel + '</text>';
+      for (let n = 0; n <= 30; n += 5) {
+        s += '<text class="tick-label" x="' + xC(n) + '" y="' + (Hh - 15) + '" text-anchor="middle">' + n + '</text>';
+      }
+      s += '<text x="' + ((W - R + L) / 2) + '" y="' + (Hh - 1) + '" text-anchor="middle">pixels added</text>';
+      opts.series.forEach((tr, k) => {
+        const stop = Math.min(c2[k], 30);
+        const pts = tr.slice(0, stop + 1).map((v, n) => xC(n).toFixed(1) + ',' + yC(v).toFixed(1)).join(' ');
+        s += '<polyline points="' + pts + '" fill="none" stroke="' + col[k] + '" stroke-width="2.5"/>';
+        s += '<circle cx="' + xC(stop).toFixed(1) + '" cy="' + yC(tr[stop]).toFixed(1) + '" r="4" fill="' + col[k] + '"/>';
+      });
+      return s + '</svg>';
     }
-    chartSvg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yC(0) + '" y2="' + yC(0) + '" stroke="var(--negative)" stroke-width="2"/>';
-    chartSvg += '<text x="' + (W - R + 10) + '" y="' + (yC(0) + 4) + '" style="fill:var(--negative);font-size:12px">0 cut-off (fooled below)</text>';
-    for (let n = 0; n <= 30; n += 5) {
-      chartSvg += '<text class="tick-label" x="' + xC(n) + '" y="' + (Hh - 14) + '" text-anchor="middle">' + n + '</text>';
-    }
-    chartSvg += '<text x="' + ((W - R + L) / 2) + '" y="' + (Hh - 1) + '" text-anchor="middle">pixels added</text>';
-    traces.forEach((tr, k) => {
-      const stop = Math.min(c2[k], 30);
-      const pts = tr.slice(0, stop + 1).map((z, n) => xC(n).toFixed(1) + ',' + yC(z).toFixed(1)).join(' ');
-      chartSvg += '<polyline points="' + pts + '" fill="none" stroke="' + col[k] + '" stroke-width="2.5"/>';
-      chartSvg += '<circle cx="' + xC(stop).toFixed(1) + '" cy="' + yC(tr[stop]).toFixed(1) + '" r="4" fill="' + col[k] + '"/>';
-      chartSvg += '<text x="' + (W - R + 10) + '" y="' + (T + 18 + k * 20) + '" style="fill:' + col[k] + ';font-weight:600">' + WAYS[k].short + ': ' + c2[k] + '</text>';
+    const legend = '<div class="check2-legend">' + WAYS.map((w, k) => '<span style="color:' + col[k] + '"><i aria-hidden="true"></i>' + w.short + ': ' + c2[k] + '</span>').join('') + '</div>';
+    const scoreChart = renderWayChart({
+      title: 'Score z', aria: 'Score against pixels added for the three ways on the starting 3',
+      min: -2, max: 8, ticks: [-2, 0, 2, 4, 6, 8], fmt: v => minus(String(v)),
+      cut: 0, cutLabel: '0 cut-off (fooled below)', series: traces
     });
-    chartSvg += '</svg>';
-    $('check2-chart').innerHTML = chartSvg;
+    const probChart = renderWayChart({
+      title: 'Probability p', aria: 'Probability against pixels added for the three ways on the starting 3',
+      min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], fmt: v => v === 0 || v === 1 ? String(v) : v.toFixed(2).replace(/0$/, ''),
+      cut: 0.5, cutLabel: '0.5 cut-off (fooled below)', series: pTraces
+    });
+    $('check2-chart').innerHTML = legend + '<div class="check2-charts">' + scoreChart + probChart + '</div>';
   })();
 
   PAI.onAppearanceChange(() => {

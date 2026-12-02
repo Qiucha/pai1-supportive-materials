@@ -56,15 +56,18 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.match(await page.locator('#check1-live').innerText(), /h3 1\.00 → Score 2\.99, p = 0\.952: still a 3/);
   assert.match(await page.locator('#check1-a').innerText(), /−4\.33.*6\.61 to 5\.15.*cut-off.*fooled.*2\.99/);
 
-  // Check 2: Choose one chips + Score-vs-pixels chart.
+  // Check 2: Choose one chips + side-by-side Score and Probability charts.
   assert.match(await page.locator('#check2-q').innerText(), /no passes to make its list.*Passes to make the list/);
   await page.locator('.check [data-chip="c2"]').nth(1).click();
   assert.equal(await page.locator('.check [data-chip="c2"]').nth(1).getAttribute('aria-pressed'), 'true');
   await page.locator('#check-two > summary').click();
-  assert.equal(await page.locator('#check2-chart svg polyline').count(), 3);
-  assert.match(await page.locator('#check2-chart svg').textContent(), /Try every pixel: 6/);
-  assert.match(await page.locator('#check2-chart svg').textContent(), /Wake a neuron: 24/);
-  assert.match(await page.locator('#check2-chart svg').textContent(), /Gradient: 10/);
+  assert.equal(await page.locator('#check2-chart svg').count(), 2);
+  assert.equal(await page.locator('#check2-chart svg polyline').count(), 6);
+  assert.match(await page.locator('#check2-chart').innerText(), /Try every pixel: 6/);
+  assert.match(await page.locator('#check2-chart').innerText(), /Wake a neuron: 24/);
+  assert.match(await page.locator('#check2-chart').innerText(), /Gradient: 10/);
+  assert.match(await page.locator('#check2-chart svg').nth(0).textContent(), /Score z.*0 cut-off/);
+  assert.match(await page.locator('#check2-chart svg').nth(1).textContent(), /Probability p.*0\.5 cut-off/);
   assert.match(await page.locator('#check2-a').innerText(), /24–35 pixels.*fooled.*2\.63.*19 pixels/);
 
   // Real minus signs in the checks.

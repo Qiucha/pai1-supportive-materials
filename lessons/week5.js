@@ -413,7 +413,7 @@ const Attack = (() => {
         setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
         predict: { q: 'h3 votes against 3. If it wakes, Score…', choices: ['Rises', 'Falls'], answer: 'Falls' },
         get text() { return "Click the edited 3 where h3's map is " + colour(1) + ". Watch h3's activation and Score."; },
-        target: 'edited-digit', focus: 'pixel-form', highlight: ['edited-digit', 'heatmap-h3', 'score-card'],
+        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h3', 'score-card'],
         done: e => {
           if (e.type !== 'add' || res.h[2] < 0.5) return false;
           stepStart.woke = { h3: res.h[2], z: res.z };
@@ -426,7 +426,7 @@ const Attack = (() => {
       { enter: () => { stepStart.h1 = res.h[0]; tint = 0; render(); },
         setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
         get text() { return "Now click where h1's map is " + colour(-1) + '. h1 votes for 3. Watch its activation and Score.'; },
-        target: 'edited-digit', focus: 'pixel-form', highlight: ['edited-digit', 'heatmap-h1', 'score-card'],
+        target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h1', 'score-card'],
         done: e => e.type === 'add' && res.h[0] <= stepStart.h1 - 0.2,
         notice: "h1 fell and Score fell again. Two ways down: wake a 'not 3' neuron, or quiet an 'is 3' one." },
       { enter: () => { tint = null; render(); },
@@ -476,10 +476,6 @@ const Attack = (() => {
 
   $('sample').addEventListener('change', () => { setSample(+$('sample').value); Gd.event({ type: 'sample' }); });
   $('reset').addEventListener('click', () => { resetEdits(); render(); say('Back to the starting image. Score ' + fz(res.z) + '.'); Gd.event({ type: 'reset' }); });
-  $('add-pixel').addEventListener('click', () => {
-    if (!$('pixel-row').reportValidity() || !$('pixel-col').reportValidity()) return;
-    addPixel((+$('pixel-row').value - 1) * 28 + +$('pixel-col').value - 1);
-  });
 
   const edited = $('edited-digit');
   let painting = false;

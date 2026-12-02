@@ -27,7 +27,6 @@
 #attack .tools { gap: .4rem .55rem; }
 #sample { padding-inline: .3rem; }
 #attack .tool-group { gap: .3rem .35rem; }
-#attack input[type="number"] { inline-size: 2.75rem; min-block-size: 2.1rem; padding: .2rem .35rem; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: .3rem; font: inherit; }
 #attack .views { display: flex; gap: .65rem; align-items: flex-start; }
 #edited-digit { flex: none; box-sizing: border-box; inline-size: 380px; block-size: 380px; image-rendering: pixelated; touch-action: none; cursor: crosshair; border: 1px solid var(--line); border-radius: .35rem; }
 #edited-digit:focus { outline: none; }

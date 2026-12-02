@@ -97,7 +97,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await lab.locator('#stage-2').isHidden(), true);
   assert.equal(await page.locator('#compare, #prediction, [name=prediction]').count(), 0); // stage 2 never locks
   assert.match(await page.locator('.credit').innerText(), /CC BY-SA 3\.0/);
-  assert.equal(await lab.locator('.piece').count(), 15); // the 14 piece ids in the spec plus the guide's chips
+  assert.equal(await lab.locator('.piece').count(), 14); // the spec's piece ids, without pixel-form (removed at the click-through), plus the guide's chips
   assert.doesNotMatch(await lab.innerText(), /loudest|disagreeing|Chase|cutoff|Runs to make|verification/i);
 
   // Step 1: predict, then wake h3 to 0.5 by clicking where its map is green.
@@ -242,15 +242,15 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await page.waitForTimeout(100);
   assert.match(await lab.locator('#say').textContent(), /^Added row \d+, column \d+\. Score \d\.\d\d\.$/);
   assert.match(await text('.g-text'), /^You said Falls ✓\. h3 woke to/);
-  // The pixel form adds a pixel too.
+  // Next puts focus straight on the edited 3, so the cursor keys work at once.
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'pixel-row');
-  const h1 = await pixelsFor(page, 0, -1);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'edited-digit');
   const startH1k = (await state(page)).h[0];
-  for (const j of h1) {
-    await page.locator('#pixel-row').fill(String(Math.floor(j / 28) + 1));
-    await page.locator('#pixel-col').fill(String(j % 28 + 1));
-    await page.locator('#add-pixel').focus(); await page.keyboard.press('Enter');
+  for (const j of await pixelsFor(page, 0, -1)) {
+    const pos = await page.evaluate(() => window.Week5.cursor());
+    for (let r = Math.floor(pos / 28); r !== Math.floor(j / 28); r += Math.sign(Math.floor(j / 28) - r)) await page.keyboard.press(Math.floor(j / 28) > r ? 'ArrowDown' : 'ArrowUp');
+    for (let c = pos % 28; c !== j % 28; c += Math.sign(j % 28 - c)) await page.keyboard.press(j % 28 > c ? 'ArrowRight' : 'ArrowLeft');
+    await page.keyboard.press('Enter');
     if ((await state(page)).h[0] <= startH1k - 0.2) break;
   }
   assert.match(await text('.g-text'), /^h1 fell/);
@@ -278,11 +278,11 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await lab.locator('#tab-2').click(); await lab.locator('#tab-1').click();
   await page.locator('#attack-title').focus();
   const order = [];
-  for (let k = 0; k < 13; k++) {
+  for (let k = 0; k < 10; k++) {
     await page.keyboard.press('Tab');
     order.push(await page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('popovertarget') || a.getAttribute('data-a'); }));
   }
-  assert.deepEqual(order, ['tab-1', 'sample', 'reset', 'pixel-row', 'pixel-col', 'add-pixel', 'edited-digit', 'tip-h1', 'tip-h2', 'tip-h3', 'tip-h4', 'tip-legend', 'replay']);
+  assert.deepEqual(order, ['tab-1', 'sample', 'reset', 'edited-digit', 'tip-h1', 'tip-h2', 'tip-h3', 'tip-h4', 'tip-legend', 'replay']);
   await lab.locator('#sample').selectOption('0'); // a new sample clears the finished ways, so Step and Run are enabled again
   await page.locator('#attack-title').focus();
   await page.keyboard.press('Tab'); await page.keyboard.press('ArrowRight');
@@ -346,8 +346,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
       return !t.hidden && b.left >= a.left && b.right <= a.right;
     });
     assert.equal(tagFits, true);
-    await page.locator('#pixel-row').fill('1'); await page.locator('#pixel-col').fill('1');
-    await page.locator('#add-pixel').click();
+    await clickPixel(page, 0); // a tap on the image adds a pixel
     assert.equal((await state(page)).added, 1);
     await lab.locator('#tab-2').click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

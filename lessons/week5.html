@@ -100,14 +100,9 @@
               <select id="sample"></select>
               <button id="reset" type="button">Reset to starting image</button>
             </div>
-            <div id="pixel-form" class="piece tool-group">
-              <label>Row <input id="pixel-row" type="number" min="1" max="28" value="14"></label>
-              <label>Column <input id="pixel-col" type="number" min="1" max="28" value="14"></label>
-              <button id="add-pixel" type="button">Add this pixel</button>
-            </div>
           </div>
           <div class="views">
-            <canvas id="edited-digit" class="piece" width="448" height="448" tabindex="0" role="img" aria-label="Edited 3. Arrow keys move a pixel cursor; Enter adds the pixel under it." aria-describedby="edited-desc"></canvas>
+            <canvas id="edited-digit" class="piece" width="448" height="448" tabindex="0" role="img" aria-label="Edited 3. Click a dark pixel to add ink, or use the arrow keys to move a pixel cursor and Enter to add the pixel under it." aria-describedby="edited-desc"></canvas>
             <p id="edited-desc" class="sr-only"></p>
             <div class="heatmaps" id="heatmaps"></div>
           </div>

@@ -6,39 +6,8 @@
   <title>Week 5 · Neural network | Probability for AI</title>
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../shared/site.css">
-  <style>
-    .reading-prose { display: grid; gap: 1rem; }
-    .diagram { width: 100%; height: auto; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; }
-    .diagram text { fill: currentColor; font: 14px system-ui, sans-serif; }
-    .diagram rect, .diagram circle { fill: var(--panel); stroke: currentColor; }
-    .diagram path, .diagram line { fill: none; stroke: currentColor; }
-    .hook-digit { width: 112px; height: 112px; image-rendering: pixelated; border-radius: 0.4rem; }
-    .centerpiece { display: grid; gap: 1rem; }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-    .digits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; max-width: 34rem; }
-    figure { margin: 0; min-width: 0; }
-    figcaption { font-size: 0.84rem; margin-top: 0.45rem; }
-    .digits canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; touch-action: none; border: 1px solid var(--line); border-radius: 0.35rem; }
-    #edited { cursor: crosshair; }
-    #edited.locked { cursor: not-allowed; opacity: 0.92; }
-    .heatmaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-    .heatmaps figure { padding: 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--card); }
-    .heatmaps canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 0.25rem; cursor: crosshair; }
-    .badge { display: block; font-weight: 700; color: var(--negative); margin-top: 0.25rem; }
-    .chasing { outline: 3px solid var(--negative); outline-offset: 2px; }
-    .score { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-    .trace { font-size: 0.87rem; }
-    .swatch--zero { background: var(--card); border: 1px solid var(--line); }
-    .strategy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.8rem 0; border-top: 1px solid var(--line); }
-    .table-scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
-    .data-table caption { text-align: left; font-weight: 650; margin: 0.7rem 0; }
-    input[type="number"] { width: 4.5rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); padding: 0.4rem; border-radius: 0.3rem; }
-    #combination { overflow-wrap: anywhere; }
-    .check-item { display: grid; gap: 0.6rem; }
-    @media (max-width: 480px) {
-      .strategy { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="../shared/lab.css">
+  <link rel="stylesheet" href="week5.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to lesson</a>
@@ -64,7 +33,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="lesson" tabindex="-1">
+  <main id="main-content" class="lesson one-screen" tabindex="-1">
     <aside class="context" aria-label="Where we are">
       <span class="eyebrow">Where we are</span>
       <p><strong>Week 5 · Neural network.</strong> In Week 4, one neuron combined inputs into a probability. This week, four hidden neurons feed an output neuron. We keep the network fixed and change its input.</p>
@@ -72,7 +41,7 @@
 
     <header class="hook reading-prose">
       <h1>Can a few pixels change the answer?</h1>
-      <canvas id="hook-digit" class="hook-digit" width="112" height="112" role="img" aria-label="A clean handwritten 3 from sample 1."></canvas>
+      <canvas id="hook-digit" class="hook-digit" width="112" height="112" role="img" aria-label="A clean handwritten 3 from sample 2."></canvas>
       <p>Can you add a few pixels to a handwritten 3 so it still looks like a 3 to you, but the model says it isn't?</p>
       <fieldset>
         <legend>Make a prediction before you edit.</legend>
@@ -113,82 +82,86 @@
       <p>All four hidden neurons receive the same pixels. Their activations describe internal responses, not calibrated class probabilities. The output neuron receives those activations and multiplies them by its own weights. A higher hidden activation can lower the final probability when its output weight is negative.</p>
     </section>
 
-    <section class="interactive centerpiece" aria-labelledby="centerpiece-title">
-      <h2 id="centerpiece-title">Change the input</h2>
-      <h3>Stage 1: add pixels by hand</h3>
-      <div class="controls">
-        <label for="sample">Starting 3</label>
-        <select id="sample"></select>
-        <button id="reset" type="button">Reset to starting image</button>
-        <button id="return-manual" type="button" hidden>Return to manual editing</button>
-      </div>
-      <p>Click or drag over dark pixels in the edited image to add ink. Added pixels have a colored square with a dark center. For keyboard control, choose a row and column, then add that pixel. Coordinates start at 1 in the top left.</p>
-      <div class="digits">
-        <figure>
-          <canvas id="starting" width="224" height="224" role="img" aria-label="Starting handwritten 3" aria-describedby="starting-desc"></canvas>
-          <figcaption id="starting-desc"></figcaption>
-        </figure>
-        <figure>
-          <canvas id="edited" width="224" height="224" role="img" aria-label="Edited handwritten 3" aria-describedby="edited-desc"></canvas>
-          <figcaption id="edited-desc"></figcaption>
-        </figure>
-      </div>
-      <div class="controls">
-        <label>Row <input id="pixel-row" type="number" min="1" max="28" value="1"></label>
-        <label>Column <input id="pixel-col" type="number" min="1" max="28" value="1"></label>
-        <button id="add-pixel" type="button">Add this pixel</button>
-      </div>
-      <div class="card">
-        <p>$P(\text{is 3} \mid x)$</p>
-        <output id="probability" class="score"></output>
-        <p id="status" role="status" aria-live="polite"></p>
-        <p id="view-label" role="status" aria-live="polite"></p>
-      </div>
-      <p>The model says "yes" at or above 0.5. We call it fooled only when $p &lt; 0.5$.</p>
-
-      <h3>Follow the hidden activations</h3>
-      <p>Each map shows a hidden neuron's input weights. Positive weights raise its activation when you add ink. Negative weights lower it. Zero weights match the card background, and stronger color means larger magnitude. The learned patterns are speckled. These neurons do not isolate clean handwriting strokes.</p>
-      <div class="weight-legend">
-        <span class="weight-legend-item positive"><span class="swatch" aria-hidden="true"></span>+ Positive</span>
-        <span class="weight-legend-item negative"><span class="swatch" aria-hidden="true"></span>&minus; Negative</span>
-        <span class="weight-legend-item neutral"><span class="swatch swatch--zero" aria-hidden="true"></span>0 Zero</span>
-      </div>
-      <div id="heatmaps" class="heatmaps"></div>
-      <p id="heatmap-probe" class="muted trace" aria-live="polite">Move the pointer over any weight map to read a pixel's exact signed weight.</p>
-      <p id="trace" class="trace"></p>
-      <p class="muted">MNIST digits by Yann LeCun, Corinna Cortes, and Christopher J. C. Burges. We binarized the digits. Pixels above 127 count as ink. The sample images remain under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. <a href="https://yann.lecun.com/exdb/mnist/">MNIST source</a>.</p>
-
-      <fieldset id="prediction">
-        <legend>Which strategy will need the fewest pixels to fool the network?</legend>
-        <div class="options">
-          <label><input type="radio" name="prediction" value="every">Try every pixel</label>
-          <label><input type="radio" name="prediction" value="neuron">Chase the loudest disagreeing neuron</label>
-          <label><input type="radio" name="prediction" value="grad">Follow the gradient</label>
+    <div class="interactive-stack">
+    <section class="interactive lab" id="attack" aria-labelledby="attack-title">
+      <div class="lab-head">
+        <h2 id="attack-title" tabindex="-1">Change the input</h2>
+        <div id="stage-tabs" class="piece stage-tabs" role="tablist" aria-label="Lab stages">
+          <button type="button" role="tab" id="tab-1" aria-controls="stage-1" aria-selected="true">Edit by hand</button>
+          <button type="button" role="tab" id="tab-2" aria-controls="stage-2" aria-selected="false" tabindex="-1">Three ways to pick pixels</button>
         </div>
-      </fieldset>
-      <button id="compare" class="primary" type="button" disabled>Record prediction and start stage 2</button>
-      <p id="prediction-status" role="status"></p>
-
-      <h3>Stage 2: compare fixed rankings</h3>
-      <p>Each strategy starts with the untouched selected 3 and ranks its dark pixels once. Step adds the next pixel. Run continues until $p &lt; 0.5$ or the ranking runs out. Each strategy keeps its own progress.</p>
-      <div id="strategies"></div>
-      <div class="table-scroll">
-        <table class="data-table">
-          <caption>Measured strategy comparison</caption>
-          <thead>
-            <tr>
-              <th scope="col">Strategy</th>
-              <th scope="col">Passes to rank</th>
-              <th scope="col">Verification forward passes</th>
-              <th scope="col">Pixels added to reach cutoff</th>
-            </tr>
-          </thead>
-          <tbody id="results"></tbody>
-        </table>
       </div>
-      <p id="tradeoff">Record a prediction, then run the strategies to compare their costs.</p>
-      <p>Passes to rank exclude the forward passes that verify the score after each edit. Each verification forward pass evaluates the network once after adding a pixel, reusing the cached state rather than recomputing the view.</p>
+
+      <div class="stage">
+        <div id="stage-1" class="panel" role="tabpanel" aria-labelledby="tab-1">
+          <div class="tools">
+            <div id="sample-picker" class="piece tool-group">
+              <label for="sample">Starting 3</label>
+              <select id="sample"></select>
+              <button id="reset" type="button">Reset to starting image</button>
+            </div>
+            <div id="pixel-form" class="piece tool-group">
+              <label>Row <input id="pixel-row" type="number" min="1" max="28" value="14"></label>
+              <label>Column <input id="pixel-col" type="number" min="1" max="28" value="14"></label>
+              <button id="add-pixel" type="button">Add this pixel</button>
+            </div>
+          </div>
+          <div class="views">
+            <canvas id="edited-digit" class="piece" width="448" height="448" tabindex="0" role="img" aria-label="Edited 3. Arrow keys move a pixel cursor; Enter adds the pixel under it." aria-describedby="edited-desc"></canvas>
+            <p id="edited-desc" class="sr-only"></p>
+            <div class="heatmaps" id="heatmaps"></div>
+          </div>
+        </div>
+
+        <div id="stage-2" class="panel" role="tabpanel" aria-labelledby="tab-2" hidden>
+          <p class="ways-intro">Each way starts from the untouched 3 and puts its pixels in order once, before adding any. Step adds the next pixel on its list; Run keeps adding until the network says 'not a 3'.</p>
+          <table id="ways-table" class="piece data-table">
+            <caption class="sr-only">Three ways to pick pixels</caption>
+            <thead>
+              <tr>
+                <th scope="col">Way</th>
+                <th scope="col">Passes to make the list <button type="button" class="info" popovertarget="tip-passes" aria-label="About passes">i</button></th>
+                <th scope="col">Pixels added</th>
+                <th scope="col"><span class="sr-only">Step and Run</span></th>
+              </tr>
+            </thead>
+            <tbody id="ways-body"></tbody>
+          </table>
+          <div popover id="tip-passes" class="info-pop">Running the network on an image once is one forward pass. A backward pass goes through the network the other way to find the gradient. Try every pixel makes one forward pass per dark pixel. Wake a neuron reads h3's weights and makes no pass. Follow the gradient makes one forward pass and one backward pass.</div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="digit-pair">
+          <figure id="result-digit" class="piece">
+            <canvas id="result-canvas" width="224" height="224" role="img" aria-describedby="result-caption"></canvas>
+            <figcaption id="result-caption"></figcaption>
+          </figure>
+          <figure id="start-thumb" class="piece">
+            <canvas id="start-canvas" width="112" height="112" role="img" aria-describedby="start-caption"></canvas>
+            <figcaption id="start-caption"></figcaption>
+          </figure>
+        </div>
+        <div id="score-card" class="card piece">
+          <p class="score-row"><span>Score <i>z</i></span> <output id="score" class="score"></output> <span class="p-read"><i>p</i> = <output id="probability"></output></span></p>
+          <p id="status-line"></p>
+          <p class="cutoff">The network says 'not a 3' once the score drops below 0 (<i>p</i> below 0.5, Week 4's cut-off).</p>
+        </div>
+        <div id="legend" class="piece weight-legend">
+          <span class="weight-legend-item positive"><span class="swatch" aria-hidden="true"></span>+ Positive</span>
+          <span class="weight-legend-item negative"><span class="swatch" aria-hidden="true"></span>&minus; Negative</span>
+          <span class="weight-legend-item neutral"><span class="swatch swatch--zero" aria-hidden="true"></span>0 Zero</span>
+          <button type="button" class="info" popovertarget="tip-legend" aria-label="About the weight maps">i</button>
+        </div>
+        <div popover id="tip-legend" class="info-pop">Each map shows one hidden neuron's 784 weights, laid out like the image. Where the map is positive, adding ink raises that neuron's activation; where it's negative, ink lowers it. Pale means near 0. The maps look speckled, not like clean pen strokes. Training only cares whether the answers come out right, not whether the maps look neat to us. Move the pointer over a map to read one pixel's weight under the legend.</div>
+        <p id="trace" class="piece"></p>
+      </div>
+
+      <p id="say" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <div class="guide-strip"></div>
     </section>
+    <p class="credit muted">MNIST digits by Yann LeCun, Corinna Cortes, and Christopher J. C. Burges. We binarized the digits. Pixels above 127 count as ink. The sample images remain under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. <a href="https://yann.lecun.com/exdb/mnist/">MNIST source</a>.</p>
+    </div>
 
     <section class="math reading-prose">
       <h2>The math</h2>
@@ -226,7 +199,7 @@
           <legend>Check 2: Which strategy needs the fewest passes to rank pixels?</legend>
           <div class="options">
             <label><input type="radio" name="check2" value="every">Try every pixel</label>
-            <label><input type="radio" name="check2" value="neuron">Chase the loudest disagreeing neuron</label>
+            <label><input type="radio" name="check2" value="neuron">Wake the strongest 'not a 3' neuron</label>
             <label><input type="radio" name="check2" value="grad">Follow the gradient</label>
           </div>
         </fieldset>
@@ -277,6 +250,7 @@
   <script src="../vendor/katex/contrib/auto-render.min.js"></script>
   <script src="week5-weights.js"></script>
   <script src="../shared/site.js"></script>
+  <script src="../shared/guide.js"></script>
   <script src="week5.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   // ---------- State (spec names): case, cutoff, dataset, stickers, prob, and seen for step 2 ----------
   const CASES = ['crash', 'misses', 'stop', 'calibration'];
   const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob: null };
-  const S = Object.assign({ seen: new Set() }, START);
+  const S = Object.assign({ seen: new Set(), opened: null }, START);
 
   // ---------- Rare by chance? ----------
   const lambda = 57.876;
@@ -203,34 +203,39 @@
 
   function setCase(c, focusTab) {
     if (S.case !== c) { S.case = c; render(); say(readoutFor[c]()); }
+    S.opened = c; // the learner chose this tab, even if it was already showing
     if (focusTab) $('tab-' + c).focus();
     Gd.event({ type: 'case' });
   }
 
-  // ---------- Guide (approved script, #22 as amended by #89) ----------
+  // ---------- Guide (approved script, #22 as amended by #89 and the PR 1 click-through) ----------
+  // Every step starts by asking the learner to open its tab, even one already showing; its prediction comes after.
   const SCRIPT = {
     setupFirst: true,
     steps: [
-      { setup: () => S.case === 'crash', setupTarget: 'case-tabs', setupText: 'First, open Rare by chance?',
+      { enter: () => { S.opened = null; },
+        setup: () => S.opened === 'crash', setupTarget: 'case-tabs', setupText: 'First, open Rare by chance?',
         predict: { q: 'At the human rate, what is the chance of 3 or fewer crashes?', choices: ['About 0.05', 'About 0.000001', 'Far smaller'], answer: 'Far smaller' },
         text: 'Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.',
         target: 'cutoff', highlight: ['cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'claim-card'],
         done: e => e.type === 'cutoff' && S.cutoff === 3,
         notice: "At the human rate, the chance of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe." },
-      { enter: () => { S.seen = new Set([S.dataset]); },
-        setup: () => S.case === 'misses', setupTarget: 'case-tabs', setupText: 'First, open Who gets missed?',
+      { enter: () => { S.opened = null; S.seen = new Set([S.dataset]); },
+        setup: () => S.opened === 'misses', setupTarget: 'case-tabs', setupText: 'First, open Who gets missed?',
         predict: { q: 'Which group does YOLOX miss more often?', choices: ['Adults', 'Children'], answer: 'Children' },
         text: 'Click through all four datasets. Watch the adult and child bars.',
         target: 'dataset-picker', highlight: ['dataset-picker', 'miss-chart', 'miss-result', 'claim-card'],
         done: e => e.type === 'dataset' && S.seen.size === 4,
         notice: 'Children are missed more on every dataset, by about 18 to 43 points. Adults far outnumber children, so an overall rate would sit near the adult rate and hide the gap.' },
-      { setup: () => S.case === 'stop', setupTarget: 'case-tabs', setupText: 'First, open Can stickers fool it?',
+      { enter: () => { S.opened = null; },
+        setup: () => S.opened === 'stop', setupTarget: 'case-tabs', setupText: 'First, open Can stickers fool it?',
         predict: { q: 'With stickers on, what does the classifier read?', choices: ['Stop', 'Speed Limit 45'], answer: 'Speed Limit 45' },
         text: "Turn the stickers on. Compare the human reading with the classifier's.",
         target: 'stickers', highlight: ['stickers', 'sign-figure', 'attack-result', 'claim-card'],
         done: e => e.type === 'stickers' && S.stickers === 'on',
         notice: 'The word STOP is still plain to a person. The classifier read Speed Limit 45 in all 15 lab photos: an adversarial example.' },
-      { setup: () => S.case === 'calibration', setupTarget: 'case-tabs', setupText: 'First, open Does 80% mean 80%?',
+      { enter: () => { S.opened = null; },
+        setup: () => S.opened === 'calibration', setupTarget: 'case-tabs', setupText: 'First, open Does 80% mean 80%?',
         predict: { q: 'The model says 60% pedestrian. How often is it right?', choices: ['About 60% of the time', 'Less often', 'More often'], answer: 'Less often' },
         text: 'Choose 60%. Compare its point with the dashed line, where probability matches reality.',
         target: 'prob-picker', highlight: ['prob-picker', 'cal-chart', 'cal-result', 'claim-card'],

@@ -96,11 +96,20 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.deepEqual(await lab.locator('#tail-chart text').allTextContents(), ['P(X ≤ k) on a log scale', '10⁻²⁵', '10⁻²⁰', '10⁻¹⁵', '10⁻¹⁰', '10⁻⁵', '1']);
   assert.doesNotMatch(await lab.innerText(), /cutoff|confidence|misclassif|mislabel|percentage points|denominator|exposure|synthetic|Interactive|imbalance/i);
 
-  // Step 1: its tab is already open, so predict, then drag k to 3.
-  assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, what is the chance of 3 or fewer crashes\?/);
-  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
+  const chipsHidden = () => lab.locator('.g-chips').evaluate(e => e.hidden);
+  const chipsAct = () => lab.locator('.g-chips').evaluate(e => e.classList.contains('act'));
+  // The chips appear only once the tab opens; let them settle a frame, or Playwright's click retry scrolls the page.
+  const choose = async name => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await lab.locator(`[data-chip="${name}"]`).click(); };
+  // Step 1: open the tab, even though it is already showing; then predict, then drag k to 3.
+  assert.equal(await text('.g-text'), 'First, open Rare by chance?');
+  assert.equal(await chipsHidden(), true); // no guessing before the tab is open
+  assert.equal(await act('case-tabs'), true);
   await fit(page, lab); await stripFits(); await snapshot('w6-step1');
-  await lab.locator('[data-chip="Far smaller"]').click();
+  await lab.locator('#tab-crash').click();
+  assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, what is the chance of 3 or fewer crashes\?/);
+  assert.equal(await chipsAct(), true);
+  await fit(page, lab); await stripFits();
+  await choose('Far smaller');
   assert.equal(await text('.g-text'), 'Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.');
   assert.equal(await act('cutoff'), true);
   for (const id of ['cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'claim-card']) assert.equal(await spot(id), true);
@@ -115,10 +124,6 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.match(await lab.locator('#say').textContent(), /^At the human rate, the chance of 3 or fewer crashes is P\(X ≤ 3\) ≈ 2\.49 × 10 to the power -21\./); // announced once the slider settles
 
   // Step 2: open the tab (setup) first, then predict, then show all four datasets.
-  const chipsHidden = () => lab.locator('.g-chips').evaluate(e => e.hidden);
-  const chipsAct = () => lab.locator('.g-chips').evaluate(e => e.classList.contains('act'));
-  // The chips appear only once the tab opens; let them settle a frame, or Playwright's click retry scrolls the page.
-  const choose = async name => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await lab.locator(`[data-chip="${name}"]`).click(); };
   await next();
   assert.equal(await text('.g-text'), 'First, open Who gets missed?');
   assert.equal(await chipsHidden(), true); // no guessing before the tab is open
@@ -229,7 +234,9 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await lab.locator('[data-a=replay]').focus();
   await page.keyboard.press('Enter');
   const focused = () => page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('data-chip') || (a.name ? a.name + '-' + a.value : null) || a.getAttribute('popovertarget') || a.getAttribute('data-a'); });
-  assert.equal(await focused(), 'About 0.05');
+  assert.equal(await focused(), 'tab-crash'); // step 1 starts at the open tab
+  await page.keyboard.press('Enter'); // choose it
+  await lab.locator('[data-chip="About 0.05"]').focus();
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   assert.equal(await lab.locator('[data-chip="Far smaller"]').getAttribute('aria-checked'), 'true');
   // The slider takes Home/End, PageUp/PageDown and ←/→.
@@ -321,6 +328,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
     assert.equal(await lab.evaluate(e => e.classList.contains('guided')), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await lab.locator('.guide-strip').evaluate(e => getComputedStyle(e).position), 'sticky');
+    await lab.locator('#tab-crash').click();
     await lab.locator('[data-chip="Far smaller"]').click();
     const tagFits = await lab.evaluate(e => {
       const a = e.getBoundingClientRect(), t = e.querySelector('.g-tag'), b = t.getBoundingClientRect();

@@ -39,19 +39,10 @@
     const s = sci(lv, 2);
     return s.mantissa + ' &times; 10<sup>' + s.exponent + '</sup>';
   }
-  // The same probability in plain words: "about 2.5 times in 10²¹".
-  function plainTail(lv) {
-    const p = Math.exp(lv);
-    if (p > 0.995) return 'almost every time';
-    if (p >= 0.01) return 'about ' + Math.round(p * 100) + ' times in 100';
-    const s = sci(lv, 1), e = -s.exponent;
-    const m = s.mantissa.replace(/\.0$/, '');
-    return 'about ' + m + (m === '1' ? ' time' : ' times') + ' in ' + (e <= 6 ? Math.pow(10, e).toLocaleString('en-US') : '10<sup>' + e + '</sup>');
-  }
   function crashReadout() {
     const k = S.cutoff, lv = logTail(k);
-    return 'P(X &le; ' + k + ') &approx; ' + formatTail(k, lv) + '. At the human rate, ' + (k === 0 ? 'zero crashes' : k + ' or fewer crashes') +
-      ' would happen ' + plainTail(lv) + '. The expected count stays at 57.876.';
+    return 'At the human rate, the chance of ' + (k === 0 ? 'zero crashes' : k + ' or fewer crashes') +
+      ' is P(X &le; ' + k + ') &approx; ' + formatTail(k, lv) + '. The expected count stays at 57.876.';
   }
   function renderCrash() {
     const k = S.cutoff, lv = logTail(k), log10 = lv / Math.LN10;
@@ -218,13 +209,14 @@
 
   // ---------- Guide (approved script, #22 as amended by #89) ----------
   const SCRIPT = {
+    setupFirst: true,
     steps: [
       { setup: () => S.case === 'crash', setupTarget: 'case-tabs', setupText: 'First, open Rare by chance?',
-        predict: { q: 'At the human rate, how often would 3 or fewer crashes happen?', choices: ['About 1 in 20', 'About 1 in a million', 'Far rarer'], answer: 'Far rarer' },
+        predict: { q: 'At the human rate, what is the chance of 3 or fewer crashes?', choices: ['About 0.05', 'About 0.000001', 'Far smaller'], answer: 'Far smaller' },
         text: 'Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.',
         target: 'cutoff', highlight: ['cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'claim-card'],
         done: e => e.type === 'cutoff' && S.cutoff === 3,
-        notice: "At the human rate, 3 or fewer would happen about 2.5 times in 10²¹. So Waymo's rate is very likely lower. That isn't the same as safe." },
+        notice: "At the human rate, the chance of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe." },
       { enter: () => { S.seen = new Set([S.dataset]); },
         setup: () => S.case === 'misses', setupTarget: 'case-tabs', setupText: 'First, open Who gets missed?',
         predict: { q: 'Which group does YOLOX miss more often?', choices: ['Adults', 'Children'], answer: 'Children' },

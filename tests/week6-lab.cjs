@@ -88,7 +88,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal((await lab.locator('label[for=cutoff-k]').textContent()).replace(/\s+/g, ' ').trim(), 'Crashes up to k =');
   assert.deepEqual(await claimRows(), ['a Waymo car in a serious-injury-or-worse crash', '271.3 M rider-only miles', 'the 57.876 crashes expected at the human rate']);
   // P(X ≤ k) under Poi(57.876), from the spec's facts.
-  assert.equal(await text('#tail-result'), 'P(X ≤ 57) ≈ 0.4890. At the human rate, 57 or fewer crashes would happen about 49 times in 100. The expected count stays at 57.876.');
+  assert.equal(await text('#tail-result'), 'At the human rate, the chance of 57 or fewer crashes is P(X ≤ 57) ≈ 0.4890. The expected count stays at 57.876.');
   const tail = await page.evaluate(() => [40, 20, 3].map(k => window.Week6.logTail(k) / Math.LN10));
   assert.ok(Math.abs(Math.pow(10, tail[0]) - 0.0084) < 0.0001);
   assert.ok(Math.abs(Math.pow(10, tail[1] + 9) - 8.1) < 0.1);
@@ -96,31 +96,41 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.deepEqual(await lab.locator('#tail-chart text').allTextContents(), ['P(X ≤ k) on a log scale', '10⁻²⁵', '10⁻²⁰', '10⁻¹⁵', '10⁻¹⁰', '10⁻⁵', '1']);
   assert.doesNotMatch(await lab.innerText(), /cutoff|confidence|misclassif|mislabel|percentage points|denominator|exposure|synthetic|Interactive|imbalance/i);
 
-  // Step 1: predict, then drag k to 3.
-  assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, how often would 3 or fewer crashes happen\?/);
+  // Step 1: its tab is already open, so predict, then drag k to 3.
+  assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, what is the chance of 3 or fewer crashes\?/);
   assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
   await fit(page, lab); await stripFits(); await snapshot('w6-step1');
-  await lab.locator('[data-chip="Far rarer"]').click();
+  await lab.locator('[data-chip="Far smaller"]').click();
   assert.equal(await text('.g-text'), 'Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.');
   assert.equal(await act('cutoff'), true);
   for (const id of ['cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'claim-card']) assert.equal(await spot(id), true);
   await lab.locator('#cutoff-k').fill('40');
   assert.match(await text('.g-text'), /^Drag k/); // not done until k = 3
-  assert.equal(await text('#tail-result'), 'P(X ≤ 40) ≈ 0.0084. At the human rate, 40 or fewer crashes would happen about 8.4 times in 1,000. The expected count stays at 57.876.');
+  assert.equal(await text('#tail-result'), 'At the human rate, the chance of 40 or fewer crashes is P(X ≤ 40) ≈ 0.0084. The expected count stays at 57.876.');
   await lab.locator('#cutoff-k').fill('3');
-  assert.equal(await text('#tail-result'), 'P(X ≤ 3) ≈ 2.49 × 10-21. At the human rate, 3 or fewer crashes would happen about 2.5 times in 1021. The expected count stays at 57.876.');
-  assert.equal(await text('.g-text'), "You said Far rarer ✓. At the human rate, 3 or fewer would happen about 2.5 times in 10²¹. So Waymo's rate is very likely lower. That isn't the same as safe.");
+  assert.equal(await text('#tail-result'), 'At the human rate, the chance of 3 or fewer crashes is P(X ≤ 3) ≈ 2.49 × 10-21. The expected count stays at 57.876.');
+  assert.equal(await text('.g-text'), "You said Far smaller ✓. At the human rate, the chance of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe.");
   await fit(page, lab); await stripFits(); await snapshot('w6-step1-done');
   await page.waitForTimeout(500);
-  assert.match(await lab.locator('#say').textContent(), /^P\(X ≤ 3\) ≈ 2\.49 × 10 to the power -21\./); // announced once the slider settles
+  assert.match(await lab.locator('#say').textContent(), /^At the human rate, the chance of 3 or fewer crashes is P\(X ≤ 3\) ≈ 2\.49 × 10 to the power -21\./); // announced once the slider settles
 
-  // Step 2: predict, open the tab (setup), then show all four datasets.
+  // Step 2: open the tab (setup) first, then predict, then show all four datasets.
+  const chipsHidden = () => lab.locator('.g-chips').evaluate(e => e.hidden);
+  const chipsAct = () => lab.locator('.g-chips').evaluate(e => e.classList.contains('act'));
+  // The chips appear only once the tab opens; let them settle a frame, or Playwright's click retry scrolls the page.
+  const choose = async name => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await lab.locator(`[data-chip="${name}"]`).click(); };
   await next();
   assert.equal(await text('.g-text'), 'First, open Who gets missed?');
-  await lab.locator('[data-chip=Children]').click();
+  assert.equal(await chipsHidden(), true); // no guessing before the tab is open
   assert.equal(await act('case-tabs'), true);
   await fit(page, lab); await stripFits();
   await lab.locator('#tab-misses').click();
+  assert.equal(await chipsHidden(), false);
+  assert.match(await text('.g-chips'), /^Choose one:\s*Which group does YOLOX miss more often\?/);
+  assert.equal(await chipsAct(), true);
+  assert.equal(await act('dataset-picker'), false); // the prediction comes before the action
+  await fit(page, lab); await stripFits();
+  await choose('Children');
   assert.equal(await text('.g-text'), 'Click through all four datasets. Watch the adult and child bars.');
   assert.equal(await act('dataset-picker'), true);
   assert.deepEqual(await claimRows(), ['a labeled pedestrian YOLOX misses', 'labeled adults; labeled children (separately)', 'adult rate vs child rate']);
@@ -136,11 +146,13 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal(await text('.g-text'), 'You said Children ✓. Children are missed more on every dataset, by about 18 to 43 points. Adults far outnumber children, so an overall rate would sit near the adult rate and hide the gap.');
   await fit(page, lab); await stripFits(); await snapshot('w6-step2-done');
 
-  // Step 3: predict, open the tab, turn the stickers on.
+  // Step 3: open the tab, predict, turn the stickers on.
   await next();
-  await lab.locator('[data-chip="Speed Limit 45"]').click();
   assert.equal(await text('.g-text'), 'First, open Can stickers fool it?');
+  assert.equal(await chipsHidden(), true);
   await lab.locator('#tab-stop').click();
+  assert.equal(await chipsAct(), true);
+  await choose('Speed Limit 45');
   assert.equal(await text('#attack-result'), 'Without stickers: all 15 lab photos and every drive-by frame read Stop.');
   assert.equal(await lab.locator('#sign-figure .sticker').count(), 0);
   assert.deepEqual(await claimRows(), ['the sign classifier reads something other than Stop', '15 lab photos (5–40 ft, 0–60°); drive-by video frames', 'the same views without stickers, all read Stop']);
@@ -152,11 +164,14 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal(await text('.g-text'), 'You said Speed Limit 45 ✓. The word STOP is still plain to a person. The classifier read Speed Limit 45 in all 15 lab photos: an adversarial example.');
   await fit(page, lab); await stripFits(); await snapshot('w6-step3-done');
 
-  // Step 4: predict, open the tab, choose 60%.
+  // Step 4: open the tab, predict, choose 60%.
   await next();
-  await lab.locator('[data-chip="About 60% of the time"]').click();
-  await stripFits();
+  assert.equal(await text('.g-text'), 'First, open Does 80% mean 80%?');
+  assert.equal(await chipsHidden(), true);
   await lab.locator('#tab-calibration').click();
+  assert.equal(await chipsAct(), true);
+  await choose('About 60% of the time');
+  await stripFits();
   assert.equal(await text('#cal-result'), 'Choose a probability to see how often the model was right.');
   assert.equal(await lab.locator('[name=prob]:checked').count(), 0);
   assert.equal(await text('.g-text'), 'Choose 60%. Compare its point with the dashed line, where probability matches reality.');
@@ -214,9 +229,9 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await lab.locator('[data-a=replay]').focus();
   await page.keyboard.press('Enter');
   const focused = () => page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('data-chip') || (a.name ? a.name + '-' + a.value : null) || a.getAttribute('popovertarget') || a.getAttribute('data-a'); });
-  assert.equal(await focused(), 'About 1 in 20');
+  assert.equal(await focused(), 'About 0.05');
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
-  assert.equal(await lab.locator('[data-chip="Far rarer"]').getAttribute('aria-checked'), 'true');
+  assert.equal(await lab.locator('[data-chip="Far smaller"]').getAttribute('aria-checked'), 'true');
   // The slider takes Home/End, PageUp/PageDown and ←/→.
   await lab.locator('#cutoff-k').focus();
   await page.keyboard.press('Home');
@@ -224,31 +239,36 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.match(await text('.g-text'), /^Drag k/); // passing through is not 3
   for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight');
   assert.equal((await state(page)).cutoff, 3);
-  assert.match(await text('.g-text'), /^You said Far rarer ✓/);
-  // Next focuses the step's first action: the chips, then the tablist.
+  assert.match(await text('.g-text'), /^You said Far smaller ✓/);
+  // Next focuses the step's first action: the tablist, then the chips appear once the tab is open.
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  assert.equal(await focused(), 'Adults');
-  await page.keyboard.press('ArrowRight');
-  await lab.locator('#tab-crash').focus();
+  assert.equal(await focused(), 'tab-crash');
   await page.keyboard.press('ArrowRight');
   assert.equal(await focused(), 'tab-misses');
   assert.equal(await lab.locator('#panel-misses').isVisible(), true);
+  await lab.locator('[data-chip=Adults]').focus(); await page.keyboard.press('ArrowRight');
+  assert.equal(await lab.locator('[data-chip=Children]').getAttribute('aria-checked'), 'true');
+  await lab.locator('#tab-misses').focus();
   await page.keyboard.press('Tab');
   assert.equal(await focused(), 'dataset-bdd');
   for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight');
   assert.match(await text('.g-text'), /^You said Children ✓/);
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowRight'); // Speed Limit 45
-  await lab.locator('#tab-misses').focus();
+  assert.equal(await focused(), 'tab-misses'); // Next focuses the open tab
   await page.keyboard.press('End');
   assert.equal(await focused(), 'tab-calibration');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await focused(), 'tab-stop');
+  await lab.locator('[data-chip=Stop]').focus(); await page.keyboard.press('ArrowRight'); // Speed Limit 45
+  await lab.locator('#tab-stop').focus();
   await page.keyboard.press('Tab'); await page.keyboard.press('ArrowRight');
   assert.match(await text('.g-text'), /^You said Speed Limit 45 ✓/);
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowRight'); // Less often
-  await lab.locator('#tab-stop').focus(); await page.keyboard.press('ArrowRight');
+  assert.equal(await focused(), 'tab-stop');
+  await page.keyboard.press('ArrowRight'); // Does 80% mean 80%?
+  assert.equal(await focused(), 'tab-calibration');
+  await lab.locator('[data-chip="About 60% of the time"]').focus(); await page.keyboard.press('ArrowRight'); // Less often
+  await lab.locator('#tab-calibration').focus();
   await page.keyboard.press('Tab');
   assert.equal(await focused(), 'prob-20');
   await page.keyboard.press('Space'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
@@ -301,14 +321,14 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
     assert.equal(await lab.evaluate(e => e.classList.contains('guided')), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await lab.locator('.guide-strip').evaluate(e => getComputedStyle(e).position), 'sticky');
-    await lab.locator('[data-chip="Far rarer"]').click();
+    await lab.locator('[data-chip="Far smaller"]').click();
     const tagFits = await lab.evaluate(e => {
       const a = e.getBoundingClientRect(), t = e.querySelector('.g-tag'), b = t.getBoundingClientRect();
       return !t.hidden && b.left >= a.left && b.right <= a.right;
     });
     assert.equal(tagFits, true);
     await lab.locator('#cutoff-k').fill('3'); // a native slider, so it can be tapped
-    assert.match(await text('.g-text'), /^You said Far rarer ✓/);
+    assert.match(await text('.g-text'), /^You said Far smaller ✓/);
     for (const [tab, order] of [
       ['crash', ['#audit-title', '#case-tabs', '#crash-chart', '#tail-chart', '#cutoff', '#claim-card', '#tail-result', '.side-case[data-case=crash] .tips']],
       ['misses', ['#scene', '#miss-chart', '#dataset-picker', '#claim-card', '#miss-result', '.side-case[data-case=misses] .tips']],

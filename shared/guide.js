@@ -5,7 +5,7 @@
  * options:
  *   lab      the <section class="lab"> element; it must contain an empty .guide-strip
  *   id       a stable id; the browser remembers per id that the guide has opened by itself once
- *   script   { steps: [...], open: '...' }; a step is
+ *   script   { steps: [...], open: '...', setupFirst (optional: true hides each step's prediction until its setup is met) }; a step is
  *            { text, target, highlight: [ids], done(e), notice,
  *              setup(), setupTarget, setupText, predict: { q, choices: [...], answer },
  *              enter() (optional, runs each time the step shows),
@@ -33,7 +33,7 @@
   function firstFocusable(el) {
     if (!el) return null;
     if (el.matches('button, select, input, a[href]')) return el;
-    return el.querySelector('select, input, button:not(.info), a[href]');
+    return el.querySelector('[role=tab][aria-selected=true]') || el.querySelector('select, input, button:not(.info), a[href]');
   }
 
   function guide(o) {
@@ -78,18 +78,20 @@
     }
     function setupMet(st) { return !st.setup || st.setup(); }
     function instruction(st) { return setupMet(st) ? st.text : st.setupText; }
+    // The step's prediction is the current action: unanswered, and (with setupFirst) its setup is met.
+    function predicting(k) { return steps[k].predict && !choice[k] && !done[k] && (!script.setupFirst || setupMet(steps[k])); }
     function noticeText(k) {
       var st = steps[k], c = choice[k];
       return (st.predict && c ? 'You said ' + c + (c === st.predict.answer ? ' ✓' : '') + '. ' : '') + st.notice;
     }
     function activeTarget() {
       if (i < 0 || done[i]) return null;
-      if (steps[i].predict && !choice[i]) return chips.id;
+      if (predicting(i)) return chips.id;
       return setupMet(steps[i]) ? steps[i].target : steps[i].setupTarget;
     }
     function firstAction() {
       var st = steps[i];
-      if (st.predict && !choice[i] && !done[i]) return chips.querySelector('[tabindex="0"]');
+      if (predicting(i)) return chips.querySelector('[tabindex="0"]');
       var id = activeTarget();
       if (!id) return nextBtn;
       if (id === st.target && st.focus) {
@@ -122,7 +124,7 @@
     }
 
     function renderChips(st) {
-      if (!st.predict || done[i]) { chips.hidden = true; chips.innerHTML = ''; delete chips.dataset.step; return; }
+      if (!st.predict || done[i] || (script.setupFirst && !setupMet(st))) { chips.hidden = true; chips.innerHTML = ''; delete chips.dataset.step; return; }
       var c = choice[i], qid = uid + '-g-q';
       chips.setAttribute('aria-labelledby', qid);
       // Preserve the focused radio when lab actions refresh the guide.
@@ -246,7 +248,7 @@
         lastPrompt = now;
         scrollTargetIntoView();
         describe(firstAction());
-        announce(now);
+        announce(predicting(i) ? st.predict.q + ' ' + now : now);
       }
     }
 

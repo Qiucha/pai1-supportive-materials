@@ -38,6 +38,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   await page.keyboard.press('Enter');
   assert.equal(await hookAns.evaluate(e => !e.inert && !e.classList.contains('is-hidden') && !e.hasAttribute('aria-hidden')), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'hook-why');
+  assert.equal(await text('[data-note="hook"]'), "You chose: I can't tell yet.");
   assert.match(await hookAns.innerText(), /baseline.*about 58/s);
   await page.locator('.hook [data-chip="hook"]', { hasText: 'Yes' }).click();
   assert.equal(await text('[data-note="hook"]'), 'You chose: Yes.');

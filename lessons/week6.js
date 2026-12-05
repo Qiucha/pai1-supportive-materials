@@ -306,7 +306,8 @@
   document.querySelectorAll('.hook [data-chip], .check [data-chip]').forEach(b => b.addEventListener('click', () => {
     const name = b.dataset.chip;
     document.querySelectorAll('[data-chip="' + name + '"]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    document.querySelector('[data-note="' + name + '"]').textContent = 'You chose: ' + b.textContent + '. ' + (name === 'hook' ? 'Reveal the answer to compare.' : 'Open the reveal to compare.');
+    const hookOpen = name === 'hook' && document.querySelector('[aria-controls="hook-why"]').hidden;
+    document.querySelector('[data-note="' + name + '"]').textContent = 'You chose: ' + b.textContent + '.' + (hookOpen ? '' : name === 'hook' ? ' Reveal the answer to compare.' : ' Open the reveal to compare.');
   }));
 
   // ---------- "What this unlocks": the rain audit (gap 5 points, standard error about 3.2, p about 0.12) ----------

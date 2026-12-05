@@ -39,6 +39,8 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.equal(await hookAns.evaluate(e => !e.inert && !e.classList.contains('is-hidden') && !e.hasAttribute('aria-hidden')), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'hook-why');
   assert.match(await hookAns.innerText(), /baseline.*about 58/s);
+  await page.locator('.hook [data-chip="hook"]', { hasText: 'Yes' }).click();
+  assert.equal(await text('[data-note="hook"]'), 'You chose: Yes.');
 
   // Reading: the central question, four tests, four systems, the card's rows, distribution shift, #22's line last (#89 2, 7).
   const reading = await text('section.model');
@@ -58,6 +60,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.match(math, /p-hat/);
   assert.match(math, /how much a measured rate wobbles from sample to sample/);
   assert.match(math, /group nearby ones/);
+  assert.match(math, /missed or not on their own.*separate samples/s);
 
   // Checks: chips, then reveals with the decided answers (#89 6, 8, 11).
   assert.equal(await page.locator('.check input[type=radio]').count(), 0);
@@ -87,7 +90,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   // What this unlocks: recap, distribution shift, one uncertainty method, threshold messages, claim box (#89 6, 7, 13).
   assert.equal(await page.locator('footer.unlock .eyebrow').textContent(), 'What this unlocks');
   assert.match(await text('footer.unlock'), /We started with one roll of a die and ended auditing a self-driving car/);
-  assert.match(await text('footer.unlock'), /distribution shift/);
+  assert.match(await text('footer.unlock'), /That change in the data is called distribution shift/);
   await page.locator('#rain-threshold').selectOption('5');
   await page.locator('#rain-reveal').click();
   const rain = await text('#rain-answer');

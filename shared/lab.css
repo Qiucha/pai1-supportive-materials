@@ -22,6 +22,12 @@
     grid-template-areas:
       "context" "hook" "model" "interactive" "math" "check" "deeper" "unlock";
   }
+  /* Everything but the labs keeps to a left-aligned reading column the width of a 62ch paragraph,
+     so formulas centre on the text and divider lines stop where the text stops. */
+  .lesson.one-screen > :not(.interactive-stack, .interactive),
+  .lesson.one-screen .interactive-stack > :not(.interactive) {
+    max-inline-size: 43rem;
+  }
 }
 
 /* ---------- Lab shell ---------- */

@@ -7,7 +7,7 @@
  *   id       a stable id; the browser remembers per id that the guide has opened by itself once
  *   script   { steps: [...], open: '...', setupFirst (optional: true hides each step's prediction until its setup is met) }; a step is
  *            { text, target, highlight: [ids], done(e), notice,
- *              setup(), setupTarget, setupText, predict: { q, choices: [...], answer },
+ *              setup(), setupTarget (a piece, or a control inside one such as a single tab), setupText, predict: { q, choices: [...], answer },
  *              enter() (optional, runs each time the step shows),
  *              focus (optional id: when the target has a keyboard alternative, Next and Back focus it instead;
  *                     an element with tabindex="0", such as a keyboard-driven canvas, is focused itself) }
@@ -103,7 +103,7 @@
 
     function placeTag() {
       var id = activeTarget();
-      var pieces = lab.querySelectorAll('.piece.act');
+      var pieces = lab.querySelectorAll('.act');
       for (var k = 0; k < pieces.length; k++) pieces[k].classList.remove('act');
       var el = id && document.getElementById(id);
       if (!el) { tag.hidden = true; return; }
@@ -151,7 +151,7 @@
       nextBtn.classList.toggle('primary', !!d);
       var pieces = lab.querySelectorAll('.piece');
       for (var k = 0; k < pieces.length; k++) {
-        var p = pieces[k], on = st.highlight.indexOf(p.id) !== -1 || (!met && p.id === st.setupTarget) || p === chips;
+        var p = pieces[k], on = st.highlight.indexOf(p.id) !== -1 || (!met && p.contains(document.getElementById(st.setupTarget))) || p === chips;
         p.classList.toggle('dim', !on);
         p.classList.toggle('spot', on);
       }
@@ -205,6 +205,8 @@
       lab.classList.remove('guided');
       var pieces = lab.querySelectorAll('.piece');
       for (var k = 0; k < pieces.length; k++) pieces[k].classList.remove('dim', 'spot', 'act');
+      var acts = lab.querySelectorAll('.act');
+      for (k = 0; k < acts.length; k++) acts[k].classList.remove('act');
       describe(null);
       tag.hidden = true;
       stepBox.hidden = true;

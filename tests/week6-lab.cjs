@@ -103,7 +103,9 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   // Step 1: open the tab, even though it is already showing; then predict, then drag k to 3.
   assert.equal(await text('.g-text'), 'First, open Rare by chance?');
   assert.equal(await chipsHidden(), true); // no guessing before the tab is open
-  assert.equal(await act('case-tabs'), true);
+  assert.equal(await act('tab-crash'), true); // the tag and ring sit on the tab to click
+  assert.equal(await spot('case-tabs'), true);
+  assert.ok(await lab.evaluate(l => { const t = l.querySelector('.g-tag').getBoundingClientRect(), b = l.querySelector('#tab-crash').getBoundingClientRect(); return t.left >= b.left && t.left < b.right && t.bottom <= b.top + 1; }));
   await fit(page, lab); await stripFits(); await snapshot('w6-step1');
   await lab.locator('#tab-crash').click();
   assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, what is the chance of 3 or fewer crashes\?/);
@@ -127,7 +129,9 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await next();
   assert.equal(await text('.g-text'), 'First, open Who gets missed?');
   assert.equal(await chipsHidden(), true); // no guessing before the tab is open
-  assert.equal(await act('case-tabs'), true);
+  assert.equal(await act('tab-misses'), true);
+  assert.equal(await act('tab-crash'), false);
+  assert.ok(await lab.evaluate(l => { const t = l.querySelector('.g-tag').getBoundingClientRect(), b = l.querySelector('#tab-misses').getBoundingClientRect(); return t.left >= b.left && t.left < b.right && t.bottom <= b.top + 1; }));
   await fit(page, lab); await stripFits();
   await lab.locator('#tab-misses').click();
   assert.equal(await chipsHidden(), false);
@@ -249,9 +253,8 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.match(await text('.g-text'), /^You said Far smaller ✓/);
   // Next focuses the step's first action: the tablist, then the chips appear once the tab is open.
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  assert.equal(await focused(), 'tab-crash');
-  await page.keyboard.press('ArrowRight');
-  assert.equal(await focused(), 'tab-misses');
+  assert.equal(await focused(), 'tab-misses'); // Next focuses the tab the step asks for
+  await page.keyboard.press('Enter');
   assert.equal(await lab.locator('#panel-misses').isVisible(), true);
   await lab.locator('[data-chip=Adults]').focus(); await page.keyboard.press('ArrowRight');
   assert.equal(await lab.locator('[data-chip=Children]').getAttribute('aria-checked'), 'true');
@@ -261,7 +264,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight');
   assert.match(await text('.g-text'), /^You said Children ✓/);
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  assert.equal(await focused(), 'tab-misses'); // Next focuses the open tab
+  assert.equal(await focused(), 'tab-stop');
   await page.keyboard.press('End');
   assert.equal(await focused(), 'tab-calibration');
   await page.keyboard.press('ArrowLeft');
@@ -271,9 +274,8 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await page.keyboard.press('Tab'); await page.keyboard.press('ArrowRight');
   assert.match(await text('.g-text'), /^You said Speed Limit 45 ✓/);
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  assert.equal(await focused(), 'tab-stop');
-  await page.keyboard.press('ArrowRight'); // Does 80% mean 80%?
   assert.equal(await focused(), 'tab-calibration');
+  await page.keyboard.press('Space'); // open it
   await lab.locator('[data-chip="About 60% of the time"]').focus(); await page.keyboard.press('ArrowRight'); // Less often
   await lab.locator('#tab-calibration').focus();
   await page.keyboard.press('Tab');

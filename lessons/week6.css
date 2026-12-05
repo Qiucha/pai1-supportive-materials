@@ -1,0 +1,92 @@
+/* Week 6 audit lab views and fixed readouts (spec #22, amended by #89); layout and guide are shared (shared/lab.css, shared/guide.js). */
+
+/* ---------- Lesson text below the lab (moved from the page's inline style) ---------- */
+.citation { font: .85rem/1.5 var(--sans); color: var(--muted); overflow-wrap: anywhere; }
+.readout { margin-block: .8rem; padding: .7rem; border: 1px solid var(--line); background: var(--card); font-variant-numeric: tabular-nums; }
+textarea { display: block; width: 100%; margin-block: .5rem; padding: .6rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); font: inherit; }
+.check details p { margin-block-start: .65rem; }
+.math, .deeper { min-width: 0; }
+#rain-answer { margin-block: 1rem; }
+.prompt { margin: .6rem 0; padding-inline-start: .8rem; border-inline-start: 2px solid var(--accent); }
+
+/* ---------- Lab head: title on the left, case tabs on the right ---------- */
+#audit .case-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-inline-start: auto; }
+/* Room above the tabs for the guide's "▼ here" tag, so it never covers a tab's name. */
+@media (min-width: 64rem) { #audit .lab-head { align-items: flex-end; padding-block-start: 1.7rem; } }
+#audit [role="tab"] { border-radius: .4rem .4rem 0 0; border-block-end-width: 3px; }
+#audit [role="tab"][aria-selected="true"] { font-weight: 700; border-color: var(--accent); background: var(--card); }
+#audit [role="tab"][aria-selected="false"] { border-block-end-color: transparent; }
+
+/* ---------- Stage: the tab's toolbar, then its views ---------- */
+#audit .stage { border: 0; background: none; }
+#audit .panel { display: flex; flex-direction: column; gap: .5rem; block-size: 100%; }
+#audit .panel[hidden], #audit .side-case[hidden] { display: none; }
+#audit .tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; min-block-size: 2.1rem; padding-inline: .3rem; }
+#audit .tool-group label { gap: .25rem; cursor: pointer; }
+#audit #cutoff label { white-space: nowrap; }
+#cutoff-value { min-inline-size: 2ch; font: 700 1rem var(--mono); font-variant-numeric: tabular-nums; }
+#cutoff-k { inline-size: 22rem; max-inline-size: 100%; }
+#audit .views {
+  display: flex; flex-direction: column; gap: .3rem; flex: 1 1 auto; min-block-size: 0;
+  padding: .35rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--card);
+}
+#audit .views svg { display: block; inline-size: 100%; color: var(--ink); }
+#audit .views text { fill: currentColor; font: 15px var(--sans); }
+#crash-chart, #sign-figure, #cal-chart { flex: 1 1 auto; min-block-size: 0; block-size: 100%; }
+#tail-chart { flex: none; block-size: 80px; }
+#scene { flex: 1 1 auto; min-block-size: 0; margin: 0; }
+#scene svg { block-size: 100%; }
+#miss-chart { flex: none; block-size: 229px; }
+
+/* Chart marks */
+#audit .axis { stroke: var(--ink); fill: none; }
+#audit .grid { stroke: var(--line); fill: none; }
+#crash-chart .in { fill: var(--chart-1); }
+#crash-chart .out { fill: var(--neutral); }
+#crash-chart .mark { stroke: var(--negative); stroke-width: 2.5; fill: none; }
+#crash-chart .mark-label { fill: var(--negative); font-weight: 700; }
+#crash-chart .expected { stroke: var(--muted); stroke-dasharray: 5 4; fill: none; }
+#tail-chart .dot { fill: var(--chart-1); stroke: var(--ink); stroke-width: 2; }
+#miss-chart .adult { fill: var(--chart-1); }
+#miss-chart .child { fill: var(--chart-2); }
+#scene .scene-tag { fill: var(--card); stroke: var(--line); }
+#scene .scene-tag-text { fill: var(--ink); font: 700 13px var(--sans); }
+#sign-figure .sign { fill: var(--negative); stroke: var(--ink); stroke-width: 3; }
+#sign-figure .sign-word { fill: #fff; font-size: 30px; font-weight: 700; }
+#sign-figure .sticker { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+#sign-figure .reading { font-size: 20px; font-weight: 700; }
+#sign-figure .reading.fooled { fill: var(--negative); }
+#sign-figure .caption { fill: var(--muted); }
+#cal-chart .diagonal { stroke: var(--ink); stroke-dasharray: 7 6; fill: none; }
+#cal-chart .pt { fill: var(--chart-2); }
+#cal-chart .pt.on { stroke: var(--ink); stroke-width: 3; }
+#cal-chart .gap { stroke: var(--negative); stroke-width: 2.5; fill: none; }
+#cal-chart .gap-label { fill: var(--negative); font-weight: 700; }
+
+/* ---------- Side column: claim card, the tab's readout (fixed height), its ⓘ tips ---------- */
+#claim-card { margin: 0; padding: .5rem .7rem; }
+#claim-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .6rem; margin: 0; }
+#claim-card dt { font-weight: 700; font-size: .78rem; color: var(--muted); }
+#claim-card dd { margin: 0; line-height: 1.35; }
+#audit .side .readout { margin: 0; padding: .5rem .65rem; line-height: 1.4; }
+@media (min-width: 64rem) {
+  #claim-card dl { grid-template-rows: repeat(3, 2.7em); align-items: start; }
+  #audit .side .readout { block-size: 6.2rem; overflow: hidden; }
+}
+#audit .side-case { display: flex; flex-direction: column; gap: .5rem; }
+#audit .tips { display: flex; flex-direction: column; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+#audit .tips li { display: flex; align-items: center; gap: .45rem; line-height: 1.3; }
+#audit .tips .info { flex: none; }
+#audit .info-pop p { margin: 0; }
+#audit .info-pop p + p { margin-block-start: .5rem; }
+
+/* Narrow (below 64rem, #41): views keep their shapes, the tabs wrap below the title, and the side pieces stack in order. */
+@media (max-width: 63.99rem) {
+  #audit .stage { display: block; overflow: visible; }
+  #audit .panel .views { order: -1; } /* the view first, its control docked right below it */
+  #audit .case-tabs { flex-basis: 100%; margin-inline-start: 0; }
+  #audit [role="tab"] { flex: 1 1 calc(50% - .3rem); }
+  #audit .views svg, #scene svg, #crash-chart, #tail-chart, #miss-chart, #sign-figure, #cal-chart { flex: none; block-size: auto; }
+  #cutoff-k { inline-size: 100%; }
+  #audit #cutoff { flex-wrap: nowrap; inline-size: 100%; }
+}

@@ -291,11 +291,31 @@
   }));
   PAI.onAppearanceChange(() => { render(); Gd.event({ type: 'appearance' }); });
 
-  // ---------- "What this unlocks": the rain audit check (unchanged) ----------
+  // ---------- Hook and claim example: blurred reveals ----------
+  document.querySelectorAll('.think-reveal').forEach(btn => btn.addEventListener('click', () => {
+    const answer = $(btn.getAttribute('aria-controls'));
+    answer.classList.remove('is-hidden');
+    answer.removeAttribute('aria-hidden');
+    answer.inert = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.hidden = true;
+    answer.focus();
+  }));
+
+  // ---------- Hook and checks: choose one before revealing ----------
+  document.querySelectorAll('.hook [data-chip], .check [data-chip]').forEach(b => b.addEventListener('click', () => {
+    const name = b.dataset.chip;
+    document.querySelectorAll('[data-chip="' + name + '"]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    document.querySelector('[data-note="' + name + '"]').textContent = 'You chose: ' + b.textContent + '. ' + (name === 'hook' ? 'Reveal the answer to compare.' : 'Open the reveal to compare.');
+  }));
+
+  // ---------- "What this unlocks": the rain audit (gap 5 points, standard error about 3.2, p about 0.12) ----------
   function renderRain() {
     const threshold = Number($('rain-threshold').value);
     $('rain-reveal').disabled = !threshold;
-    $('rain-result').textContent = 'Your threshold is ' + threshold + ' percentage points. The 5-point increase ' + (5 >= threshold ? 'meets or exceeds it, so it triggers investigation.' : 'falls below it, so it does not trigger investigation.');
+    $('rain-result').textContent = 'Your threshold is ' + threshold + ' points, and the gap is 5. ' + (5 >= threshold
+      ? "So you'd look closer, and that's right: the gap is big enough to look closer, and too small, on 100 people each, to be sure."
+      : "So you wouldn't look closer yet. The gap could be chance, but it could also be real: 100 people each is too few to tell.");
   }
   $('rain-threshold').addEventListener('change', renderRain);
   $('rain-reveal').addEventListener('click', () => { $('rain-answer').hidden = false; renderRain(); });

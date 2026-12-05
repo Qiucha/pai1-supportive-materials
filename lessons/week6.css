@@ -8,6 +8,24 @@ textarea { display: block; width: 100%; margin-block: .5rem; padding: .6rem; bac
 .math, .deeper { min-width: 0; }
 #rain-answer { margin-block: 1rem; }
 .prompt { margin: .6rem 0; padding-inline-start: .8rem; border-inline-start: 2px solid var(--accent); }
+/* Think-first question and Choose-one chips (same rules as Week 5). */
+.think-first { margin-block: .5rem; }
+.think-q { font-weight: 600; }
+.think-reveal { margin-block-start: .5rem; }
+.think-a { margin-block-start: .6rem; transition: filter .3s; }
+.think-a.is-hidden { filter: blur(6px); user-select: none; }
+.think-a:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .think-a { transition: none; } }
+.check-item { display: grid; gap: 0.55rem; margin-block-start: 1rem; }
+.choose-label { margin: 0; font-size: .9rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: .3rem .9rem; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.chip-note { margin: 0; min-block-size: 1.4em; font-size: .9rem; color: var(--muted); }
+/* The claim example uses the claim card's rows. */
+.claim-example { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .8rem; margin: 0; padding: .6rem .8rem; border: 1px solid var(--line); background: var(--card); }
+.claim-example dt { font-weight: 700; }
+.claim-example dd { margin: 0; }
 
 /* ---------- Lab head: title on the left, case tabs on the right ---------- */
 #audit .case-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-inline-start: auto; }

@@ -67,7 +67,11 @@ const url = file => pathToFileURL(path.join(root, file)).href;
     assert.equal(await b.getAttribute('aria-pressed'), 'true');
     assert.match(await text(`[data-note="${name}"]`), new RegExp(`You chose: ${chip}\\.`));
   }
-  await page.locator('.check details').evaluateAll(ds => ds.forEach(d => { d.open = true; }));
+  for (const id of ['#check-one', '#check-two', '#check-three']) {
+    await page.locator(id + ' > summary').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator(id).evaluate(d => d.open), true);
+  }
   assert.match(await text('#check-one'), /Almost all.*2\.37 × 10.*95%.*3 or fewer.*baseline test/s);
   assert.match(await text('#check-two'), /Maybe.*14 points.*7\.5 points.*1\.9 standard errors.*"every group" test/s);
   assert.match(await text('#check-three'), /Underconfident, by 3 points.*just above the dashed line.*calibration test/s);
@@ -76,7 +80,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   await page.locator('section.deeper details').evaluateAll(ds => ds.forEach(d => { d.open = true; }));
   const deeper = await text('section.deeper');
   assert.match(deeper, /2\.49353\s*×\s*10.*2\.49354\s*×\s*10/s);
-  assert.match(deeper, /as Week 3 did/);
+  assert.match(deeper, /Week 3 used logs for the same reason/);
   assert.doesNotMatch(deeper, /p-value|log-sum-exp|underflow|floating-point|Interactive/);
   assert.match(deeper, /fair baseline/);
 
@@ -92,6 +96,11 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.match(await text('#rain-result'), /big enough to look closer, and too small, on 100 people each, to be sure/);
   await page.locator('#rain-threshold').selectOption('8');
   assert.match(await text('#rain-result'), /wouldn't look closer yet/);
+  await page.locator('#rain-threshold').selectOption('2');
+  assert.match(await text('#rain-result'), /threshold is 2 points.*big enough to look closer/s);
+  await page.locator('#rain-threshold').selectOption('');
+  assert.equal(await text('#rain-result'), 'Choose a threshold to compare it with the gap.');
+  assert.match(rain, /at least this big, in either direction.*missed together/s);
   assert.match(await page.locator('#own-claim').getAttribute('placeholder'), /Failure: …\nOut of: …\nCompared with: …\nI'd look closer if: …/);
   const example = page.locator('#claim-example');
   assert.equal(await example.evaluate(e => e.inert && e.classList.contains('is-hidden')), true);
@@ -102,7 +111,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
 
   // Dropped and renamed terms are gone from the text outside the lab (#89 4, 5).
   const outside = await page.evaluate(() => [...document.querySelectorAll('.context, .hook, section.model, section.math, section.check, section.deeper, footer.unlock')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach(m => m.remove()); return c.textContent; }).join(' '));
-  for (const t of [/denominator/i, /exposure/i, /percentage points/i, /\bpp\b/, /confidence/i, /synthetic/i, /illustrative/i, /misclassif/i, /mislabel/i, /cutoff/i, /mileage-blended/i, /target label/i, /proposed detections/i, /reliability/i, /null comparison/i, /pooled/i, /two-proportion/i, /independent sampling/i, /\bInteractive\b/]) {
+  for (const t of [/denominator/i, /exposure/i, /percentage points/i, /\bpp\b/, /confidence/i, /synthetic/i, /illustrative/i, /misclassif/i, /mislabel/i, /cutoff/i, /mileage-blended/i, /target label/i, /proposed detections/i, /reliability/i, /null comparison/i, /pooled/i, /two-proportion/i, /independent sampling/i, /\bInteractive\b/, /\bscore/i, /vehicles/i]) {
     assert.doesNotMatch(outside, t);
   }
   // KaTeX rendered every formula without errors.

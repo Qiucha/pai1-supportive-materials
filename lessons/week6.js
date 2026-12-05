@@ -313,6 +313,7 @@
   function renderRain() {
     const threshold = Number($('rain-threshold').value);
     $('rain-reveal').disabled = !threshold;
+    if (!threshold) { $('rain-result').textContent = 'Choose a threshold to compare it with the gap.'; return; }
     $('rain-result').textContent = 'Your threshold is ' + threshold + ' points, and the gap is 5. ' + (5 >= threshold
       ? "So you'd look closer, and that's right: the gap is big enough to look closer, and too small, on 100 people each, to be sure."
       : "So you wouldn't look closer yet. The gap could be chance, but it could also be real: 100 people each is too few to tell.");

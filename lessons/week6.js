@@ -308,8 +308,14 @@
   document.querySelectorAll('.hook [data-chip], .check [data-chip]').forEach(b => b.addEventListener('click', () => {
     const name = b.dataset.chip;
     document.querySelectorAll('[data-chip="' + name + '"]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    const hookRevealed = name === 'hook' && document.querySelector('[aria-controls="hook-why"]').hidden;
-    document.querySelector('[data-note="' + name + '"]').textContent = 'You chose: ' + b.textContent + '.' + (hookRevealed ? '' : name === 'hook' ? ' Reveal the answer to compare.' : ' Open the reveal to compare.');
+    const revealed = name === 'hook' ? document.querySelector('[aria-controls="hook-why"]').hidden : b.closest('.check-item').querySelector('details').open;
+    document.querySelector('[data-note="' + name + '"]').textContent = 'You chose: ' + b.textContent + '.' + (revealed ? '' : name === 'hook' ? ' Reveal the answer to compare.' : ' Open the reveal to compare.');
+  }));
+
+  // Once a check's answer is open, its note stops pointing at the reveal.
+  document.querySelectorAll('.check-item details').forEach(d => d.addEventListener('toggle', () => {
+    const note = d.closest('.check-item').querySelector('.chip-note');
+    if (d.open) note.textContent = note.textContent.replace(' Open the reveal to compare.', '');
   }));
 
   // ---------- "What this unlocks": the rain audit (gap 5 points, standard error about 3.2, p about 0.12) ----------

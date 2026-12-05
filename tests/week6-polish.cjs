@@ -76,6 +76,12 @@ const url = file => pathToFileURL(path.join(root, file)).href;
     await page.keyboard.press('Enter');
     assert.equal(await page.locator(id).evaluate(d => d.open), true);
   }
+  await page.waitForTimeout(50); // the details toggle event is async
+  for (const [name, chip] of [['c1', 'Almost all'], ['c2', 'Maybe'], ['c3', 'Underconfident']]) {
+    assert.equal(await text(`[data-note="${name}"]`), `You chose: ${chip}.`);
+  }
+  await page.locator('.check [data-chip="c1"]', { hasText: 'About half' }).click();
+  assert.equal(await text('[data-note="c1"]'), 'You chose: About half.');
   assert.match(await text('#check-one'), /Almost all.*2\.37 × 10.*95%.*3 or fewer.*baseline test/s);
   assert.match(await text('#check-two'), /Maybe.*14 points.*7\.5 points.*1\.9 standard errors.*"every group" test/s);
   assert.match(await text('#check-three'), /Underconfident, by 3 points.*just above the dashed line.*calibration test/s);

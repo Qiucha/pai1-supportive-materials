@@ -280,6 +280,7 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
 .lesson {
   display: grid;
   grid-template-areas:
+    "foundations"
     "context"
     "hook"
     "model"
@@ -295,6 +296,26 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
 }
 
 .lesson > * { min-inline-size: 0; }
+
+/* "Foundations this week builds on": closed list above "Where we are" */
+.foundations { grid-area: foundations; }
+.foundations .disclosure { border-block-start: 0; padding-block-start: 0; }
+.foundations summary { font-size: clamp(0.875rem, 4.4vw, 1.3rem); }
+.foundations-check { font-weight: 650; }
+.foundations-note { color: var(--muted); font-size: 0.92rem; }
+.foundations-table td:first-child { font-weight: 650; }
+.foundations-scroll { overflow-x: auto; }
+.foundations-table { inline-size: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.foundations-table th, .foundations-table td { text-align: start; vertical-align: top; padding: 0.45rem 0.55rem 0.45rem 0; border-block-end: 1px solid var(--line); }
+.foundations-table th { font-weight: 650; color: var(--muted); }
+.foundations-table code { font: 0.85rem var(--mono); white-space: normal; }
+/* Phones: one idea per block, each cell labelled. */
+@media (max-width: 40rem) {
+  .foundations-table thead { display: none; }
+  .foundations-table tr { display: block; padding-block: 0.5rem; border-block-end: 1px solid var(--line); }
+  .foundations-table td { display: block; padding: 0.1rem 0; border: 0; }
+  .foundations-table td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: 0.8rem; }
+}
 
 .context { grid-area: context; color: var(--muted); }
 .context .eyebrow, .unlock .eyebrow { color: var(--accent); }
@@ -546,6 +567,7 @@ table.data-table td.num, table.data-table th.num {
     max-inline-size: 69rem;
     grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
     grid-template-areas:
+      "foundations foundations"
       "context context"
       "hook hook"
       "model interactive"

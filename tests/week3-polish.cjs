@@ -58,6 +58,8 @@ const url = file => pathToFileURL(path.join(root, file)).href;
 
   // Open every disclosure, then check the old terms are gone from everything a reader sees or hears.
   await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+  // The foundations list names the standard terms on purpose, as search aids, so it is left out.
+  await page.evaluate(() => document.querySelector('.foundations').remove());
   const text = await page.evaluate(() => document.querySelector('main').innerText + ' ' +
     [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '));
   assert.doesNotMatch(text, /score|magnitude|candidate|estimate|synthetic|posterior|certify|interior point|partial derivative|conditionally|\bFit \d|count likelihood/i);

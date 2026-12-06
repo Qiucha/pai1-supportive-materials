@@ -1,0 +1,841 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Ticket: "Where do the resource links live, and how does the hub point to them?" (#103)
+  Four placement variants on the real hub and the top of a real lesson, switchable with the bottom bar
+  (or ?variant=A..D&term=background|foundations|buildson&view=hub|lesson&week=1..6).
+  Built by build.sh, which inlines shared/site.css so the page is one self-contained file.
+  Per-week lists group each concept under the week that first needs it (from the #102 list);
+  the build PR may repeat a concept in later weeks.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · beginner resources placement</title>
+<style>
+/* Shared visual identity for Probability for AI Lessons and Hub.
+ * Visual baseline: Reading room (narrow, <= 47rem) + Lab bench (>= 64rem, <= 69rem).
+ * Reference: .scratch/pai-learning-material/issues/04-visual-identity-skeleton.md
+ */
+
+:root {
+  color-scheme: light;
+  --light-paper: #f6f3eb;
+  --dark-paper: #1d231e;
+  --light-ink: #262b23;
+  --dark-ink: #f0f0e8;
+  --light-muted: #51594e;
+  --dark-muted: #c0c8ba;
+  --light-line: #c4c8b9;
+  --dark-line: #5c685c;
+  --light-panel: #e8edde;
+  --dark-panel: #2a352b;
+  --light-card: #fffdf8;
+  --dark-card: #222b23;
+  --light-accent: #38522f;
+  --dark-accent: #bfd5a9;
+  --light-accent-ink: #fffdf7;
+  --dark-accent-ink: #172018;
+
+  /* Signed-weight palette (default: teal positive, rose negative, gray zero) */
+  --light-positive: #16665d;
+  --dark-positive: #8bcfc4;
+  --light-negative: #903e59;
+  --dark-negative: #edacc0;
+  --light-neutral: #585f6b;
+  --dark-neutral: #bac0cc;
+
+  /* Secondary chart colours */
+  --light-chart-1: #38522f;
+  --dark-chart-1: #bfd5a9;
+  --light-chart-2: #16665d;
+  --dark-chart-2: #8bcfc4;
+  --light-chart-3: #903e59;
+  --dark-chart-3: #edacc0;
+  --light-chart-4: #8a5a19;
+  --dark-chart-4: #e7c07b;
+
+  --paper: var(--light-paper);
+  --ink: var(--light-ink);
+  --muted: var(--light-muted);
+  --line: var(--light-line);
+  --panel: var(--light-panel);
+  --card: var(--light-card);
+  --accent: var(--light-accent);
+  --accent-ink: var(--light-accent-ink);
+  --positive: var(--light-positive);
+  --negative: var(--light-negative);
+  --neutral: var(--light-neutral);
+  --chart-1: var(--light-chart-1);
+  --chart-2: var(--light-chart-2);
+  --chart-3: var(--light-chart-3);
+  --chart-4: var(--light-chart-4);
+
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  font: 16px/1.58 var(--sans);
+  scroll-padding-block: 1rem 4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: var(--dark-paper);
+    --ink: var(--dark-ink);
+    --muted: var(--dark-muted);
+    --line: var(--dark-line);
+    --panel: var(--dark-panel);
+    --card: var(--dark-card);
+    --accent: var(--dark-accent);
+    --accent-ink: var(--dark-accent-ink);
+    --positive: var(--dark-positive);
+    --negative: var(--dark-negative);
+    --neutral: var(--dark-neutral);
+    --chart-1: var(--dark-chart-1);
+    --chart-2: var(--dark-chart-2);
+    --chart-3: var(--dark-chart-3);
+    --chart-4: var(--dark-chart-4);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: var(--dark-paper);
+  --ink: var(--dark-ink);
+  --muted: var(--dark-muted);
+  --line: var(--dark-line);
+  --panel: var(--dark-panel);
+  --card: var(--dark-card);
+  --accent: var(--dark-accent);
+  --accent-ink: var(--dark-accent-ink);
+  --positive: var(--dark-positive);
+  --negative: var(--dark-negative);
+  --neutral: var(--dark-neutral);
+  --chart-1: var(--dark-chart-1);
+  --chart-2: var(--dark-chart-2);
+  --chart-3: var(--dark-chart-3);
+  --chart-4: var(--dark-chart-4);
+}
+
+/* Colour-vision-friendly high-contrast palette (Okabe-Ito blue vs vermilion) */
+:root[data-palette="cb"] {
+  --light-positive: #005b96;
+  --dark-positive: #7cc4fa;
+  --light-negative: #b83b00;
+  --dark-negative: #ffb07c;
+  --light-neutral: #525866;
+  --dark-neutral: #c2c8d4;
+  --light-chart-1: #005b96;
+  --dark-chart-1: #7cc4fa;
+  --light-chart-2: #b83b00;
+  --dark-chart-2: #ffb07c;
+  --light-chart-3: #6c3f8c;
+  --dark-chart-3: #d4b2f0;
+  --light-chart-4: #1d6f42;
+  --dark-chart-4: #8de0ad;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, select, input { font: inherit; }
+button, select, summary { cursor: pointer; }
+
+button, select {
+  min-block-size: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+button:hover:not(:disabled), select:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.58; cursor: default; }
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="radio"], input[type="checkbox"] {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+h1 {
+  font: 500 clamp(2.2rem, 5.8vw, 4.1rem)/1.07 var(--serif);
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font: 600 1.55rem/1.2 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font: 600 1.15rem/1.3 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+p + p { margin-block-start: 0.75rem; }
+h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
+
+.eyebrow {
+  font: 650 0.72rem/1.4 var(--mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.positive { color: var(--positive); }
+.negative { color: var(--negative); }
+.neutral { color: var(--neutral); }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.5rem 0.9rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+/* Top navigation bar */
+.lesson-bar {
+  max-inline-size: 69rem;
+  margin: auto;
+  padding: 0.75rem clamp(1rem, 3vw, 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.series a.brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.series a.brand:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.bar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.bar-control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.bar-control select {
+  min-block-size: 2.1rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+/* Reading room + Lab bench responsive Lesson layout */
+.lesson {
+  display: grid;
+  grid-template-areas:
+    "context"
+    "hook"
+    "model"
+    "interactive"
+    "math"
+    "check"
+    "deeper"
+    "unlock";
+  gap: 1.5rem;
+  max-inline-size: 47rem;
+  margin: auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2rem) 4.5rem;
+}
+
+.lesson > * { min-inline-size: 0; }
+
+.context { grid-area: context; color: var(--muted); }
+.context .eyebrow, .unlock .eyebrow { color: var(--accent); }
+.context p, .unlock p { margin-block-start: 0.3rem; }
+
+.hook {
+  grid-area: hook;
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 1.4rem;
+}
+.hook h1 { max-inline-size: 22ch; }
+.hook p {
+  max-inline-size: 56ch;
+  margin-block-start: 0.85rem;
+  font-size: 1.1rem;
+}
+
+.model { grid-area: model; }
+.model p, .reading-prose p {
+  font: 1.08rem/1.62 var(--serif);
+  max-inline-size: 62ch;
+}
+.model ul, .reading-prose ul, .model ol, .reading-prose ol {
+  font: 1.05rem/1.6 var(--serif);
+  max-inline-size: 60ch;
+  padding-inline-start: 1.35rem;
+  margin: 0.65rem 0 0;
+}
+.model li + li, .reading-prose li + li { margin-block-start: 0.35rem; }
+
+.interactive {
+  grid-area: interactive;
+  background: var(--panel);
+  border-radius: 0.6rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+.interactive > p, .interactive-lead {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.interactive-stack {
+  grid-area: interactive;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.35rem;
+}
+
+.interactive-stack > *,
+.disclosure-body > *,
+.interactive > * {
+  min-inline-size: 0;
+}
+
+.interactive-stack > .interactive {
+  grid-area: auto;
+}
+
+.math { grid-area: math; }
+.check {
+  grid-area: check;
+  border-inline-start: 0.22rem solid var(--accent);
+  background: var(--card);
+  padding: 1.05rem 1.25rem;
+  border-radius: 0 0.45rem 0.45rem 0;
+}
+.deeper { grid-area: deeper; }
+.unlock {
+  grid-area: unlock;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 1.1rem;
+}
+
+.disclosure {
+  border-block: 1px solid var(--line);
+  padding: 0.7rem 0.05rem;
+}
+.disclosure + .disclosure {
+  border-block-start: 0;
+}
+.disclosure summary, .check summary {
+  color: var(--accent);
+  font-weight: 650;
+  list-style-position: outside;
+}
+
+.disclosure-body {
+  margin-block-start: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.check-item + .check-item {
+  margin-block-start: 1.1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.check-item details { margin-block-start: 0.55rem; }
+
+.formula {
+  overflow-x: auto;
+  max-width: 100%;
+  padding-block: 0.35rem;
+}
+
+.formula .katex-display {
+  margin: 0.35rem 0;
+}
+
+@media (max-width: 30rem) {
+  .formula .katex {
+    font-size: 0.92em;
+  }
+}
+
+/* Common Interactive controls */
+fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0.85rem 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 650;
+  font-size: 0.92rem;
+  margin-block-end: 0.45rem;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.42rem 0.7rem;
+  background: var(--card);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.options label:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.85rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.85rem 1rem;
+}
+
+.result-status {
+  min-block-size: 1.5em;
+  margin-block-start: 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* Data tables */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+table.data-table th, table.data-table td {
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  border-block-end: 1px solid var(--line);
+}
+table.data-table th {
+  font-weight: 650;
+  color: var(--muted);
+}
+table.data-table td.num, table.data-table th.num {
+  text-align: right;
+}
+
+/* Signed weight legend swatches */
+.weight-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.84rem;
+  align-items: center;
+}
+.weight-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.swatch {
+  display: inline-block;
+  inline-size: 0.85em;
+  block-size: 0.68em;
+  border-radius: 0.14rem;
+  background: currentColor;
+}
+
+/* Footer navigation between Lessons */
+.lesson-nav {
+  margin-block-start: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  font-size: 0.92rem;
+}
+
+.lesson-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--card);
+}
+.lesson-nav a:hover {
+  border-color: var(--accent);
+  text-decoration: underline;
+}
+
+.unofficial-note {
+  margin-block-start: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Wide-screen Lab bench layout (>= 64rem, per Ticket 04) */
+@media (min-width: 64rem) {
+  .lesson {
+    max-inline-size: 69rem;
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    grid-template-areas:
+      "context context"
+      "hook hook"
+      "model interactive"
+      "math interactive"
+      "check deeper"
+      "unlock unlock";
+    align-items: start;
+    column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .hook h1 { max-inline-size: 28ch; }
+}
+
+/* Print / reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* --- hub styles copied from index.html --- */
+.hub { display: grid; gap: 2rem; max-inline-size: 47rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 2rem) 6rem; }
+.hub > * { min-inline-size: 0; }
+.hub-intro { border-block-end: 1px solid var(--line); padding-block-end: 1.5rem; }
+.hub-intro h1 { margin-block: 0.65rem 1rem; }
+.hub-intro .lead { font: 1.2rem/1.6 var(--serif); max-inline-size: 58ch; }
+.hub .eyebrow { text-transform: none; letter-spacing: 0.03em; }
+.lesson-choices { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+.lesson-choice { border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); padding: 1rem 1.15rem; }
+.lesson-choice h3 { font-size: 1.3rem; }
+.week-label { display: block; font: 600 0.75rem/1.5 var(--mono); color: var(--muted); margin-block-end: 0.25rem; }
+.lesson-choice .connection { color: var(--muted); font-size: 0.9rem; }
+.hub-guide { align-self: start; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--panel); padding: 1.25rem; }
+.hub-guide ol { padding-inline-start: 1.35rem; margin-block: 1rem; }
+.hub-guide li + li { margin-block-start: 0.75rem; }
+.hub-guide h3 { margin-block-start: 1.5rem; }
+.hub-footer { border-block-start: 1px solid var(--line); padding-block-start: 1rem; font-size: 0.9rem; color: var(--muted); }
+@media (min-width: 64rem) {
+  .hub { max-inline-size: 69rem; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); column-gap: 2.5rem; }
+  .hub-intro, .hub-footer, .hub-resources { grid-column: 1 / -1; }
+}
+.lesson { padding-block-end: 6rem; }
+
+/* --- new pieces under test --- */
+.offline-note { color: var(--muted); font-size: 0.92rem; }
+.sources { padding-inline-start: 1.2rem; }
+.sources li + li { margin-block-start: 0.35rem; }
+.sources .by { color: var(--muted); }
+.bg-table { inline-size: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.bg-table th, .bg-table td { text-align: start; vertical-align: top; padding: 0.35rem 0.5rem 0.35rem 0; border-block-end: 1px solid var(--line); }
+.bg-table th { font-weight: 650; color: var(--muted); font-size: 0.8rem; }
+.bg-table code { font: 0.85rem var(--mono); white-space: normal; }
+.bg-table .none { color: var(--muted); }
+.hub-resources h2 { margin-block-end: 0.5rem; }
+.context details.disclosure { margin-block-start: 0.85rem; color: var(--ink); }
+.context .pointer { margin-block-start: 0.6rem; font-size: 0.95rem; }
+
+/* --- prototype switcher, not part of the design --- */
+.proto-bar { position: fixed; inset-block-end: 0.75rem; inset-inline: 0; margin: auto; inline-size: max-content; max-inline-size: calc(100% - 1rem);
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center;
+  background: #111; color: #fff; padding: 0.45rem 0.75rem; border-radius: 999px; box-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+  font: 13px/1.3 system-ui, sans-serif; z-index: 99; }
+.proto-bar button, .proto-bar select { background: #333; color: #fff; border: 1px solid #555; border-radius: 6px; padding: 0.2rem 0.5rem; font: inherit; }
+.proto-bar b { min-inline-size: 13rem; text-align: center; }
+.proto-note { margin: 0 auto; max-inline-size: 69rem; padding: 0.6rem clamp(1rem, 4vw, 2rem); background: #fff3c4; color: #3a2c00; font: 13px/1.4 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<p class="proto-note" id="proto-note"></p>
+<header class="lesson-bar">
+  <div class="series"><a class="brand" href="#" data-view="hub">Probability for AI</a><span class="muted eyebrow" id="bar-eyebrow">Unofficial · Lesson hub</span></div>
+</header>
+<div id="root"></div>
+
+<div class="proto-bar" role="group" aria-label="Prototype switcher">
+  <button type="button" id="prev" aria-label="Previous variant">←</button>
+  <b id="vlabel"></b>
+  <button type="button" id="next" aria-label="Next variant">→</button>
+  <label>Term <select id="term"></select></label>
+  <label>Page <select id="view"><option value="hub">Hub</option><option value="lesson">Lesson</option></select></label>
+  <label>Week <select id="week"></select></label>
+</div>
+
+<script>
+const SOURCES = {
+  sf:  { title: 'Statistics Fundamentals', kind: 'video playlist', by: 'StatQuest, Josh Starmer', url: 'https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9' },
+  ec:  { title: 'Essence of calculus', kind: 'video playlist', by: '3Blue1Brown, Grant Sanderson', url: 'https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr' },
+  nn:  { title: 'Neural networks', kind: 'video playlist', by: '3Blue1Brown, Grant Sanderson', url: 'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi' },
+  mif: { title: 'Probability', kind: 'web page', by: 'Math is Fun, Rod Pierce', url: 'https://www.mathsisfun.com/data/probability.html' },
+};
+// [week, concept, keywords, source key, title shown as "where"] — first-needed week, from the #102 list
+const ROWS = [
+  [1,'What a probability is',['what is probability'],'mif','Probability'],
+  [1,'AI model, training, parameters',['how large language models work'],'nn','Large Language Models explained briefly'],
+  [1,'Softmax and temperature',['softmax temperature explained'],'nn','Transformers, the tech behind LLMs (Softmax section)'],
+  [1,'Top-k and top-p sampling',['top-k top-p sampling']],
+  [1,'Random sampling',['random sampling from a distribution'],'sf','Sampling from a Distribution'],
+  [1,'Expected value',['expected value explained'],'sf','Expected Values, Main Ideas'],
+  [1,'Independence, conditional independence',['independent events probability','conditional independence explained']],
+  [1,'Σ and ∏ notation',['sigma notation','product notation capital pi']],
+  [2,'Distributions and the ~ sign',['probability distribution explained','what does tilde mean in statistics'],'sf','The Main Ideas behind Probability Distributions'],
+  [2,'Combinations, factorial',['combinations and permutations','factorial']],
+  [2,'Law of total probability',['law of total probability']],
+  [2,'Random assignment',['random assignment experiment']],
+  [2,'Sample vs population',['sample vs population statistics'],'sf','Population and Estimated Parameters'],
+  [2,'Confidence interval',['confidence interval explained'],'sf','Confidence Intervals'],
+  [3,'Logarithm',['what is a logarithm'],'sf','Logs (logarithms)'],
+  [3,'The number e',['what is Euler\'s number e'],'ec','What\'s so special about Euler\'s number e?'],
+  [3,'Likelihood',['likelihood vs probability','maximum likelihood explained'],'sf','Maximum Likelihood'],
+  [3,'Slope (derivative)',['derivative as slope'],'ec','The paradox of the derivative'],
+  [3,'Partial derivatives, gradient',['partial derivative explained','gradient explained'],'nn','Gradient descent, how neural networks learn'],
+  [3,'Chain rule',['chain rule explained'],'ec','Visualizing the chain rule and product rule'],
+  [3,'S-curve (sigmoid)',['sigmoid function explained'],'nn','But what is a neural network?'],
+  [3,'Contour maps, 3D surfaces',['contour map']],
+  [3,'Random seed',['random seed']],
+  [4,'Thresholds, false positives and negatives',['false positives and false negatives','classification threshold']],
+  [4,'Log-odds',['log odds explained'],'sf','Odds and Log(Odds)'],
+  [4,'Cross-entropy loss',['cross entropy loss explained']],
+  [4,'Training, gradient step, learning rate',['gradient descent explained'],'nn','Gradient descent, how neural networks learn'],
+  [4,'Linear separability',['linearly separable data']],
+  [5,'Images as pixel grids, grayscale',['grayscale pixel values'],'nn','But what is a neural network?'],
+  [5,'Backpropagation',['backpropagation explained'],'nn','Backpropagation, intuitively'],
+  [5,'Derivative of log, sigmoid\'s slope',['derivative of sigmoid function']],
+  [5,'Vanishing gradients',['vanishing gradient problem']],
+  [6,'Variance, standard deviation',['variance and standard deviation explained'],'sf','Calculating the Mean, Variance and Standard Deviation'],
+  [6,'Normal distribution, z-scores',['normal distribution explained','z-score explained'],'sf','The Normal Distribution'],
+  [6,'Standard error',['standard error of a proportion'],'sf','Standard Deviation vs Standard Error'],
+  [6,'Hypothesis test, p-value',['null hypothesis explained','p-value explained'],'sf','Hypothesis Testing and The Null Hypothesis; p-values'],
+  [6,'Poisson distribution',['Poisson distribution explained']],
+  [6,'Log scale on a chart',['logarithmic scale chart']],
+  [6,'Object detection vs classification',['object detection vs image classification']],
+  [6,'White-box attack',['white-box adversarial attack']],
+  [6,'Floating-point underflow',['floating point underflow']],
+];
+const WEEKS = [
+  null,
+  { name:'Chance', q:'Why would a fictional writing assistant choose its second most likely next token?', conn:'Mark each "warm glow" result as a success. Week 2 models the count of successes across repeated runs.',
+    ctx:'See how a given event changes which outcomes count. Then use probabilities to choose the next token.', h1:'Why would a writing assistant ever choose its second-favorite word?', hp:'A token is one unit of text, such as a word. A language model gives every possible next token a probability.' },
+  { name:'Models', q:'Can you estimate a hidden survey yes rate when each respondent reports only a total?', conn:'Try a rate by hand. Week 3 asks which parameter values best explain the observed data.',
+    ctx:'Week 1 introduced events and their probabilities. Week 2 uses those probabilities to model yes/no outcomes and counts.', h1:'If students report only how many statements they agree with, can we estimate how many used ChatGPT to cheat?', hp:'Start with yes/no outcomes and counts on a fair die, then apply the same models to a two-list survey.' },
+  { name:'Fitting', q:'Can you locate a phone using the counts of packets it received from each tower?', conn:'Fit a location to observed counts. Week 4 applies parameter fitting to a neuron\'s weights and bias.',
+    ctx:'In Week 2 we moved a yes rate by hand until the model matched the survey. This week the model has two unknown numbers, the phone\'s x and y, and we let the slope tell us which way to move.', h1:'Can you locate a phone using only how many packets it received from each tower?', hp:'We\'ll guess a location and ask how likely the counts we saw would be if the phone were there. Then we\'ll follow the slope of that number toward a better guess.' },
+  { name:'Single neuron', q:'How do two weights and a bias change a neuron\'s sailboat classification?', conn:'Compute one neuron\'s output. In Week 5, a neuron\'s output becomes another neuron\'s input.',
+    ctx:'In Week 3 we climbed the log-likelihood to find a phone\'s x and y. This week one neuron turns two ratings of a boat into the probability that it\'s a sailboat.', h1:'A sailboat with a cabin has a mast and a cabin. What does one neuron call it?', hp:'The Open sailboat has a clear mast. The Cabin motorboat has a clear cabin. The Sailboat with a cabin has both.' },
+  { name:'Neural network', q:'Can you add pixels to a handwritten 3 so the network calls it "not a 3"?', conn:'Change a prediction by editing an input. Week 6 asks how to evaluate a system beyond one prediction.',
+    ctx:'In Week 4 one neuron weighed two ratings of a boat into a score. This week five such neurons work together to answer "is this handwritten digit a 3?"', h1:'Can you add pixels to a handwritten 3 so the network calls it "not a 3"?', hp:'Attack a real tiny network in your browser. Compare three ways to choose pixels.' },
+  { name:'Breaking and auditing', q:'What evidence do you need before you call a crash count of three low?', conn:'Finish with a testable audit question.',
+    ctx:'In Week 5 we fooled a network that was ours. This week we judge systems other people built, from the outside: is it ready for the road?', h1:'Waymo\'s cars were in 3 crashes where someone was seriously hurt or killed. Is that low?', hp:'By June 2026, Waymo\'s cars had driven 271.3 million miles with no human driver.' },
+];
+
+// Term candidates: what a week assumes. None may suggest the ideas are simple.
+const TERMS = {
+  background:  { label:'background',  hubHead:'Background for each week', srcHead:'Background resources', lessonHead:'Background this week uses',   already:'Already know this background?', short:'the background each week uses' },
+  foundations: { label:'foundations', hubHead:'Foundations for each week', srcHead:'Resources for the foundations', lessonHead:'Foundations this week builds on', already:'Already know the foundations?', short:'the foundations each week builds on' },
+  buildson:    { label:'"builds on"', hubHead:'What each week builds on', srcHead:'Resources for what the weeks build on', lessonHead:'What this week builds on', already:'Already know what the weeks build on?', short:'the ideas each week builds on' },
+};
+
+const VARIANTS = {
+  A: 'Hub list only',
+  B: 'Lesson notes only',
+  C: 'Hub list + lesson pointer',
+  D: 'Hub sources + lesson list',
+};
+
+const P = new URLSearchParams(location.search);
+const S = { v: P.get('variant') || 'A', term: P.get('term') || 'background', view: P.get('view') || 'hub', week: +(P.get('week') || 3) };
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link = k => { const s = SOURCES[k]; return `<a href="${s.url}">${esc(s.title)}</a> <span class="by">(${s.kind}, ${esc(s.by)})</span>`; };
+const OFFLINE = 'These links need internet. Offline, or if a link stops working, search the keywords on Google or YouTube.';
+const sourceList = () => `<ul class="sources">${Object.keys(SOURCES).map(k => `<li>${link(k)}</li>`).join('')}</ul>`;
+const table = w => `<table class="bg-table"><thead><tr><th>Idea</th><th>Search for</th><th>Where to watch or read</th></tr></thead><tbody>${
+  ROWS.filter(r => r[0] === w).map(r => `<tr><td>${esc(r[1])}</td><td>${r[2].map(k => `<code>${esc(k)}</code>`).join('<br>')}</td><td>${r[3] ? `${esc(SOURCES[r[3]].title)}: <a href="${SOURCES[r[3]].url}"><i>${esc(r[4])}</i></a>` : '<span class="none">Search only</span>'}</td></tr>`).join('')}</tbody></table>`;
+const count = w => ROWS.filter(r => r[0] === w).length;
+const names = w => ROWS.filter(r => r[0] === w).map(r => r[1].toLowerCase().replace(/^what /, 'what ')).join(', ');
+
+function hubSentence(T) {
+  switch (S.v) {
+    case 'A': return `Alongside them, use the free videos and pages under <a href="#res">${T.hubHead}</a>, below the lessons. They explain ${T.short}.`;
+    case 'B': { const a = k => `<a href="${SOURCES[k].url}">${SOURCES[k].title}</a>`; return `Alongside them, use free introductory videos and pages: StatQuest's ${a('sf')}, 3Blue1Brown's ${a('ec')} and ${a('nn')}, and Math is Fun's ${a('mif')} page. Each lesson opens with ${T.short.replace('each week', 'it')}, with search keywords.`; }
+    case 'C': return `Alongside them, use the <a href="#res">${T.srcHead.toLowerCase()}</a>. They link free videos and pages for ${T.short}.`;
+    case 'D': return `Alongside them, use the four free sources under <a href="#res">${T.srcHead}</a>. Each lesson opens with a list of ${T.short.replace('each week', 'it')}, with search keywords.`;
+  }
+}
+
+function hubResources(T) {
+  if (S.v === 'A' || S.v === 'C') {
+    return `<section class="hub-resources" id="res" aria-labelledby="res-h"><h2 id="res-h">${T.hubHead}</h2>
+      <p class="offline-note">${OFFLINE}</p>
+      <p>Most ideas are covered by four free sources:</p>${sourceList()}
+      ${[1,2,3,4,5,6].map(w => `<details class="disclosure" id="res-w${w}"><summary>Week ${w} · ${WEEKS[w].name} (${count(w)} ideas)</summary><div class="disclosure-body">${table(w)}</div></details>`).join('')}
+    </section>`;
+  }
+  return '';
+}
+
+function guideExtra(T) {
+  if (S.v === 'D') return `<h3 id="res">${T.srcHead}</h3><p>Four free sources cover most of what the weeks assume:</p>${sourceList()}<p class="offline-note">${OFFLINE} Each lesson lists its own keywords.</p>`;
+  return '';
+}
+
+function renderHub() {
+  const T = TERMS[S.term];
+  document.getElementById('bar-eyebrow').textContent = 'Unofficial · Lesson hub';
+  return `<main class="hub">
+    <header class="hub-intro"><p class="eyebrow">Six weeks of probability and artificial intelligence</p><h1>Probability for AI</h1>
+      <p class="lead">Try a probability model. Fit its parameters. Change a network's prediction. Then decide what evidence you need to judge a system.</p>
+      <p>This learning material is for learners with or without course access.</p></header>
+    <nav aria-labelledby="lessons-heading"><h2 id="lessons-heading">Choose a lesson</h2>
+      <p><strong>New to probability or AI?</strong> Follow the numbered weeks in order, since each one builds on the ideas before it. ${hubSentence(T)}</p>
+      <p><strong>${T.already}</strong> Open any week directly. You do not need to complete another week first.</p>
+      <ol class="lesson-choices" role="list">${[1,2,3,4,5,6].map(w => `<li class="lesson-choice"><h3><a href="#" data-week="${w}"><span class="week-label">Week ${w}</span>${WEEKS[w].name}</a></h3><p>${esc(WEEKS[w].q)}</p><p class="connection">${esc(WEEKS[w].conn)}</p></li>`).join('')}</ol>
+    </nav>
+    <aside class="hub-guide"><h2>How to use a lesson</h2><p>Each lesson follows this sequence.</p>
+      <ol><li>A hook question gives you a concrete problem to consider.</li><li>A mental model explains how the idea works.</li><li>One or more live exercises compute results as you change their inputs.</li><li>…</li></ol>
+      ${guideExtra(T)}
+      <h3>Open the folder offline</h3><p>Keep the package folders together and open this hub in your browser without an internet connection. Every simulation, chart, and equation runs locally on your computer.</p>
+    </aside>
+    ${hubResources(T)}
+    <footer class="hub-footer"><p>This hub records no lesson visits, scores, or completion state.</p></footer>
+  </main>`;
+}
+
+function lessonNote(T, w) {
+  switch (S.v) {
+    case 'A': return '';
+    case 'B': return `<details class="disclosure"><summary>${T.lessonHead} (${count(w)} ideas)</summary><div class="disclosure-body"><p class="offline-note">${OFFLINE}</p>${table(w)}</div></details>`;
+    case 'C': return `<p class="pointer"><strong>${T.lessonHead}:</strong> ${esc(names(w))}. <a href="#" data-view="hub" data-anchor="res-w${w}">Links and search keywords on the hub</a>.</p>`;
+    case 'D': return `<details class="disclosure"><summary>${T.lessonHead} (${count(w)} ideas)</summary><div class="disclosure-body">${table(w)}<p class="offline-note">${OFFLINE} The <a href="#" data-view="hub" data-anchor="res">hub</a> lists the four sources.</p></div></details>`;
+  }
+}
+
+function renderLesson() {
+  const T = TERMS[S.term], w = S.week, W = WEEKS[w];
+  document.getElementById('bar-eyebrow').textContent = `Unofficial · Week ${w} of 6`;
+  return `<main class="lesson">
+    <aside class="context" aria-label="Where we are"><span class="eyebrow">Where we are</span>
+      <p><strong>Week ${w} · ${W.name}.</strong> ${esc(W.ctx)}</p>${lessonNote(T, w)}</aside>
+    <header class="hook"><h1>${esc(W.h1)}</h1><p>${esc(W.hp)}</p></header>
+    <section class="model reading-prose"><h2>(Lesson continues…)</h2><p>The rest of the lesson is unchanged in every variant.</p></section>
+  </main>`;
+}
+
+function render() {
+  const keys = Object.keys(VARIANTS);
+  if (!VARIANTS[S.v]) S.v = 'A';
+  document.getElementById('root').innerHTML = S.view === 'hub' ? renderHub() : renderLesson();
+  document.getElementById('vlabel').textContent = `${S.v} · ${VARIANTS[S.v]}`;
+  document.getElementById('term').value = S.term;
+  document.getElementById('view').value = S.view;
+  document.getElementById('week').value = S.week;
+  document.getElementById('week').disabled = S.view === 'hub';
+  document.getElementById('proto-note').textContent = `Prototype. Variant ${S.v} (${VARIANTS[S.v]}), term "${TERMS[S.term].label}", ${S.view === 'hub' ? 'hub' : 'Week ' + S.week + ' lesson'}. Use the bar at the bottom or ← →. Links in the lesson list and "hub" links switch page.`;
+  try { history.replaceState(null, '', `?variant=${S.v}&term=${S.term}&view=${S.view}&week=${S.week}`); } catch (e) {}
+  if (S.anchor) { const el = document.getElementById(S.anchor); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView(); } S.anchor = null; } else window.scrollTo(0, 0);
+}
+
+const term = document.getElementById('term');
+term.innerHTML = Object.entries(TERMS).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
+document.getElementById('week').innerHTML = [1,2,3,4,5,6].map(w => `<option value="${w}">${w}</option>`).join('');
+const step = d => { const k = Object.keys(VARIANTS); S.v = k[(k.indexOf(S.v) + d + k.length) % k.length]; render(); };
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+term.onchange = e => { S.term = e.target.value; render(); };
+document.getElementById('view').onchange = e => { S.view = e.target.value; render(); };
+document.getElementById('week').onchange = e => { S.week = +e.target.value; render(); };
+document.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select,[contenteditable]')) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || a.closest('.proto-bar')) return;
+  if (a.dataset.week) { e.preventDefault(); S.view = 'lesson'; S.week = +a.dataset.week; render(); }
+  else if (a.dataset.view) { e.preventDefault(); S.view = a.dataset.view; S.anchor = a.dataset.anchor; render(); }
+  else if (a.getAttribute('href').startsWith('#')) { e.preventDefault(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+  else { e.preventDefault(); }  // external links are placeholders in the prototype
+});
+render();
+</script>
+</body>
+</html>

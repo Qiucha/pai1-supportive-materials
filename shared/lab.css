@@ -22,6 +22,16 @@
     grid-template-areas:
       "context" "hook" "model" "interactive" "math" "check" "deeper" "unlock";
   }
+  /* Everything but the labs keeps to a centred 52rem reading column with 75ch lines,
+     so formulas centre on the text instead of the full lab width. */
+  .lesson.one-screen > :not(.interactive-stack, .interactive),
+  .lesson.one-screen .interactive-stack > :not(.interactive) {
+    inline-size: 100%;
+    max-inline-size: 52rem;
+    justify-self: center;
+  }
+  .lesson.one-screen :is(.model, .reading-prose, .math, .check, .deeper) p { max-inline-size: 75ch; }
+  .lesson.one-screen :is(.model, .reading-prose, .math, .check, .deeper) :is(ul, ol) { max-inline-size: 73ch; }
 }
 
 /* ---------- Lab shell ---------- */

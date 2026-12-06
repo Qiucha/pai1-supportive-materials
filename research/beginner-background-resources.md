@@ -4,7 +4,7 @@ Research for [Which free, intuition-first resources cover each assumed concept?]
 
 Input: the concept list in [`research/beginner-background-concepts.md`](https://github.com/Qiucha/pai1-supportive-materials/blob/research/beginner-background-concepts/research/beginner-background-concepts.md) (issue 100). Every concept there is covered, including the five flagged as better defined in-lesson, because this effort only adds links.
 
-How each link was checked (2026-12-06): every URL below returned HTTP 200 and showed its content with no sign-in. YouTube titles, channels and lengths were read from each video page. Khan Academy pages block scripted fetches, so they were opened in a normal browser. 3Blue1Brown, Math is Fun, Seeing Theory and the CS109 reader return 404 for unknown paths, so a 200 from them means the page exists. Lengths are video running times, or rough reading times for text.
+How each link was checked (2026-12-06): every URL below returned HTTP 200 and showed its content with no sign-in. YouTube titles, channels and lengths were read from each video page. Khan Academy pages block scripted fetches, so they were opened in a normal browser that was signed in to Khan; that confirms the pages exist, but their no-sign-up status rests on Khan's public free access, not on a signed-out check. 3Blue1Brown, Math is Fun, Seeing Theory and the CS109 reader return 404 for unknown paths, so a 200 from them means the page exists. Lengths are video running times, or rough reading times for text.
 
 "Official course" means Stanford / CS109 / Code in Place material. Only the CS109 course reader qualifies; it is public and needs no course access.
 

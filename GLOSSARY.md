@@ -6,6 +6,8 @@
 
 **Step** — One unit of a guide. It highlights the pieces it uses and dims the rest without locking anything, asks for one action on a real control, and ends with a notice. A step is done when the learner causes its target state while the step is showing; a state that was already true does not count. A step may start with a prediction.
 
+**Pointer tag** — A small visual marker by the control that the current step asks the learner to use, or by the setup control until the setup is met. It never covers data and is not clickable. Screen readers don't read it; the step text names the same control by its visible label.
+
 **Prediction** — The learner's explicit choice about what will happen, made before acting. It is optional: if the learner made one, the notice shows it next to the actual result.
 
 **Setup** — A condition the lab must meet before a step's action makes sense. The guide points at the control that meets it but never meets it for the learner. Not the same as the start state, which the guide sets when it starts or is replayed.

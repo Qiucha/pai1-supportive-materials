@@ -49,6 +49,9 @@
 .bg-table .none { color: var(--muted); }
 .hub-resources h2 { margin-block-end: 0.5rem; }
 .context details.disclosure { margin-block-start: 0.85rem; color: var(--ink); }
+.lesson-resources { grid-area: res; }
+.lesson { grid-template-areas: "res" "context" "hook" "model" "interactive" "math" "check" "deeper" "unlock"; }
+@media (min-width: 64rem) { .lesson { grid-template-areas: "res res" "context context" "hook hook" "model interactive" "math interactive" "check deeper" "unlock unlock"; } }
 .context .pointer { margin-block-start: 0.6rem; font-size: 0.95rem; }
 
 /* --- prototype switcher, not part of the design --- */
@@ -156,10 +159,11 @@ const VARIANTS = {
   B: 'Lesson notes only',
   C: 'Hub list + lesson pointer',
   D: 'Hub sources + lesson list',
+  E: 'Lesson front only (chosen)',
 };
 
 const P = new URLSearchParams(location.search);
-const S = { v: P.get('variant') || 'A', term: P.get('term') || 'background', view: P.get('view') || 'hub', week: +(P.get('week') || 3) };
+const S = { v: P.get('variant') || 'E', term: P.get('term') || 'background', view: P.get('view') || 'lesson', week: +(P.get('week') || 3) };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const link = k => { const s = SOURCES[k]; return `<a href="${s.url}">${esc(s.title)}</a> <span class="by">(${s.kind}, ${esc(s.by)})</span>`; };
@@ -175,6 +179,7 @@ function hubSentence(T) {
     case 'A': return `Alongside them, use the free videos and pages under <a href="#res">${T.hubHead}</a>, below the lessons. They explain ${T.short}.`;
     case 'B': { const a = k => `<a href="${SOURCES[k].url}">${SOURCES[k].title}</a>`; return `Alongside them, use free introductory videos and pages: StatQuest's ${a('sf')}, 3Blue1Brown's ${a('ec')} and ${a('nn')}, and Math is Fun's ${a('mif')} page. Each lesson opens with ${T.short.replace('each week', 'it')}, with search keywords.`; }
     case 'C': return `Alongside them, use the <a href="#res">${T.srcHead.toLowerCase()}</a>. They link free videos and pages for ${T.short}.`;
+    case 'E': return `Each lesson opens with ${T.short.replace('each week', 'it')}, with free videos, pages and search keywords. Use them alongside the lesson.`;
     case 'D': return `Alongside them, use the four free sources under <a href="#res">${T.srcHead}</a>. Each lesson opens with a list of ${T.short.replace('each week', 'it')}, with search keywords.`;
   }
 }
@@ -219,7 +224,7 @@ function renderHub() {
 
 function lessonNote(T, w) {
   switch (S.v) {
-    case 'A': return '';
+    case 'A': case 'E': return '';
     case 'B': return `<details class="disclosure"><summary>${T.lessonHead} (${count(w)} ideas)</summary><div class="disclosure-body"><p class="offline-note">${OFFLINE}</p>${table(w)}</div></details>`;
     case 'C': return `<p class="pointer"><strong>${T.lessonHead}:</strong> ${esc(names(w))}. <a href="#" data-view="hub" data-anchor="res-w${w}">Links and search keywords on the hub</a>.</p>`;
     case 'D': return `<details class="disclosure"><summary>${T.lessonHead} (${count(w)} ideas)</summary><div class="disclosure-body">${table(w)}<p class="offline-note">${OFFLINE} The <a href="#" data-view="hub" data-anchor="res">hub</a> lists the four sources.</p></div></details>`;
@@ -230,6 +235,7 @@ function renderLesson() {
   const T = TERMS[S.term], w = S.week, W = WEEKS[w];
   document.getElementById('bar-eyebrow').textContent = `Unofficial · Week ${w} of 6`;
   return `<main class="lesson">
+    ${S.v === 'E' ? `<section class="lesson-resources" aria-label="${T.lessonHead}"><details class="disclosure"><summary>${T.lessonHead} (${count(w)} ideas)</summary><div class="disclosure-body"><p class="offline-note">${OFFLINE}</p>${table(w)}</div></details></section>` : ''}
     <aside class="context" aria-label="Where we are"><span class="eyebrow">Where we are</span>
       <p><strong>Week ${w} · ${W.name}.</strong> ${esc(W.ctx)}</p>${lessonNote(T, w)}</aside>
     <header class="hook"><h1>${esc(W.h1)}</h1><p>${esc(W.hp)}</p></header>

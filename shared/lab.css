@@ -20,7 +20,7 @@
   .lesson.one-screen {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "context" "hook" "model" "interactive" "math" "check" "deeper" "unlock";
+      "foundations" "context" "hook" "model" "interactive" "math" "check" "deeper" "unlock";
   }
   /* Everything but the labs keeps to a centred 52rem reading column with 75ch lines,
      so formulas centre on the text instead of the full lab width. */

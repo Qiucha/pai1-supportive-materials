@@ -17,3 +17,5 @@
 **Explore freely** — The state of a lab after its guide is finished or skipped. No step is active and nothing is highlighted or dimmed. One open question is shown, which has no answer and is not checked.
 
 **Bridge** — The connection between two separate labs in the same week: a "Next lab" link that appears only in explore freely, and a first step in the next guide that builds on what the previous lab showed, or names the contrast with it. Guides never chain automatically.
+
+**Foundations** — The ideas a week builds on but does not teach, such as logs, slopes or the p-value. Each lesson opens with a closed list of the foundations it is the first week to need: each idea with search keywords and, where one covers it, a free video or page. The links need internet; the keywords are the offline and dead-link fallback.

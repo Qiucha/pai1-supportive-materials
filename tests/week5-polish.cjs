@@ -82,6 +82,8 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.doesNotMatch(await page.locator('#combination').innerText(), /^C\(/);
   assert.match(await page.locator('#combination').innerText(), /^about \d\.\d\d × 10\d+$/);
 
+  // The foundations list names the standard terms on purpose, as search aids, so it is left out.
+  await page.evaluate(() => document.querySelector('.foundations').remove());
   const text = await page.evaluate(() => document.querySelector('main').innerText + ' ' +
     [...document.querySelectorAll('main [aria-label]')].map(e => e.getAttribute('aria-label')).join(' '));
   assert.doesNotMatch(text, /multilayer perceptron|\bmodel\b|parameters|optimize|output sum|verification pass|derivative|linear approximation|local approximation|calibrated|magnitude|\bcutoff\b|chasing a neuron|neuron strategy|loudest|disagreeing|overfitting|95\.69|95\.7/i);

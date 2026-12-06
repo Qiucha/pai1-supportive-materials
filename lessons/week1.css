@@ -65,6 +65,6 @@
 
 /* Give the "why sample" section a place between the lantern lab and the math. */
 .lesson.one-screen {
-  grid-template-areas: "context" "hook" "model" "interactive" "why" "math" "check" "deeper" "unlock";
+  grid-template-areas: "foundations" "context" "hook" "model" "interactive" "why" "math" "check" "deeper" "unlock";
 }
 .why-sample { grid-area: why; }

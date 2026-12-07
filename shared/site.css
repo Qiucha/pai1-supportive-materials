@@ -326,7 +326,12 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
   border-block-end: 1px solid var(--line);
   padding-block-end: 1.4rem;
 }
-.hook h1 { max-inline-size: 22ch; }
+.hook h1 {
+  max-inline-size: 30ch;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
 .hook p {
   max-inline-size: 56ch;
   margin-block-start: 0.85rem;
@@ -577,7 +582,7 @@ table.data-table td.num, table.data-table th.num {
     align-items: start;
     column-gap: clamp(1.25rem, 3vw, 2.5rem);
   }
-  .hook h1 { max-inline-size: 28ch; }
+  .hook h1 { max-inline-size: 34ch; }
 }
 
 /* Print / reduced motion */

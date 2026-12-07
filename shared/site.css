@@ -301,7 +301,7 @@ h2 + p, h3 + p, summary + p { margin-block-start: 0.65rem; }
 .foundations { grid-area: foundations; }
 .foundations .disclosure { border-block-start: 0; padding-block-start: 0; }
 .foundations summary { font-size: clamp(0.875rem, 4.4vw, 1.3rem); }
-.foundations-check { font-weight: 650; }
+.foundations-check strong { font-weight: 650; }
 .foundations-note { color: var(--muted); font-size: 0.92rem; }
 .foundations-table td:first-child { font-weight: 650; }
 .foundations-scroll { overflow-x: auto; }

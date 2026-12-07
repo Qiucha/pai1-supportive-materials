@@ -20,6 +20,12 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   const click = selector => page.locator(selector).click();
   const text = selector => page.locator(selector).innerText();
   const next = () => click('#lantern [data-a=next]');
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = (l, id) => l.evaluate((e, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = e.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = e.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
   async function fit() {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -48,6 +54,8 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await page.evaluate(() => document.activeElement.id), 'main-content');
   assert.equal(await page.locator('#branch-tree .chance').count(), 0);
   await fit(); await snapshot('lantern-step1');
+  assert.equal(await page.locator('#run-one').evaluate(e => e.classList.contains('act')), true); // the button the step names
+  assert.equal(await tagOn(page.locator('#lantern'), 'run-one'), true);
   // Deterministic draws exercise both failure and success without changing the lab algorithm.
   await page.evaluate(() => { Math.random = () => 0.1; });
   await click('#run-one');
@@ -65,6 +73,8 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await page.locator('#rule-select').evaluate(e => e.classList.contains('act')), true);
   await page.selectOption('#rule', 'highest');
   assert.equal(await text('#counts-cleared'), 'Counts cleared');
+  assert.equal(await page.locator('#run-twenty').evaluate(e => e.classList.contains('act')), true); // Run 20, not the first button
+  assert.equal(await tagOn(page.locator('#lantern'), 'run-twenty'), true);
   await click('#run-twenty');
   assert.equal(await text('#counts tbody tr:first-child td'), '20 / 20');
   assert.match(await text('#lantern .g-text'), /You said A mix/);
@@ -82,6 +92,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await next();
   assert.equal(await page.evaluate(() => document.activeElement.id), 'rule');
   await page.selectOption('#rule', 'sample');
+  assert.equal(await tagOn(page.locator('#lantern'), 'run-twenty'), true);
   await click('#run-twenty');
   assert.equal(await page.locator('#lantern').evaluate(l => l.classList.contains('guided')), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'run-twenty');
@@ -119,6 +130,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     await p.locator('#lantern [data-a=next]').click();
     await p.locator('#lantern [data-chip="All warm glow"]').click();
     await p.selectOption('#rule', 'highest');
+    assert.equal(await tagOn(p.locator('#lantern'), 'run-twenty'), true);
     await p.locator('#run-twenty').click();
     assert.equal(await p.locator('#lantern [data-a=next]').innerText(), 'Next');
     await p.locator('#lantern [data-a=next]').click();

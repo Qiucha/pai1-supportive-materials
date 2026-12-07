@@ -77,6 +77,12 @@ const noWebGL = () => {
   const text = selector => lab.locator(selector).innerText();
   const next = async () => { await lab.locator('[data-a=next]').click(); await page.waitForTimeout(100); };
   const act = id => lab.locator('#' + id).evaluate(e => e.classList.contains('act'));
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
 
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true);
@@ -105,10 +111,13 @@ const noWebGL = () => {
 
   // Step 2: the tag and focus move to the next tower to turn on.
   await next();
-  assert.equal(await act('tower-toggles'), true);
+  assert.equal(await act('tower-b'), true); // the tower to turn on, not the row
+  assert.equal(await tagOn('tower-b'), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'tower-b');
   await lab.locator('#tower-b').click();
   assert.match(await text('.g-text'), /^Turn on Tower B, then Tower C/);
+  assert.equal(await act('tower-c'), true);
+  assert.equal(await tagOn('tower-c'), true);
   await lab.locator('#tower-c').click();
   assert.equal(await text('.g-text'), "Three rings, one peak: the towers' log-likelihoods add, and they peak where the rings agree.");
   await fit(page, lab); await snapshot('phone-step2-done');
@@ -121,7 +130,8 @@ const noWebGL = () => {
   assert.equal(await act('start-form'), true);
   await typeStart(lab, [-12, 0]);
   assert.equal(await text('.g-text'), 'Type 5 in the step size α box, then press Step. Watch Log-likelihood.');
-  assert.equal(await act('climb-controls'), true);
+  assert.equal(await act('alpha'), true); // the α box first, then Step
+  assert.equal(await tagOn('alpha'), true);
   await lab.locator('#step').click(); // α = 0.5 raises it: start again
   assert.equal(await text('.g-text'), 'First, choose start x −12, y 0.');
   await typeStart(lab, [-12, 0]);
@@ -133,6 +143,8 @@ const noWebGL = () => {
   await fit(page, lab);
   await setAlpha(lab, 5);
   assert.equal(await lab.locator('#alpha-range').inputValue(), '3');
+  assert.equal(await act('step'), true);
+  assert.equal(await tagOn('step'), true);
   await lab.locator('#step').click();
   assert.equal(await text('.g-text'), 'You said No ✓. Log-likelihood fell: α = 5 jumped past the peak. On the terrain you chose each move; here α does.');
   assert.match(await text('#phone-row-position'), /^Position \(33\.\d\d, 18\.\d\d\) · Log-likelihood −234\.3$/);
@@ -142,9 +154,13 @@ const noWebGL = () => {
   // Step 4: setup caps α at 2.5; Run at 0.5 stops flat at (4.04, 2.01) after 39 more steps.
   await next();
   assert.equal(await text('.g-text'), 'First, set α to 0.5.');
+  assert.equal(await act('alpha'), true);
+  assert.equal(await tagOn('alpha'), true);
   await setAlpha(lab, 0.5);
   assert.equal(await lab.locator('#alpha-range').inputValue(), '0.5');
   assert.equal(await text('.g-text'), 'Set α to 0.5, then press Run. Watch the trail in the 3D view.');
+  assert.equal(await act('run'), true);
+  assert.equal(await tagOn('run'), true);
   await lab.locator('#run').click();
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   const end = await state(page);

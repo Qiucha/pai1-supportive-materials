@@ -724,7 +724,7 @@
   // Steps 1 and 2 ask for a climb from the west start, so step 4's "the west climb" stays true.
   const westSetup = {
     setup: () => onTrail('west'),
-    setupTarget: 'start-buttons',
+    setupTarget: 'start-west',
     setupText: 'First, press Start on the west side.'
   };
   const TERRAIN_SCRIPT = {
@@ -745,7 +745,7 @@
         predict: { q: 'Will the east start reach the same peak?', choices: ['Same peak', 'Different peaks'], answer: 'Different peaks' },
         text: 'Press Start on the east side, then climb the same way.',
         // After the east start, the tag and keyboard focus move on to the map and its x, y boxes.
-        get target() { return onTrail('east') ? 'terrain-map' : 'start-buttons'; },
+        get target() { return onTrail('east') ? 'terrain-map' : 'start-east'; },
         get focus() { return onTrail('east') ? 'move-form' : 'start-east'; },
         highlight: ['start-buttons', 'terrain-map', 'readout'],
         done: () => onTrail('east') && atPeak(0.5),
@@ -753,7 +753,7 @@
       },
       {
         text: 'Press Show whole terrain. Compare where your two climbs stopped.',
-        target: 'show-terrain', highlight: ['show-terrain', 'terrain-map'],
+        target: 'show-whole', highlight: ['show-terrain', 'terrain-map'],
         done: e => e.type === 'show',
         notice: 'The west climb stopped on the lower peak. A flat gradient says stop, not highest.'
       }
@@ -1296,7 +1296,7 @@
       },
       {
         text: 'Turn on Tower B, then Tower C. Watch the rings on the map and the peak in the 3D view.',
-        target: 'tower-toggles', highlight: ['tower-toggles', 'candidate-map', 'phone-3d'],
+        get target() { return P.on[1] ? 'tower-c' : 'tower-b'; }, highlight: ['tower-toggles', 'candidate-map', 'phone-3d'],
         get focus() { return P.on[1] ? 'tower-c' : 'tower-b'; },
         done: e => e.type === 'towers' && e.all,
         notice: "Three rings, one peak: the towers' log-likelihoods add, and they peak where the rings agree."
@@ -1304,11 +1304,11 @@
       {
         // The setup allows the one Step just taken, so a Step that lowers the log-likelihood can finish the step.
         setup: () => allOn() && atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.last.dl < 0)),
-        get setupTarget() { return allOn() ? 'start-form' : 'tower-toggles'; },
+        get setupTarget() { return allOn() ? 'start-form' : ['tower-a', 'tower-b', 'tower-c'][P.on.indexOf(false)]; },
         get setupText() { return allOn() ? 'First, choose start x −12, y 0.' : 'First, turn on all three towers.'; },
         predict: { q: 'Does α = 5 raise the log-likelihood?', choices: ['Yes', 'No'], answer: 'No' },
         text: 'Type 5 in the step size α box, then press Step. Watch Log-likelihood.',
-        target: 'climb-controls', focus: 'alpha', highlight: ['climb-controls', 'phone-readout'],
+        get target() { return P.alpha === 5 ? 'step' : 'alpha'; }, highlight: ['climb-controls', 'phone-readout'],
         done: e => e.type === 'step' && e.moved && e.dl < 0,
         get notice() {
           return 'Log-likelihood fell: α = ' + alphaText(P.stepAlpha || P.alpha) + ' jumped past the peak. On the terrain you chose each move; here α does.';
@@ -1316,10 +1316,10 @@
       },
       {
         setup: () => P.alpha <= 2.5,
-        setupTarget: 'climb-controls',
+        setupTarget: 'alpha',
         setupText: 'First, set α to 0.5.',
         text: 'Set α to 0.5, then press Run. Watch the trail in the 3D view.',
-        target: 'climb-controls', highlight: ['climb-controls', 'phone-3d', 'stop-line'],
+        get target() { return P.alpha === 0.5 ? 'run' : 'alpha'; }, highlight: ['climb-controls', 'phone-3d', 'stop-line'],
         done: e => e.type === 'run-stop' && e.reason === 'flat',
         notice: 'Stopped where the gradient is flat. This is our best guess for the phone. Press Reveal simulated phone to compare.'
       }

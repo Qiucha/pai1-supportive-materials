@@ -79,6 +79,12 @@ const noWebGL = () => {
   const text = selector => lab.locator(selector).innerText();
   const next = () => lab.locator('[data-a=next]').click();
   const act = id => lab.locator('#' + id).evaluate(e => e.classList.contains('act'));
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
 
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true);
@@ -86,7 +92,8 @@ const noWebGL = () => {
   assert.equal((await state(page)).view, '3d');
   assert.equal(await text('#row-position'), 'Press a start button or click the map.');
   assert.equal(await text('.g-text'), 'First, press Start on the west side.');
-  assert.equal(await act('start-buttons'), true);
+  assert.equal(await act('start-west'), true); // the button the step names, not the row
+  assert.equal(await tagOn('start-west'), true);
   assert.equal(await lab.locator('[disabled], [inert]').count(), 1); // Only Back is unavailable.
   assert.equal(await page.locator('#warm-predict, #warm-reveal, #guide-open').count(), 0); // Old menu and 8-step guide are gone.
   assert.doesNotMatch(await lab.evaluate(l => l.querySelector('.stage').textContent + l.querySelector('.side').textContent), /lower|higher peak|valley/i);
@@ -124,7 +131,8 @@ const noWebGL = () => {
   assert.match(await text('.g-chips'), /Choose one:\s*Will the east start reach the same peak\?/);
   await fit(page, lab); await snapshot('terrain-step3');
   await lab.locator('[data-chip="Different peaks"]').click();
-  assert.equal(await act('start-buttons'), true);
+  assert.equal(await act('start-east'), true);
+  assert.equal(await tagOn('start-east'), true);
   await lab.locator('#start-east').click();
   assert.equal(await act('terrain-map'), true);
   assert.equal((await state(page)).trails.length, 3); // earlier trails stay
@@ -136,6 +144,7 @@ const noWebGL = () => {
 
   await next();
   assert.equal(await page.evaluate(() => document.activeElement.id), 'show-whole');
+  assert.equal(await tagOn('show-whole'), true);
   await lab.locator('#show-whole').click();
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   assert.equal((await state(page)).shown, true);

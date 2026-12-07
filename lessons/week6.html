@@ -70,10 +70,10 @@
       <div class="tools">
         <div id="dataset-picker" class="piece tool-group" role="radiogroup" aria-labelledby="dataset-label">
           <span id="dataset-label">Dataset:</span>
-          <label><input type="radio" name="dataset" value="bdd" checked> BDD100K</label>
-          <label><input type="radio" name="dataset" value="city"> CityPersons</label>
-          <label><input type="radio" name="dataset" value="day"> EuroCity-Day</label>
-          <label><input type="radio" name="dataset" value="night"> EuroCity-Night</label>
+          <label id="dataset-bdd-label"><input type="radio" name="dataset" value="bdd" checked> BDD100K</label>
+          <label id="dataset-city-label"><input type="radio" name="dataset" value="city"> CityPersons</label>
+          <label id="dataset-day-label"><input type="radio" name="dataset" value="day"> EuroCity-Day</label>
+          <label id="dataset-night-label"><input type="radio" name="dataset" value="night"> EuroCity-Night</label>
         </div>
       </div>
       <div class="views">
@@ -87,7 +87,7 @@
         <div id="stickers" class="piece tool-group" role="radiogroup" aria-labelledby="stickers-label">
           <span id="stickers-label">Stickers:</span>
           <label><input type="radio" name="stickers" value="off" checked> Off</label>
-          <label><input type="radio" name="stickers" value="on"> On</label>
+          <label id="stickers-on-label"><input type="radio" name="stickers" value="on"> On</label>
         </div>
       </div>
       <div class="views">
@@ -101,7 +101,7 @@
           <span id="prob-label">Model's probability:</span>
           <label><input type="radio" name="prob" value="20"> 20%</label>
           <label><input type="radio" name="prob" value="40"> 40%</label>
-          <label><input type="radio" name="prob" value="60"> 60%</label>
+          <label id="prob-60-label"><input type="radio" name="prob" value="60"> 60%</label>
           <label><input type="radio" name="prob" value="80"> 80%</label>
         </div>
       </div>

@@ -68,6 +68,12 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   const text = selector => lab.locator(selector).innerText();
   const next = async () => { await lab.locator('[data-a=next]').click(); await page.waitForTimeout(100); };
   const act = id => lab.locator('#' + id).evaluate(e => e.classList.contains('act'));
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const spot = id => lab.locator('#' + id).evaluate(e => e.classList.contains('spot'));
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
 
@@ -101,7 +107,8 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
   await fit(page, lab); await snapshot('boat-step1');
   await lab.locator('[data-chip=No]').click();
-  assert.equal(await act('boats'), true);
+  assert.equal(await act('boat-0'), true); // the boat to choose, not the whole picker
+  assert.equal(await tagOn('boat-0'), true);
   await setSlider(page, 'w2', -3); // dragging before the setup is met doesn't finish the step
   assert.equal(await text('.g-text'), 'First, choose the Open sailboat.');
   await lab.locator('.boat-card').nth(0).click();

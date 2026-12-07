@@ -189,7 +189,8 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal(await chipsHidden(), true);
   await lab.locator('#tab-calibration').click();
   assert.equal(await chipsAct(), true);
-  await choose('About 60% of the time');
+  assert.match(await text('.g-chips'), /^Choose one:\s*The model says 60% pedestrian\. What's the actual probability\?\s*About 60%\s*Lower than 60%\s*Higher than 60%$/);
+  await choose('About 60%');
   await stripFits();
   assert.equal(await text('#cal-result'), 'Choose a probability to see how often the model was right.');
   assert.equal(await lab.locator('[name=prob]:checked').count(), 0);
@@ -206,7 +207,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.match(await lab.locator('#cal-chart').textContent(), /How often it was a pedestrian.*Perfectly\s*calibrated.*15 points.*Probability the model gave/s);
   // Explore freely: step 4's notice, the open question, Replay guide, and no Next lab link.
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
-  assert.equal(await text('.g-notice'), 'You said About 60% of the time. Right only 45% of the time: 15 points overconfident. Every point sits below the line.');
+  assert.equal(await text('.g-notice'), 'You said About 60%. Actually 45%: 15 points overconfident. Every point sits below the line.');
   assert.equal(await text('.g-open'), 'Which of these four tests would you run first on a new self-driving model?');
   assert.equal(await text('[data-a=replay]'), 'Replay guide');
   assert.equal(await lab.locator('[data-a=next-lab]').count(), 0);
@@ -288,14 +289,14 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
   assert.equal(await focused(), 'tab-calibration');
   await page.keyboard.press('Space'); // open it
-  await lab.locator('[data-chip="About 60% of the time"]').focus(); await page.keyboard.press('ArrowRight'); // Less often
+  await lab.locator('[data-chip="About 60%"]').focus(); await page.keyboard.press('ArrowRight'); // Lower than 60%
   await lab.locator('#tab-calibration').focus();
   await page.keyboard.press('Tab');
   assert.equal(await focused(), 'prob-20');
   await page.keyboard.press('Space'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   assert.equal((await state(page)).prob, 60);
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
-  assert.match(await text('.g-notice'), /^You said Less often ✓\. Right only 45%/);
+  assert.match(await text('.g-notice'), /^You said Lower than 60% ✓\. Actually 45%/);
 
   // Tab order follows the spec: tabs, the toolbar control, the ⓘ tips, then the strip. The charts are skipped.
   for (const [tab, want] of [

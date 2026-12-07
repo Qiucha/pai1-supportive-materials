@@ -743,16 +743,17 @@
       }),
       {
         predict: { q: 'Will the east start reach the same peak?', choices: ['Same peak', 'Different peaks'], answer: 'Different peaks' },
-        text: 'Press Start on the east side, then climb the same way.',
-        // After the east start, the tag and keyboard focus move on to the map and its x, y boxes.
-        get target() { return onTrail('east') ? 'terrain-map' : 'start-east'; },
-        get focus() { return onTrail('east') ? 'move-form' : 'start-east'; },
+        setup: () => onTrail('east'),
+        setupTarget: 'start-east',
+        setupText: 'First, press Start on the east side.',
+        text: 'Now climb the same way you did from the west.',
+        target: 'terrain-map', focus: 'move-form',
         highlight: ['start-buttons', 'terrain-map', 'readout'],
         done: () => onTrail('east') && atPeak(0.5),
         notice: 'A different peak: Height is about 16 here, against about 11 in the west.'
       },
       {
-        text: 'Press Show whole terrain. Compare where your two climbs stopped.',
+        text: 'Press Show whole terrain on 2D map. Compare where your two climbs stopped.',
         target: 'show-whole', highlight: ['show-terrain', 'terrain-map'],
         done: e => e.type === 'show',
         notice: 'The west climb stopped on the lower peak. A flat gradient says stop, not highest.'
@@ -1285,6 +1286,7 @@
 
   // ---------- Phone guide (approved script, ticket #15, amended by #47 and #51) ----------
   const atStart0 = () => P.start[0] === START0[0] && P.start[1] === START0[1];
+  const freshStart = () => atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.last.dl < 0));
   const PHONE_SCRIPT = {
     steps: [
       {
@@ -1303,12 +1305,13 @@
       },
       {
         // The setup allows the one Step just taken, so a Step that lowers the log-likelihood can finish the step.
-        setup: () => allOn() && atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.last.dl < 0)),
-        get setupTarget() { return allOn() ? 'start-form' : ['tower-a', 'tower-b', 'tower-c'][P.on.indexOf(false)]; },
-        get setupText() { return allOn() ? 'First, choose start x −12, y 0.' : 'First, turn on all three towers.'; },
+        // Its conditions are met in order: all three towers on, then the start, then α = 5.
+        setup: () => allOn() && freshStart() && P.alpha === 5,
+        get setupTarget() { return !allOn() ? ['tower-a', 'tower-b', 'tower-c'][P.on.indexOf(false)] : !freshStart() ? 'start-form' : 'alpha'; },
+        get setupText() { return !allOn() ? 'First, turn on all three towers.' : !freshStart() ? 'First, choose start x −12, y 0.' : 'First, type 5 in the step size α box.'; },
         predict: { q: 'Does α = 5 raise the log-likelihood?', choices: ['Yes', 'No'], answer: 'No' },
-        text: 'Type 5 in the step size α box, then press Step. Watch Log-likelihood.',
-        get target() { return P.alpha === 5 ? 'step' : 'alpha'; }, highlight: ['climb-controls', 'phone-readout'],
+        text: 'Press Step. Watch Log-likelihood.',
+        target: 'step', highlight: ['climb-controls', 'phone-readout'],
         done: e => e.type === 'step' && e.moved && e.dl < 0,
         get notice() {
           return 'Log-likelihood fell: α = ' + alphaText(P.stepAlpha || P.alpha) + ' jumped past the peak. On the terrain you chose each move; here α does.';

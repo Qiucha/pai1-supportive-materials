@@ -211,7 +211,6 @@
   // ---------- Guide (approved script, #22 as amended by #89 and the PR 1 click-through) ----------
   // Every step starts by asking the learner to open its tab, even one already showing; its prediction comes after.
   const SCRIPT = {
-    setupFirst: true,
     steps: [
       { enter: () => { S.opened = null; },
         setup: () => S.opened === 'crash', setupTarget: 'tab-crash', setupText: 'First, open Rare by chance?',
@@ -236,11 +235,11 @@
         notice: 'The word STOP is still plain to a person. The classifier read Speed Limit 45 in all 15 lab photos: an adversarial example.' },
       { enter: () => { S.opened = null; },
         setup: () => S.opened === 'calibration', setupTarget: 'tab-calibration', setupText: 'First, open Does 80% mean 80%?',
-        predict: { q: 'The model says 60% pedestrian. How often is it right?', choices: ['About 60% of the time', 'Less often', 'More often'], answer: 'Less often' },
+        predict: { q: "The model says 60% pedestrian. What's the actual probability?", choices: ['About 60%', 'Lower than 60%', 'Higher than 60%'], answer: 'Lower than 60%' },
         text: 'Choose 60%. Compare its point with the dashed line, where probability matches reality.',
         target: 'prob-60-label', highlight: ['prob-picker', 'cal-chart', 'cal-result', 'claim-card'],
         done: e => e.type === 'prob' && S.prob === 60,
-        notice: 'Right only 45% of the time: 15 points overconfident. Every point sits below the line.' }
+        notice: 'Actually 45%: 15 points overconfident. Every point sits below the line.' }
     ],
     open: 'Which of these four tests would you run first on a new self-driving model?'
   };

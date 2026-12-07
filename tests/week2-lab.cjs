@@ -49,10 +49,13 @@ const root = path.resolve(__dirname, '..');
         await expectTag('roll-hundred');
         await page.locator('#roll-hundred').click();
         await next();
-        await chip('Different');
+        // The prediction waits until the setup is met.
         assert.equal(await text(), 'First, press Reset.');
+        assert.equal(await lab.locator('.g-chips').isHidden(), true, `${width}px evens: no prediction before Reset`);
         await expectTag('reset-die');
         await page.locator('#reset-die').click();
+        await expectTag(id + '-g-chips');
+        await chip('Different');
         await expectTag('roll-hundred');
         await page.locator('#roll-hundred').click();
       } else {
@@ -64,10 +67,13 @@ const root = path.resolve(__dirname, '..');
         await expectTag('rate-ctl');
         await setRate(19);
         await next();
-        await chip('Yes');
+        // The prediction waits until the setup is met.
         assert.equal(await text(), 'First, drag the slider up to 40% or more.');
+        assert.equal(await lab.locator('.g-chips').isHidden(), true, `${width}px fit: no prediction before the setup`);
         await expectTag('rate-ctl');
         await setRate(50);
+        await expectTag(id + '-g-chips');
+        await chip('Yes');
         await expectTag('rate-ctl');
         await setRate(0);
       }

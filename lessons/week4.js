@@ -159,7 +159,7 @@
     steps: [
       { enter: function () { stepStart.w2 = Number(el('w2').value); },
         setup: function () { return selected === 0; }, setupTarget: 'boat-0', setupText: 'First, choose the Open sailboat.',
-        predict: { q: "Drag the cabin weight. Does the Open sailboat's probability move?", choices: ['Yes', 'No'], answer: 'No' },
+        predict: { q: "Will the Open sailboat's probability move?", choices: ['Yes', 'No'], answer: 'No' },
         text: "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribution and probability.",
         target: 'w2-ctl', highlight: ['w2-ctl', 'card', 'feature-plot'],
         done: function (e) { return e.type === 'w2' && selected === 0 && Number(el('w2').value) !== stepStart.w2; },

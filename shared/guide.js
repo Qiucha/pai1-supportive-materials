@@ -5,7 +5,7 @@
  * options:
  *   lab      the <section class="lab"> element; it must contain an empty .guide-strip
  *   id       a stable id; the browser remembers per id that the guide has opened by itself once
- *   script   { steps: [...], open: '...', setupFirst (optional: true hides each step's prediction until its setup is met) }; a step is
+ *   script   { steps: [...], open: '...' }; a step's prediction shows only once its setup is met. A step is
  *            { text, target, highlight: [ids], done(e), notice,
  *              setup(), setupTarget (a piece, or a control inside one such as a single tab), setupText, predict: { q, choices: [...], answer },
  *              enter() (optional, runs each time the step shows),
@@ -78,8 +78,8 @@
     }
     function setupMet(st) { return !st.setup || st.setup(); }
     function instruction(st) { return setupMet(st) ? st.text : st.setupText; }
-    // The step's prediction is the current action: unanswered, and (with setupFirst) its setup is met.
-    function predicting(k) { return steps[k].predict && !choice[k] && !done[k] && (!script.setupFirst || setupMet(steps[k])); }
+    // The step's prediction is the current action: unanswered, and its setup is met.
+    function predicting(k) { return steps[k].predict && !choice[k] && !done[k] && setupMet(steps[k]); }
     function noticeText(k) {
       var st = steps[k], c = choice[k];
       return (st.predict && c ? 'You said ' + c + (c === st.predict.answer ? ' ✓' : '') + '. ' : '') + st.notice;
@@ -124,7 +124,7 @@
     }
 
     function renderChips(st) {
-      if (!st.predict || done[i] || (script.setupFirst && !setupMet(st))) { chips.hidden = true; chips.innerHTML = ''; delete chips.dataset.step; return; }
+      if (!st.predict || done[i] || !setupMet(st)) { chips.hidden = true; chips.innerHTML = ''; delete chips.dataset.step; return; }
       var c = choice[i], qid = uid + '-g-q';
       chips.setAttribute('aria-labelledby', qid);
       // Preserve the focused radio when lab actions refresh the guide.

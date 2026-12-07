@@ -151,14 +151,17 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
 
   // Step 3: setup opens stage 2; the edits stay in stage 1; Run all three ways.
   await next();
-  assert.match(await text('.g-chips'), /Which needs the fewest pixels\?\s*Try every pixel\s*Wake a neuron\s*Gradient/);
-  await lab.locator('[data-chip="Try every pixel"]').click();
+  assert.equal(await lab.locator('.g-chips').isHidden(), true); // no prediction before the setup
   assert.equal(await text('.g-text'), 'First, open Three ways to pick pixels.');
   assert.equal(await act('tab-2'), true); // the tab to open, not the row of tabs
   assert.equal(await tagOn('tab-2'), true);
   const handAdded = (await state(page)).added;
   await fit(page, lab); await snapshot('w5-step3-setup');
   await lab.locator('#tab-2').click();
+  assert.match(await text('.g-chips'), /Choose one:\s*Which needs the fewest pixels\?\s*Try every pixel\s*Wake a neuron\s*Gradient/);
+  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
+  await fit(page, lab); await snapshot('w5-step3-prediction');
+  await lab.locator('[data-chip="Try every pixel"]').click();
   assert.equal(await text('.g-text'), 'Press Run on all three ways.');
   assert.equal(await act('run-every'), true); // the next way's Run, not the table header
   assert.equal(await tagOn('run-every'), true);
@@ -286,14 +289,18 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.match(await text('.g-text'), /^h1 fell/);
   // The tablist: arrow keys switch stages and move focus.
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  await page.keyboard.press('Enter'); // chip: Try every pixel
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-2'); // Next focuses the setup control
   await lab.locator('#tab-1').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-2');
   assert.equal(await lab.locator('#stage-2').isVisible(), true);
+  assert.equal(await lab.locator('.g-chips').isVisible(), true);
   await page.keyboard.press('ArrowLeft');
   assert.equal(await lab.locator('#stage-1').isVisible(), true);
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
   await page.keyboard.press('End');
+  await lab.locator('.g-chips [role=radio]').first().focus();
+  await page.keyboard.press('Enter'); // chip: Try every pixel
   assert.equal(await text('.g-text'), 'Press Run on all three ways.');
   for (const id of ['every', 'neuron', 'grad']) { await lab.locator('#run-' + id).focus(); await page.keyboard.press('Enter'); }
   await page.waitForTimeout(100);

@@ -65,13 +65,19 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.equal(await text('#lantern [data-a=next]'), 'Next');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'run-one');
   await next();
-  assert.equal(await page.locator('#lantern .g-chips [role=radio]').first().evaluate(e => e === document.activeElement), true);
+  // The prediction waits until the setup is met: first the rule, then the choices.
+  assert.equal(await page.locator('#lantern .g-chips').isHidden(), true);
+  assert.equal(await text('#lantern .g-text'), 'First, choose Pick the highest.');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'rule');
+  assert.equal(await page.locator('#rule-select').evaluate(e => e.classList.contains('act')), true);
+  await fit(); await snapshot('lantern-step2-setup');
+  await page.selectOption('#rule', 'highest');
+  assert.equal(await page.locator('#lantern .g-chips').isVisible(), true);
   assert.equal(await page.locator('#lantern .g-chips').evaluate(e => e.classList.contains('act')), true);
+  await page.locator('#lantern .g-chips [role=radio]').first().focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('#lantern [data-chip="A mix"]').getAttribute('aria-checked'), 'true');
   await fit(); await snapshot('lantern-prediction');
-  assert.equal(await page.locator('#rule-select').evaluate(e => e.classList.contains('act')), true);
-  await page.selectOption('#rule', 'highest');
   assert.equal(await text('#counts-cleared'), 'Counts cleared');
   assert.equal(await page.locator('#run-twenty').evaluate(e => e.classList.contains('act')), true); // Run 20, not the first button
   assert.equal(await tagOn(page.locator('#lantern'), 'run-twenty'), true);
@@ -128,8 +134,9 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await p.locator('#lantern .guide-strip').evaluate(e => getComputedStyle(e).position), 'sticky');
     await p.locator('#lantern [data-a=next]').click();
-    await p.locator('#lantern [data-chip="All warm glow"]').click();
+    assert.equal(await p.locator('#lantern .g-chips').isHidden(), true);
     await p.selectOption('#rule', 'highest');
+    await p.locator('#lantern [data-chip="All warm glow"]').click();
     assert.equal(await tagOn(p.locator('#lantern'), 'run-twenty'), true);
     await p.locator('#run-twenty').click();
     assert.equal(await p.locator('#lantern [data-a=next]').innerText(), 'Next');

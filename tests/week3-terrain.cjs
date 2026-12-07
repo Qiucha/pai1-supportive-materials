@@ -33,6 +33,11 @@ const noWebGL = () => {
     return { ctx, page, lab };
   }
   const state = page => page.evaluate(() => Week3.terrainState());
+  // The Show whole terrain on 2D map button keeps its label on one line.
+  const showOneLine = lab => lab.locator('#show-whole').evaluate(b => {
+    const r = document.createRange(); r.selectNodeContents(b);
+    return b.textContent === 'Show whole terrain on 2D map' && new Set([...r.getClientRects()].map(x => Math.round(x.top))).size === 1;
+  });
   // One click on the map a given distance along the arrow, at real canvas pixels.
   async function clickAlong(page, lab, units = 3) {
     const p = await page.evaluate(u => {
@@ -126,14 +131,20 @@ const noWebGL = () => {
   assert.ok(westTop >= 10.63 && westTop <= 11.0, String(westTop));
   await fit(page, lab); await snapshot('terrain-step2-done');
 
+  // Step 3: the east start is the setup, so its prediction appears only after it.
   await next();
-  assert.equal(await lab.locator('.g-chips [role=radio]').first().evaluate(e => e === document.activeElement), true);
-  assert.match(await text('.g-chips'), /Choose one:\s*Will the east start reach the same peak\?/);
-  await fit(page, lab); await snapshot('terrain-step3');
-  await lab.locator('[data-chip="Different peaks"]').click();
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
+  assert.equal(await text('.g-text'), 'First, press Start on the east side.');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'start-east');
   assert.equal(await act('start-east'), true);
   assert.equal(await tagOn('start-east'), true);
+  await fit(page, lab); await snapshot('terrain-step3-setup');
   await lab.locator('#start-east').click();
+  assert.match(await text('.g-chips'), /Choose one:\s*Will the east start reach the same peak\?/);
+  assert.equal(await text('.g-text'), 'Now climb the same way you did from the west.');
+  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
+  await fit(page, lab); await snapshot('terrain-step3');
+  await lab.locator('[data-chip="Different peaks"]').click();
   assert.equal(await act('terrain-map'), true);
   assert.equal((await state(page)).trails.length, 3); // earlier trails stay
   for (let k = 0; k < 8 && !(await text('.g-text')).includes('A different peak'); k++) await clickAlong(page, lab);
@@ -143,8 +154,11 @@ const noWebGL = () => {
   await fit(page, lab); await snapshot('terrain-step3-done');
 
   await next();
+  assert.equal(await text('.g-text'), 'Press Show whole terrain on 2D map. Compare where your two climbs stopped.');
+  assert.equal(await showOneLine(lab), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'show-whole');
   assert.equal(await tagOn('show-whole'), true);
+  await fit(page, lab); await snapshot('terrain-step4');
   await lab.locator('#show-whole').click();
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   assert.equal((await state(page)).shown, true);
@@ -188,14 +202,14 @@ const noWebGL = () => {
   for (let k = 0; k < 8 && !(await text('.g-text')).startsWith('Steepness fell'); k++) await typeAlong(page, lab);
   assert.match(await text('.g-text'), /^Steepness fell/);
   await next();
+  await page.keyboard.press('Enter'); // focus is on Start on the east side
+  await lab.locator('.g-chips [role=radio]').first().focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await lab.locator('[data-chip="Different peaks"]').getAttribute('aria-checked'), 'true');
-  await lab.locator('#start-east').focus();
-  await page.keyboard.press('Enter');
   for (let k = 0; k < 8 && !(await text('.g-text')).includes('A different peak'); k++) await typeAlong(page, lab);
   assert.match(await text('.g-text'), /A different peak/);
   await next();
-  await page.keyboard.press('Enter'); // focus is on Show whole terrain
+  await page.keyboard.press('Enter'); // focus is on Show whole terrain on 2D map
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'show-whole');
 
@@ -231,6 +245,7 @@ const noWebGL = () => {
       return !t.hidden && b.left >= a.left && b.right <= a.right;
     });
     assert.equal(tagFits, true);
+    assert.equal(await showOneLine(lab), true, `${width}px: Show whole terrain on 2D map on one line`);
     await clickAlong(page, lab);
     assert.match(await lab.locator('.g-text').innerText(), /Height rose/);
     assert.equal(await lab.evaluate(e => [...e.querySelectorAll('#readout .row')].every(r => r.scrollWidth <= r.clientWidth + 2)), true);

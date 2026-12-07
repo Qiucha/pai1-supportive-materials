@@ -101,18 +101,20 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   // Both SVGs are view-only and hidden from screen readers.
   assert.deepEqual(await lab.evaluate(l => ['#feature-plot', '#sigmoid'].map(s => l.querySelector(s).getAttribute('aria-hidden'))), ['true', 'true']);
 
-  // Step 1: predict, setup (choose the Open sailboat), then drag the cabin weight.
-  assert.match(await text('.g-chips'), /Choose one:\s*Drag the cabin weight\. Does the Open sailboat's probability move\?/);
+  // Step 1: setup (choose the Open sailboat), then predict, then drag the cabin weight.
+  assert.equal(await lab.locator('.g-chips').isHidden(), true); // no prediction before the setup
   assert.equal(await text('.g-text'), 'First, choose the Open sailboat.');
-  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
-  await fit(page, lab); await snapshot('boat-step1');
-  await lab.locator('[data-chip=No]').click();
   assert.equal(await act('boat-0'), true); // the boat to choose, not the whole picker
   assert.equal(await tagOn('boat-0'), true);
+  await fit(page, lab); await snapshot('boat-step1-setup');
   await setSlider(page, 'w2', -3); // dragging before the setup is met doesn't finish the step
   assert.equal(await text('.g-text'), 'First, choose the Open sailboat.');
   await lab.locator('.boat-card').nth(0).click();
+  assert.match(await text('.g-chips'), /^Choose one:\s*Will the Open sailboat's probability move\?\s*Yes\s*No$/);
   assert.equal(await text('.g-text'), "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribution and probability.");
+  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
+  await fit(page, lab); await snapshot('boat-step1');
+  await lab.locator('[data-chip=No]').click();
   assert.equal(await act('w2-ctl'), true);
   for (const id of ['w2-ctl', 'card', 'feature-plot']) assert.equal(await spot(id), true);
   const before = [await text('#score'), await text('#probability')];
@@ -124,12 +126,14 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
 
   // Step 2: setup asks for Reset; the step finishes when z reaches 0 (mast weight 3.3).
   await next();
-  assert.match(await text('.g-chips'), /The Sailboat with a cabin flips when its score z reaches what\?/);
-  await lab.locator('[data-chip="0.5"]').click();
+  assert.equal(await lab.locator('.g-chips').isHidden(), true); // no prediction before Reset
   assert.equal(await text('.g-text'), 'First, press Reset to bring back the start settings and the Sailboat with a cabin.');
   assert.equal(await act('reset'), true);
   await fit(page, lab); await snapshot('boat-step2-setup');
   await lab.locator('#reset').click();
+  assert.match(await text('.g-chips'), /The Sailboat with a cabin flips when its score z reaches what\?/);
+  await snapshot('boat-step2-prediction');
+  await lab.locator('[data-chip="0.5"]').click();
   assert.equal(await text('.g-text'), 'The neuron predicts the Sailboat with a cabin is not a sailboat. Raise the mast weight w₁ until it predicts sailboat. Watch the dot on the curve.');
   assert.equal(await act('w1-ctl'), true);
   // Choosing another boat brings the setup prompt back; Reset meets it again.
@@ -203,20 +207,22 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await lab.locator('[data-a=replay]').focus();
   await page.keyboard.press('Enter');
   assert.deepEqual(await sliders(page), [3, -2, -0.5]);
-  assert.equal(await lab.locator('.g-chips [role=radio]').first().evaluate(e => e === document.activeElement), true);
   assert.equal(await lab.locator('.g-tag').evaluate(e => getComputedStyle(e).animationName), 'none');
-  await page.keyboard.press('ArrowRight'); // No
-  assert.equal(await lab.locator('[data-chip=No]').getAttribute('aria-checked'), 'true');
   // The picker is one radio group: arrow keys move between the boats.
   await lab.locator('input[name=boat][value="1"]').focus();
   await page.keyboard.press('ArrowLeft');
   assert.equal(await lab.locator('input[name=boat]:checked').getAttribute('value'), '0');
+  await lab.locator('.g-chips [role=radio]').first().focus();
+  await page.keyboard.press('ArrowRight'); // No
+  assert.equal(await lab.locator('[data-chip=No]').getAttribute('aria-checked'), 'true');
   await lab.locator('#w2').focus();
   await page.keyboard.press('ArrowRight');
   assert.match(await text('.g-text'), /^You said No ✓/);
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'reset'); // Next focuses the setup control
+  await page.keyboard.press('Enter');
+  await lab.locator('.g-chips [role=radio]').first().focus();
   await page.keyboard.press('Enter'); // chip 0
-  await lab.locator('#reset').focus(); await page.keyboard.press('Enter');
   await lab.locator('#w1').focus();
   for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowRight');
   assert.equal((await sliders(page))[0], 3.3);
@@ -255,13 +261,14 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     const plot = await lab.locator('.plot').boundingBox();
     assert.ok(Math.abs(plot.width / plot.height - 440 / 430) < 0.02);
     assert.equal(Math.round((await lab.locator('#sigmoid').boundingBox()).height), 96);
-    await lab.locator('[data-chip=No]').click();
     const tagFits = await lab.evaluate(e => {
       const a = e.getBoundingClientRect(), t = e.querySelector('.g-tag'), b = t.getBoundingClientRect();
       return !t.hidden && b.left >= a.left && b.right <= a.right;
     });
     assert.equal(tagFits, true);
+    assert.equal(await lab.locator('.g-chips').isHidden(), true);
     await lab.locator('.boat-card').nth(0).click();
+    await lab.locator('[data-chip=No]').click();
     await setSlider(page, 'w2', 0);
     assert.match(await lab.locator('.g-text').innerText(), /^You said No ✓/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

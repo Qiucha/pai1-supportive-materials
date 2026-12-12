@@ -28,10 +28,14 @@ Measured on `origin/self-guided` at `838190b`, the merge of [Point every guide's
   - Only one formula widens the page: Week 6's inline `p=57.876/271{,}300{,}000\approx2.13\times10^{-7}` (`lessons/week6.html:213`, Going deeper), and only at 200%.
   - The rest comes from lab parts: Week 4's boat cards, Week 2's "Your model's treatment mean" box, Week 5's heatmap captions and `p` readout, and Week 6's claim cards and threshold select.
   - Display formulas sit in `.formula { overflow-x: auto }` boxes (`shared/site.css:424`). They never widen the page, but at 150–200% many of them need sideways scrolling inside their own box. That covers Weeks 2–6, Week 3 included.
-- **What a phone's text-size setting does to this site today: nothing.**
+- **A phone's text-size setting never grows this site's root font today.**
   - `:root { font: 16px/1.58 … }` (`shared/site.css:63`) fixes the root size in px, and the pages have no `<meta name="text-scale">`.
-  - The phone settings that do enlarge this site are page zoom, which shrinks the CSS viewport. See the next section.
+  - Depending on the browser, the setting is either ignored or applied as page zoom, which shrinks the CSS viewport. See the next section.
   - I reproduced "text zoom" by setting the root font size to 150% and 200% (24px and 32px) at 390px wide. That models what happens once the site opts in to text scaling.
+- **Page zoom hits the same lab parts.** This is what phones with zoom turned up get today.
+  - At 150% (a 260px viewport), Weeks 4, 5 and 6 scroll sideways, by 34, 6 and 20px.
+  - At 200% (195px), Weeks 2, 4, 5 and 6 do, and every page gains 5px from the palette select.
+  - Fixing the lab parts helps both. The build should check 260px and 195px as well as the 24px and 32px root.
 
 ## How #104's text zoom was produced and measured
 
@@ -56,7 +60,7 @@ Primary sources:
   - Google's help page describes Settings › Accessibility › Default zoom, which "makes everything on a web page larger". ([Chrome Help](https://support.google.com/chrome/answer/96810?hl=en&co=GENIE.Platform%3DAndroid))
   - A January 2026 post by the tag's proposer reports the OS text setting making no difference in Chrome Android or Safari, and Firefox Android doing "a full page zoom". ([Josh Tumath](https://joshtumath.uk/posts/2026-01-27-try-text-scaling-support-in-chrome-canary))
   - The sources disagree on whether the OS setting reaches Chrome as page zoom or is ignored. In neither case does it grow the root font size.
-- **iOS Safari:** it does not scale page text with the OS setting unless the page uses system font keywords such as `-apple-system-body` ([Adrian Roselli, 2026](https://adrianroselli.com/2026/02/honoring-mobile-os-text-size.html); [WebKit](https://webkit.org/blog/3709/using-the-system-font-in-web-content/)). Its aA size control is page zoom.
+- **iOS Safari:** it does not scale page text with the OS setting unless the page uses system font keywords such as `-apple-system-body` ([Adrian Roselli, 2026](https://adrianroselli.com/2026/02/honoring-mobile-os-text-size.html); [WebKit](https://webkit.org/blog/3709/using-the-system-font-in-web-content/)). Its aA size control appears to behave like page zoom. I didn't verify that against a source or a device.
 
 What this means for the site:
 1. Today, no phone text-size setting enlarges this site's text while keeping a 390px layout. The `:root` 16px blocks the text-scale path, and the remaining paths are page zoom.

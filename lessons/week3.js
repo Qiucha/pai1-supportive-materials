@@ -781,7 +781,7 @@
   });
   const P = {
     on: [true, false, false], layout: 'tri', tw: LAYOUTS.tri, k: expectedCounts(LAYOUTS.tri), sampled: false,
-    start: START0.slice(), trail: [START0.slice()], last: null, stepAlpha: null,
+    start: START0.slice(), trail: [START0.slice()], last: null,
     alpha: 0.5, preview: false, timer: null, reason: 'none', shown: false, view: null, gridMax: 0
   };
   const cur = () => P.trail[P.trail.length - 1];
@@ -1143,21 +1143,22 @@
   }
   const countsText = () => 'Counts ' + P.k.join(', ') + ' of 50.';
 
-  function takeStep() {
+  // P.last describes the trail's last move, including which button made it and at what α.
+  // Only restartClimb and takeStep change the trail, and both reset or overwrite P.last.
+  function takeStep(by) {
     const m = nextMove(cur(), P.trail.length - 1);
     if (m.stop) {
       P.reason = m.stop;
     } else {
       P.trail.push(m.q);
-      P.last = { d: m.d, dl: m.dl };
+      P.last = { d: m.d, dl: m.dl, by, alpha: P.alpha };
       P.reason = 'moved';
     }
     return m;
   }
   function stepButton() {
     if (!allOn() || P.timer !== null) return;
-    const m = takeStep();
-    P.stepAlpha = P.alpha;
+    const m = takeStep('step');
     drawPhone();
     phoneSay(m.stop ? stopText() : 'Log-likelihood change ' + signed(m.dl) + '.');
     PG.event({ type: 'step', moved: !m.stop, dl: m.stop ? 0 : m.dl });
@@ -1174,13 +1175,13 @@
     if (reduceMotion.matches) {
       // Show the finished path at once.
       let m;
-      do { m = takeStep(); } while (!m.stop);
+      do { m = takeStep('run'); } while (!m.stop);
       runStopped(m.stop);
       return;
     }
     P.reason = 'running';
     P.timer = setInterval(() => {
-      const m = takeStep();
+      const m = takeStep('run');
       if (m.stop) runStopped(m.stop);
       else drawPhone();
     }, 30);
@@ -1286,7 +1287,7 @@
 
   // ---------- Phone guide (approved script, ticket #15, amended by #47 and #51) ----------
   const atStart0 = () => P.start[0] === START0[0] && P.start[1] === START0[1];
-  const freshStart = () => atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.stepAlpha === 5 && P.last.dl < 0));
+  const freshStart = () => atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.last.by === 'step' && P.last.alpha === 5 && P.last.dl < 0));
   const PHONE_SCRIPT = {
     steps: [
       {
@@ -1315,7 +1316,7 @@
         target: 'step', highlight: ['climb-controls', 'phone-readout'],
         done: e => e.type === 'step' && e.moved && e.dl < 0,
         get notice() {
-          return 'Log-likelihood fell: α = ' + alphaText(P.stepAlpha || P.alpha) + ' jumped past the peak. On the terrain you chose each move; here α does.';
+          return 'Log-likelihood fell: α = ' + alphaText(P.last ? P.last.alpha : P.alpha) + ' jumped past the peak. On the terrain you chose each move; here α does.';
         }
       },
       {

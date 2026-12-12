@@ -10,7 +10,7 @@
 
 **Prediction** — The learner's explicit choice about what will happen, made before acting. It is optional: if the learner made one, the notice shows it next to the actual result.
 
-**Setup** — A condition the lab must meet before a step's action makes sense. The guide points at the control that meets it but never meets it for the learner. Not the same as the start state, which the guide sets when it starts or is replayed.
+**Setup** — A condition the lab must meet before a step's action makes sense. The guide points at the control that meets it but never meets it for the learner. A step's prediction appears only after its setup is met. Not the same as the start state, which the guide sets when it starts or is replayed.
 
 **Notice** — The line that replaces a step's instruction once the step is done. It says what changed and where to look.
 

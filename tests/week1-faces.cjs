@@ -21,6 +21,12 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   const click = selector => lab.locator(selector).click();
   const text = selector => lab.locator(selector).innerText();
   const next = () => click('[data-a=next]');
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = (l, id) => l.evaluate((e, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = e.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = e.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
   async function fit() {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -53,6 +59,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await fit(); await snapshot('faces-step1');
   await click('[data-chip="Stays 1/6"]');
   assert.equal(await lab.locator('#given-select').evaluate(e => e.classList.contains('act')), true);
+  assert.equal(await tagOn(lab, 'given-select'), true);
   await lab.locator('#given').focus();
   await page.keyboard.press('f'); // Type-ahead to "F: even"; ArrowDown opens the popup on macOS instead of changing the value.
   assert.equal(await lab.locator('#given').inputValue(), 'even');
@@ -147,6 +154,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
         return b.left >= a.left && b.right <= a.right;
       });
       assert.equal(fits, true);
+      assert.equal(await tagOn(l, control.slice(1) + '-select'), true);
       await p.selectOption(control, value);
       if (choice !== 'No') await l.locator('[data-a=next]').click();
     }

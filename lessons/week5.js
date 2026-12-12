@@ -156,7 +156,7 @@ const Attack = (() => {
     const tr = document.createElement('tr');
     tr.dataset.way = way.id;
     tr.innerHTML =
-      '<th scope="row"><div class="way-cell"><button type="button" class="way-name" data-show="' + way.id + '" aria-pressed="false">' + way.name + '</button>' +
+      '<th scope="row"><div class="way-cell"><button type="button" class="way-name" id="show-' + way.id + '" data-show="' + way.id + '" aria-pressed="false">' + way.name + '</button>' +
       '<button type="button" class="info" popovertarget="tip-' + way.id + '" aria-label="About ' + way.short + '">i</button></div>' +
       '<div popover id="tip-' + way.id + '" class="info-pop">' + way.tip + '</div></th>' +
       '<td class="passes"></td><td class="pixels"></td>' +
@@ -444,7 +444,7 @@ const Attack = (() => {
   const SCRIPT = {
     steps: [
       { enter: () => { tint = 2; render(); },
-        setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
+        setup: () => S.stage === 1, setupTarget: 'tab-1', setupText: 'First, open Edit by hand.',
         predict: { q: 'h3 votes against 3. If it wakes, Score…', choices: ['Rises', 'Falls'], answer: 'Falls' },
         get text() { return "Click the edited 3 where h3's map is " + colour(1) + ". Watch h3's activation and Score."; },
         target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h3', 'score-card', 'output-weights'],
@@ -458,26 +458,26 @@ const Attack = (() => {
           return 'h3 woke to ' + v.h3.toFixed(2) + ' and Score fell to ' + fz(v.z) + '. A neuron that votes against 3 pulls the score down.';
         } },
       { enter: () => { stepStart.h1 = res.h[0]; tint = 0; render(); },
-        setup: () => S.stage === 1, setupTarget: 'stage-tabs', setupText: 'First, open Edit by hand.',
+        setup: () => S.stage === 1, setupTarget: 'tab-1', setupText: 'First, open Edit by hand.',
         get text() { return "Now click where h1's map is " + colour(-1) + '. h1 votes for 3. Watch its activation and Score.'; },
         target: 'edited-digit', focus: 'edited-digit', highlight: ['edited-digit', 'heatmap-h1', 'score-card', 'output-weights'],
         done: e => e.type === 'add' && res.h[0] <= stepStart.h1 - 0.2,
         notice: "h1 fell and Score fell again. Two ways down: wake a 'not 3' neuron, or quiet an 'is 3' one." },
       { enter: () => { tint = null; render(); },
-        setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
+        setup: () => S.stage === 2, setupTarget: 'tab-2', setupText: 'First, open Three ways to pick pixels.',
         predict: { q: 'Which needs the fewest pixels?', choices: ['Try every pixel', 'Wake a neuron', 'Gradient'],
           get answer() { const w = winner(); return w ? w.short : 'Try every pixel'; } },
         text: 'Press Run on all three ways.',
-        target: 'ways-table', focus: 'run-every', highlight: ['ways-table', 'result-digit'],
+        get target() { const w = WAYS.find(v => !(S.ways[v.id] && S.ways[v.id].state === 'fooled')); return w ? 'run-' + w.id : 'ways-table'; }, highlight: ['ways-table', 'result-digit'],
         done: e => e.type === 'way' && WAYS.every(v => S.ways[v.id] && S.ways[v.id].state === 'fooled'),
         get notice() {
           const w = winner(), n = id => (S.ways[id] ? S.ways[id].n : 0);
           return (w ? w.short : 'Try every pixel') + ' needed ' + n(w ? w.id : 'every') + ', the fewest here, but no way always wins. Wake a neuron needed ' + n('neuron') + '.';
         } },
       { enter: () => { tint = null; render(); },
-        setup: () => S.stage === 2, setupTarget: 'stage-tabs', setupText: 'First, open Three ways to pick pixels.',
+        setup: () => S.stage === 2, setupTarget: 'tab-2', setupText: 'First, open Three ways to pick pixels.',
         text: 'Click the Try every pixel row to show its edited 3 beside the start. Does it still look like a 3?',
-        target: 'ways-table', highlight: ['ways-table', 'result-digit', 'start-thumb'],
+        target: 'show-every', highlight: ['ways-table', 'result-digit', 'start-thumb'],
         done: e => e.type === 'show' && S.shown === 'every',
         notice: 'If you still see a 3, this is an adversarial example: a person says 3, the network says no.' }
     ],

@@ -67,6 +67,12 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   const text = selector => lab.locator(selector).innerText();
   const next = async () => { await lab.locator('[data-a=next]').click(); await page.waitForTimeout(100); };
   const act = id => lab.locator('#' + id).evaluate(e => e.classList.contains('act'));
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const spot = id => lab.locator('#' + id).evaluate(e => e.classList.contains('spot'));
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
   const claimRows = () => lab.locator('#claim-card dd').allInnerTexts();
@@ -141,13 +147,15 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await fit(page, lab); await stripFits();
   await choose('Children');
   assert.equal(await text('.g-text'), 'Click through all four datasets. Watch the adult and child bars.');
-  assert.equal(await act('dataset-picker'), true);
+  assert.equal(await act('dataset-city-label'), true); // the next dataset not yet seen
   assert.deepEqual(await claimRows(), ['a labeled pedestrian YOLOX misses', 'labeled adults; labeled children (separately)', 'adult rate vs child rate']);
   assert.equal(await text('#miss-result'), 'Adults missed: 5.2%. Children missed: 23.7%. Children minus adults: 18.5 points.');
   assert.match(await lab.locator('#scene-desc').textContent(), /^Dataset: BDD100K\./);
   const gaps = [];
   for (const v of ['city', 'day', 'night']) {
     assert.match(await text('.g-text'), /^Click through/);
+    assert.equal(await act(`dataset-${v}-label`), true);
+    assert.equal(await tagOn(`dataset-${v}-label`), true);
     await lab.locator(`[name=dataset][value=${v}]`).check();
     gaps.push((await text('#miss-result')).match(/minus adults: ([\d.]+)/)[1]);
   }
@@ -166,6 +174,8 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal(await lab.locator('#sign-figure .sticker').count(), 0);
   assert.deepEqual(await claimRows(), ['the sign classifier reads something other than Stop', '15 lab photos (5–40 ft, 0–60°); drive-by video frames', 'the same views without stickers, all read Stop']);
   await fit(page, lab);
+  assert.equal(await act('stickers-on-label'), true); // On, not the Stickers: text
+  assert.equal(await tagOn('stickers-on-label'), true);
   await lab.locator('[name=stickers][value=on]').check();
   assert.equal(await text('#attack-result'), 'With stickers: 15 of 15 lab photos (100%) and 84.8% of drive-by frames read Speed Limit 45.');
   assert.equal(await lab.locator('#sign-figure .sticker').count(), 1);
@@ -179,11 +189,14 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal(await chipsHidden(), true);
   await lab.locator('#tab-calibration').click();
   assert.equal(await chipsAct(), true);
-  await choose('About 60% of the time');
+  assert.match(await text('.g-chips'), /^Choose one:\s*The model says 60% pedestrian\. What's the actual probability\?\s*About 60%\s*Lower than 60%\s*Higher than 60%$/);
+  await choose('About 60%');
   await stripFits();
   assert.equal(await text('#cal-result'), 'Choose a probability to see how often the model was right.');
   assert.equal(await lab.locator('[name=prob]:checked').count(), 0);
   assert.equal(await text('.g-text'), 'Choose 60%. Compare its point with the dashed line, where probability matches reality.');
+  assert.equal(await act('prob-60-label'), true);
+  assert.equal(await tagOn('prob-60-label'), true);
   await fit(page, lab);
   await lab.locator('[name=prob][value="40"]').check();
   assert.equal(await text('#cal-result'), 'Model said 40%. Pedestrian 30% of the time (30 of 100). Overconfident by 10 points.');
@@ -194,7 +207,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.match(await lab.locator('#cal-chart').textContent(), /How often it was a pedestrian.*Perfectly\s*calibrated.*15 points.*Probability the model gave/s);
   // Explore freely: step 4's notice, the open question, Replay guide, and no Next lab link.
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
-  assert.equal(await text('.g-notice'), 'You said About 60% of the time. Right only 45% of the time: 15 points overconfident. Every point sits below the line.');
+  assert.equal(await text('.g-notice'), 'You said About 60%. Actually 45%: 15 points overconfident. Every point sits below the line.');
   assert.equal(await text('.g-open'), 'Which of these four tests would you run first on a new self-driving model?');
   assert.equal(await text('[data-a=replay]'), 'Replay guide');
   assert.equal(await lab.locator('[data-a=next-lab]').count(), 0);
@@ -276,14 +289,14 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
   assert.equal(await focused(), 'tab-calibration');
   await page.keyboard.press('Space'); // open it
-  await lab.locator('[data-chip="About 60% of the time"]').focus(); await page.keyboard.press('ArrowRight'); // Less often
+  await lab.locator('[data-chip="About 60%"]').focus(); await page.keyboard.press('ArrowRight'); // Lower than 60%
   await lab.locator('#tab-calibration').focus();
   await page.keyboard.press('Tab');
   assert.equal(await focused(), 'prob-20');
   await page.keyboard.press('Space'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   assert.equal((await state(page)).prob, 60);
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
-  assert.match(await text('.g-notice'), /^You said Less often ✓\. Right only 45%/);
+  assert.match(await text('.g-notice'), /^You said Lower than 60% ✓\. Actually 45%/);
 
   // Tab order follows the spec: tabs, the toolbar control, the ⓘ tips, then the strip. The charts are skipped.
   for (const [tab, want] of [

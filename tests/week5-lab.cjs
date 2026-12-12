@@ -80,6 +80,12 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   const text = selector => lab.locator(selector).innerText();
   const next = async () => { await lab.locator('[data-a=next]').click(); await page.waitForTimeout(100); };
   const act = id => lab.locator('#' + id).evaluate(e => e.classList.contains('act'));
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const spot = id => lab.locator('#' + id).evaluate(e => e.classList.contains('spot'));
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
 
@@ -145,15 +151,20 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
 
   // Step 3: setup opens stage 2; the edits stay in stage 1; Run all three ways.
   await next();
-  assert.match(await text('.g-chips'), /Which needs the fewest pixels\?\s*Try every pixel\s*Wake a neuron\s*Gradient/);
-  await lab.locator('[data-chip="Try every pixel"]').click();
+  assert.equal(await lab.locator('.g-chips').isHidden(), true); // no prediction before the setup
   assert.equal(await text('.g-text'), 'First, open Three ways to pick pixels.');
-  assert.equal(await act('stage-tabs'), true);
+  assert.equal(await act('tab-2'), true); // the tab to open, not the row of tabs
+  assert.equal(await tagOn('tab-2'), true);
   const handAdded = (await state(page)).added;
   await fit(page, lab); await snapshot('w5-step3-setup');
   await lab.locator('#tab-2').click();
+  assert.match(await text('.g-chips'), /Choose one:\s*Which needs the fewest pixels\?\s*Try every pixel\s*Wake a neuron\s*Gradient/);
+  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
+  await fit(page, lab); await snapshot('w5-step3-prediction');
+  await lab.locator('[data-chip="Try every pixel"]').click();
   assert.equal(await text('.g-text'), 'Press Run on all three ways.');
-  assert.equal(await act('ways-table'), true);
+  assert.equal(await act('run-every'), true); // the next way's Run, not the table header
+  assert.equal(await tagOn('run-every'), true);
   assert.equal(await text('.ways-intro'), "Each way starts from the untouched 3 and puts its pixels in order once, before adding any. Step adds the next pixel on its list; Run keeps adding until the network says 'not a 3'.");
   assert.deepEqual(await lab.locator('#ways-table thead th').allInnerTexts(), ['Way', 'Passes to make the list i', 'Pixels added', 'Step and Run']);
   assert.deepEqual(await lab.locator('#ways-body .way-name').allInnerTexts(), ['Try every pixel', "Wake the strongest 'not a 3' neuron", 'Follow the gradient']);
@@ -164,7 +175,11 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await fit(page, lab); await snapshot('w5-step3');
   await lab.locator('#run-every').click();
   assert.match(await text('.g-text'), /^Press Run/);
+  assert.equal(await act('run-neuron'), true);
+  assert.equal(await tagOn('run-neuron'), true);
   await lab.locator('#run-neuron').click();
+  assert.equal(await act('run-grad'), true);
+  assert.equal(await tagOn('run-grad'), true);
   await lab.locator('#run-grad').click();
   assert.deepEqual(await lab.locator('#ways-body td.passes').allInnerTexts(), ['684', '0', '1 forward + 1 backward']);
   assert.deepEqual(await lab.locator('#ways-body td.pixels').allInnerTexts(), ['6', '24', '10']);
@@ -179,6 +194,8 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   await next();
   assert.equal(await text('.g-text'), 'Click the Try every pixel row to show its edited 3 beside the start. Does it still look like a 3?');
   for (const id of ['ways-table', 'result-digit', 'start-thumb']) assert.equal(await spot(id), true);
+  assert.equal(await act('show-every'), true); // the Try every pixel row's name
+  assert.equal(await tagOn('show-every'), true);
   await lab.locator('#ways-body tr[data-way=every] td.pixels').click();
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   assert.equal(await text('.g-notice'), 'If you still see a 3, this is an adversarial example: a person says 3, the network says no.');
@@ -272,14 +289,18 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   assert.match(await text('.g-text'), /^h1 fell/);
   // The tablist: arrow keys switch stages and move focus.
   await lab.locator('[data-a=next]').focus(); await page.keyboard.press('Enter');
-  await page.keyboard.press('Enter'); // chip: Try every pixel
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-2'); // Next focuses the setup control
   await lab.locator('#tab-1').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-2');
   assert.equal(await lab.locator('#stage-2').isVisible(), true);
+  assert.equal(await lab.locator('.g-chips').isVisible(), true);
   await page.keyboard.press('ArrowLeft');
   assert.equal(await lab.locator('#stage-1').isVisible(), true);
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
   await page.keyboard.press('End');
+  await lab.locator('.g-chips [role=radio]').first().focus();
+  await page.keyboard.press('Enter'); // chip: Try every pixel
   assert.equal(await text('.g-text'), 'Press Run on all three ways.');
   for (const id of ['every', 'neuron', 'grad']) { await lab.locator('#run-' + id).focus(); await page.keyboard.press('Enter'); }
   await page.waitForTimeout(100);
@@ -307,7 +328,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     await page.keyboard.press('Tab');
     order2.push(await page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('popovertarget') || a.getAttribute('data-show') || a.getAttribute('data-act'); }));
   }
-  assert.deepEqual(order2, ['tip-passes', 'every', 'tip-every', 'step', 'run-every', 'neuron', 'tip-neuron', 'step', 'run-neuron', 'grad', 'tip-grad']);
+  assert.deepEqual(order2, ['tip-passes', 'show-every', 'tip-every', 'step', 'run-every', 'show-neuron', 'tip-neuron', 'step', 'run-neuron', 'show-grad', 'tip-grad']);
 
   // Skip guide; after a reload the guide never opens by itself again.
   await page.reload(); await page.waitForTimeout(200);

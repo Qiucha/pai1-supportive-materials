@@ -68,12 +68,12 @@
   // Approved lantern script, with the Week 1 polish amendments.
   const SCRIPT = {
     steps: [
-      { id: 'sample-run', text: "A token's probability can also depend on the token before it. Press Run 1 until the first token isn't warm.", target: 'run-controls', highlight: ['run-controls', 'branch-tree'],
+      { id: 'sample-run', text: "A token's probability can also depend on the token before it. Press Run 1 until the first token isn't warm.", target: 'run-one', highlight: ['run-controls', 'branch-tree'],
         done: e => e.type === 'run' && e.rule === 'sample' && e.picks.some(a => a > 0),
         notice: 'Sample picked a less likely token. It draws at random, using the probabilities on the branches.' },
       { id: 'highest', setup: () => S.rule === 'highest', setupTarget: 'rule-select', setupText: 'First, choose Pick the highest.',
         predict: { q: 'What will 20 runs of Pick the highest give?', choices: ['All warm glow', 'A mix'], answer: 'All warm glow' },
-        text: 'Press Run 20. Watch the counts.', target: 'run-controls', highlight: ['run-controls', 'counts'],
+        text: 'Press Run 20. Watch the counts.', target: 'run-twenty', highlight: ['run-controls', 'counts'],
         done: e => e.type === 'run' && e.n === 20 && e.rule === 'highest',
         notice: 'All 20 runs gave warm glow. Pick the highest takes the most likely token at each step.' },
       { id: 'multiply', predict: { q: 'On the tree, which continuation has the higher probability, warm light or faint light?', choices: ['Warm light', 'Faint light'], answer: 'Faint light' },
@@ -81,7 +81,7 @@
         done: e => e.type === 'chances' && S.chancesShown,
         notice: 'Faint light has 18% and warm light has 12.5%. Multiply along each path. Light is more likely after faint.' },
       { id: 'batch', setup: () => S.rule === 'sample', setupTarget: 'rule-select', setupText: 'First, choose Sample.',
-        text: "Press Run 20. Compare warm glow's count with 20 × 37.5% = 7.5.", target: 'run-controls', highlight: ['run-controls', 'counts', 'branch-tree'],
+        text: "Press Run 20. Compare warm glow's count with 20 × 37.5% = 7.5.", target: 'run-twenty', highlight: ['run-controls', 'counts', 'branch-tree'],
         done: e => e.type === 'run' && e.n === 20 && e.rule === 'sample',
         notice: "These are one batch's counts. Over many batches, warm glow's average count approaches 20 × 37.5% = 7.5." },
     ],

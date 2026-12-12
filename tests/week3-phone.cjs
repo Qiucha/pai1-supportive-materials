@@ -77,6 +77,12 @@ const noWebGL = () => {
   const text = selector => lab.locator(selector).innerText();
   const next = async () => { await lab.locator('[data-a=next]').click(); await page.waitForTimeout(100); };
   const act = id => lab.locator('#' + id).evaluate(e => e.classList.contains('act'));
+  // The "▼ here" tag sits just above the control the step names, starting over it (#94).
+  // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
+  const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
+    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+  }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
 
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true);
@@ -105,23 +111,29 @@ const noWebGL = () => {
 
   // Step 2: the tag and focus move to the next tower to turn on.
   await next();
-  assert.equal(await act('tower-toggles'), true);
+  assert.equal(await act('tower-b'), true); // the tower to turn on, not the row
+  assert.equal(await tagOn('tower-b'), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'tower-b');
   await lab.locator('#tower-b').click();
   assert.match(await text('.g-text'), /^Turn on Tower B, then Tower C/);
+  assert.equal(await act('tower-c'), true);
+  assert.equal(await tagOn('tower-c'), true);
   await lab.locator('#tower-c').click();
   assert.equal(await text('.g-text'), "Three rings, one peak: the towers' log-likelihoods add, and they peak where the rings agree.");
   await fit(page, lab); await snapshot('phone-step2-done');
 
-  // Step 3: setup asks for (−12, 0); a raising first step or a refused move doesn't finish it.
+  // Step 3: setup asks for (−12, 0), then α = 5; only then the prediction. A raising first step or a refused move doesn't finish it.
   await next();
-  assert.match(await text('.g-chips'), /Does α = 5 raise the log-likelihood\?/);
-  await lab.locator('[data-chip="No"]').click();
+  assert.equal(await lab.locator('.g-chips').isHidden(), true); // no prediction before the setup
   assert.equal(await text('.g-text'), 'First, choose start x −12, y 0.');
   assert.equal(await act('start-form'), true);
+  await snapshot('phone-step3-setup-start');
   await typeStart(lab, [-12, 0]);
-  assert.equal(await text('.g-text'), 'Type 5 in the step size α box, then press Step. Watch Log-likelihood.');
-  assert.equal(await act('climb-controls'), true);
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
+  assert.equal(await text('.g-text'), 'First, type 5 in the step size α box.');
+  assert.equal(await act('alpha'), true);
+  assert.equal(await tagOn('alpha'), true);
+  await snapshot('phone-step3-setup-alpha');
   await lab.locator('#step').click(); // α = 0.5 raises it: start again
   assert.equal(await text('.g-text'), 'First, choose start x −12, y 0.');
   await typeStart(lab, [-12, 0]);
@@ -129,10 +141,17 @@ const noWebGL = () => {
   await lab.locator('#step').click();
   assert.equal(await text('#stop-line'), 'Step refused: it would leave the map. Lower α.');
   assert.equal((await state(page)).trail.length, 1);
-  assert.match(await text('.g-text'), /^Type 5/);
+  assert.match(await text('.g-text'), /^First, type 5/);
   await fit(page, lab);
   await setAlpha(lab, 5);
   assert.equal(await lab.locator('#alpha-range').inputValue(), '3');
+  assert.match(await text('.g-chips'), /Choose one:\s*Does α = 5 raise the log-likelihood\?/);
+  assert.equal(await text('.g-text'), 'Press Step. Watch Log-likelihood.');
+  assert.equal(await lab.locator('.g-chips').evaluate(e => e.classList.contains('act')), true);
+  await snapshot('phone-step3-prediction');
+  await lab.locator('[data-chip="No"]').click();
+  assert.equal(await act('step'), true);
+  assert.equal(await tagOn('step'), true);
   await lab.locator('#step').click();
   assert.equal(await text('.g-text'), 'You said No ✓. Log-likelihood fell: α = 5 jumped past the peak. On the terrain you chose each move; here α does.');
   assert.match(await text('#phone-row-position'), /^Position \(33\.\d\d, 18\.\d\d\) · Log-likelihood −234\.3$/);
@@ -142,9 +161,13 @@ const noWebGL = () => {
   // Step 4: setup caps α at 2.5; Run at 0.5 stops flat at (4.04, 2.01) after 39 more steps.
   await next();
   assert.equal(await text('.g-text'), 'First, set α to 0.5.');
+  assert.equal(await act('alpha'), true);
+  assert.equal(await tagOn('alpha'), true);
   await setAlpha(lab, 0.5);
   assert.equal(await lab.locator('#alpha-range').inputValue(), '0.5');
   assert.equal(await text('.g-text'), 'Set α to 0.5, then press Run. Watch the trail in the 3D view.');
+  assert.equal(await act('run'), true);
+  assert.equal(await tagOn('run'), true);
   await lab.locator('#run').click();
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
   const end = await state(page);
@@ -241,12 +264,14 @@ const noWebGL = () => {
   await page.keyboard.press('Enter');
   assert.match(await text('.g-text'), /^Three rings, one peak/);
   await next();
-  await page.keyboard.press('ArrowRight');
-  assert.equal(await lab.locator('[data-chip="No"]').getAttribute('aria-checked'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.closest('#start-form') !== null), true); // Next focuses the setup control
   await typeStart(lab, [-12, 0]);
   await lab.locator('[data-a=next]').focus();
   assert.equal(await lab.locator('#alpha').getAttribute('aria-describedby') === null, false);
   await lab.locator('#alpha').fill('5');
+  await lab.locator('.g-chips [role=radio]').first().focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await lab.locator('[data-chip="No"]').getAttribute('aria-checked'), 'true');
   await lab.locator('#step').focus();
   await page.keyboard.press('Enter');
   assert.match(await text('.g-text'), /Log-likelihood fell: α = 5 jumped past the peak/);
@@ -256,14 +281,26 @@ const noWebGL = () => {
   await page.keyboard.press('Enter');
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), false);
 
-  // A typed α other than 5 shows in the notice.
+  // α = 5 is part of the setup: a Step at another α doesn't finish step 3.
   await lab.locator('[data-a=replay]').click();
   await lab.locator('[data-a=next]').click(); await lab.locator('[data-a=next]').click();
   await lab.locator('#tower-b').click(); await lab.locator('#tower-c').click();
   await typeStart(lab, [-12, 0]);
   await setAlpha(lab, 4.5);
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
   await lab.locator('#step').click();
-  assert.match(await text('.g-text'), /Log-likelihood fell: α = 4\.5 jumped/);
+  assert.doesNotMatch(await text('.g-text'), /Log-likelihood fell/);
+  assert.equal(await text('[data-a=next]'), 'Skip step');
+  // That Step lowered the log-likelihood, but the climber has moved, so the setup asks for the start again.
+  assert.match(await text('#phone-row-steps'), /change [−-]/);
+  await setAlpha(lab, 5);
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
+  assert.equal(await text('.g-text'), 'First, choose start x −12, y 0.');
+  await typeStart(lab, [-12, 0]);
+  assert.equal(await lab.locator('.g-chips').isHidden(), false);
+  await lab.locator('#step').click();
+  assert.match(await text('#phone-row-steps'), /change [−-]/);
+  assert.match(await text('.g-text'), /Log-likelihood fell: α = 5 jumped past the peak/);
 
   // Skip guide; after a reload the guide never opens by itself again.
   await lab.locator('[data-a=skip]').click();
@@ -285,6 +322,64 @@ const noWebGL = () => {
   await lab.locator('#run').click();
   await page.waitForFunction(() => !Week3.state().running, null, { timeout: 5000 });
   assert.equal((await state(page)).reason, 'flat');
+  await ctx.close();
+
+  // ---------- Step 3's setup only counts a Step at α = 5 from an untouched start (normal timers) ----------
+  ({ ctx, page, lab } = await open(1366, { motion: true }));
+  const guideText = () => lab.locator('.g-text').innerText();
+  const chipsShown = async () => !(await lab.locator('.g-chips').isHidden());
+  // Press Run, then Stop as soon as the climber has made exactly one move.
+  const runOneMove = () => page.evaluate(() => new Promise(resolve => {
+    document.getElementById('run').click();
+    const id = setInterval(() => {
+      if (Week3.state().trail.length < 2) return;
+      clearInterval(id);
+      document.getElementById('stop').click();
+      resolve(Week3.state().trail.length);
+    }, 1);
+  }));
+  await lab.locator('[data-a=next]').click(); await lab.locator('[data-a=next]').click();
+  await lab.locator('#tower-b').click(); await lab.locator('#tower-c').click();
+  // A Step at α = 5 elsewhere, then a Run at α = 4.5 from (−12, 0) stopped after one move.
+  await typeStart(lab, [0, 0]);
+  await setAlpha(lab, 5);
+  await lab.locator('#step').click();
+  await typeStart(lab, [-12, 0]);
+  await setAlpha(lab, 4.5);
+  assert.equal(await runOneMove(), 2);
+  assert.equal((await state(page)).trail.length, 2);
+  await setAlpha(lab, 5);
+  assert.equal(await chipsShown(), false);
+  assert.equal(await guideText(), 'First, choose start x −12, y 0.');
+  await lab.locator('#step').click();
+  assert.doesNotMatch(await guideText(), /Log-likelihood fell/);
+  // A full Run at α = 5 from (−12, 0) is not the step's action and uses up the start.
+  await typeStart(lab, [-12, 0]);
+  assert.equal(await chipsShown(), true);
+  await lab.locator('#run').click();
+  await page.waitForFunction(() => !Week3.state().running, null, { timeout: 15000 });
+  assert.doesNotMatch(await guideText(), /Log-likelihood fell/);
+  assert.equal(await chipsShown(), false);
+  assert.equal(await guideText(), 'First, choose start x −12, y 0.');
+  // Restart climb after a Step at α = 5 gives a fresh start, and a Run move after it uses the start up.
+  await typeStart(lab, [-12, 0]);
+  await setAlpha(lab, 4.5);
+  await lab.locator('#step').click();
+  await setAlpha(lab, 5);
+  await lab.locator('#step').click();
+  assert.equal(await chipsShown(), false);
+  await lab.locator('#phone-restart').click();
+  assert.equal(await chipsShown(), true);
+  assert.equal(await runOneMove(), 2);
+  assert.equal(await chipsShown(), false);
+  assert.equal(await guideText(), 'First, choose start x −12, y 0.');
+  await lab.locator('#step').click();
+  assert.doesNotMatch(await guideText(), /Log-likelihood fell/);
+  // The real action still finishes the step.
+  await typeStart(lab, [-12, 0]);
+  assert.equal(await chipsShown(), true);
+  await lab.locator('#step').click();
+  assert.match(await guideText(), /Log-likelihood fell: α = 5 jumped past the peak/);
   await ctx.close();
 
   // ---------- No WebGL: the isometric fallback ----------

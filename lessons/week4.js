@@ -45,7 +45,7 @@
     return '<figure>' + silhouette(i).replace('aria-hidden="true"', 'role="img" aria-label="' + boats[i].name + ' silhouette"') + '<figcaption>' + boats[i].name + '</figcaption></figure>';
   }).join('');
   el('boat-options').innerHTML = boats.slice(0, 4).map(function (boat, i) {
-    return '<label class="boat-card">' + silhouette(i) + '<input type="radio" name="boat" value="' + i + '"' + (i === selected ? ' checked' : '') + '><span>' + boat.name + '</span></label>';
+    return '<label class="boat-card" id="boat-' + i + '">' + silhouette(i) + '<input type="radio" name="boat" value="' + i + '"' + (i === selected ? ' checked' : '') + '><span>' + boat.name + '</span></label>';
   }).join('');
 
   // Clip the unit square by the score half-plane. This handles vertical lines too.
@@ -158,8 +158,8 @@
   var SCRIPT = {
     steps: [
       { enter: function () { stepStart.w2 = Number(el('w2').value); },
-        setup: function () { return selected === 0; }, setupTarget: 'boats', setupText: 'First, choose the Open sailboat.',
-        predict: { q: "Drag the cabin weight. Does the Open sailboat's probability move?", choices: ['Yes', 'No'], answer: 'No' },
+        setup: function () { return selected === 0; }, setupTarget: 'boat-0', setupText: 'First, choose the Open sailboat.',
+        predict: { q: "Will the Open sailboat's probability move?", choices: ['Yes', 'No'], answer: 'No' },
         text: "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribution and probability.",
         target: 'w2-ctl', highlight: ['w2-ctl', 'card', 'feature-plot'],
         done: function (e) { return e.type === 'w2' && selected === 0 && Number(el('w2').value) !== stepStart.w2; },

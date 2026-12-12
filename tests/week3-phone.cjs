@@ -291,6 +291,16 @@ const noWebGL = () => {
   await lab.locator('#step').click();
   assert.doesNotMatch(await text('.g-text'), /Log-likelihood fell/);
   assert.equal(await text('[data-a=next]'), 'Skip step');
+  // That Step lowered the log-likelihood, but the climber has moved, so the setup asks for the start again.
+  assert.match(await text('#phone-row-steps'), /change [−-]/);
+  await setAlpha(lab, 5);
+  assert.equal(await lab.locator('.g-chips').isHidden(), true);
+  assert.equal(await text('.g-text'), 'First, choose start x −12, y 0.');
+  await typeStart(lab, [-12, 0]);
+  assert.equal(await lab.locator('.g-chips').isHidden(), false);
+  await lab.locator('#step').click();
+  assert.match(await text('#phone-row-steps'), /change [−-]/);
+  assert.match(await text('.g-text'), /Log-likelihood fell: α = 5 jumped past the peak/);
 
   // Skip guide; after a reload the guide never opens by itself again.
   await lab.locator('[data-a=skip]').click();

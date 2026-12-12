@@ -1286,7 +1286,7 @@
 
   // ---------- Phone guide (approved script, ticket #15, amended by #47 and #51) ----------
   const atStart0 = () => P.start[0] === START0[0] && P.start[1] === START0[1];
-  const freshStart = () => atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.last.dl < 0));
+  const freshStart = () => atStart0() && (P.trail.length === 1 || (P.trail.length === 2 && P.stepAlpha === 5 && P.last.dl < 0));
   const PHONE_SCRIPT = {
     steps: [
       {
@@ -1304,7 +1304,8 @@
         notice: "Three rings, one peak: the towers' log-likelihoods add, and they peak where the rings agree."
       },
       {
-        // The setup allows the one Step just taken, so a Step that lowers the log-likelihood can finish the step.
+        // The setup allows the one Step just taken at α = 5, so a Step that lowers the log-likelihood can finish the step.
+        // Any other move leaves the start used, so the setup asks for it again.
         // Its conditions are met in order: all three towers on, then the start, then α = 5.
         setup: () => allOn() && freshStart() && P.alpha === 5,
         get setupTarget() { return !allOn() ? ['tower-a', 'tower-b', 'tower-c'][P.on.indexOf(false)] : !freshStart() ? 'start-form' : 'alpha'; },

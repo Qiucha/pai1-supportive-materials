@@ -65,7 +65,7 @@ The options below are only for the human to choose from. Notes that apply to all
 | R3 | js:216 (guide setup text) | First, open Rare by **chance**? | Quotes the tab label, so it follows R1. | — |
 | R4 | html:202 (check 2 heading) | 2. Could the gap be **chance**? | 2. Could the gap be luck? | 2. Could the gap happen at random? |
 | R5 | html:202 (check 2 question) | The child rate is higher. Could that gap be **chance**? | …Could that gap be luck? | …Could that gap happen at random? |
-| R6 | html:206 (check 2 answer) | …the same rates would put the gap about 4.9 standard errors from zero, and **chance** would be very hard to believe. | …and luck would be very hard to believe. | …and a gap that big from random variation alone would be very hard to believe. |
+| R6 | html:206 (check 2 answer) | …the same rates would put the gap about 4.9 standard errors from zero, and **chance** would be very hard to believe. | …and luck would be very hard to believe. | …and a gap that big happening at random would be very hard to believe. |
 | R7 | html:216 (What this unlocks) | …and ask how much a gap could be **chance**. | …and ask whether a gap could be luck. | …and ask whether a gap could happen at random. |
 | R8 | html:218 (rain answer heading) | Could this be **chance**? | Could this be luck? | Could this happen at random? |
 | R9 | html:218 (rain answer) | If rain made no difference, a gap at least this big, in either direction, would still turn up by **chance** about 12% of the time. | …would still turn up by luck about 12% of the time. | …would still turn up at random about 12% of the time. |

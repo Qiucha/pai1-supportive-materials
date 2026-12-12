@@ -1,0 +1,6773 @@
+{
+ "widths": [
+  390,
+  360,
+  320
+ ],
+ "results": [
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "Set Given to F: even. Watch which faces remain.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    801.9,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 773.2,
+   "top": 773.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "Set Given to F: even. Watch which faces remain.",
+   "target": "given-select",
+   "targetBox": [
+    21.2,
+    395.8,
+    261.6,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 367.2,
+   "top": 367.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Event E Roll a sixRoll a multi",
+     "px": 1664,
+     "pctOfControl": 20
+    }
+   ],
+   "screenshot": "screenshots/tag-390-faces-13-given-select.png"
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "Set Event E to Roll a multiple of three.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    801.9,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 773.2,
+   "top": 773.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "Set Event E to Roll a multiple of three.",
+   "target": "event-select",
+   "targetBox": [
+    21.2,
+    356.7,
+    281.2,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 328,
+   "top": 328,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "setup",
+   "text": "First, set Given to F: even.",
+   "target": "given-select",
+   "targetBox": [
+    21.2,
+    395.8,
+    261.6,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 367.2,
+   "top": 367.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Event E Roll a sixRoll a multi",
+     "px": 1664,
+     "pctOfControl": 20
+    }
+   ],
+   "screenshot": "screenshots/tag-390-faces-23-given-select.png"
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Set Event E to Roll an odd number.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    801.9,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 773.2,
+   "top": 773.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Set Event E to Roll an odd number.",
+   "target": "event-select",
+   "targetBox": [
+    21.2,
+    356.7,
+    281.2,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 328,
+   "top": 328,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "faces",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "A token's probability can also depend on the token before it. Press Ru",
+   "target": "run-one",
+   "targetBox": [
+    21.2,
+    388.8,
+    56.6,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 360.1,
+   "top": 360.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ],
+   "screenshot": "screenshots/tag-390-lantern-14-run-one.png"
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "setup",
+   "text": "First, choose Pick the highest.",
+   "target": "rule-select",
+   "targetBox": [
+    12.4,
+    294.5,
+    333.2,
+    49
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 265.9,
+   "top": 265.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Press Run 20. Watch the counts.",
+   "target": "lantern-g-chips",
+   "targetBox": [
+    22.8,
+    879.1,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 850.4,
+   "top": 850.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Press Run 20. Watch the counts.",
+   "target": "run-twenty",
+   "targetBox": [
+    83.4,
+    388.8,
+    65.1,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 94.4,
+   "left": 94.4,
+   "dx": 0,
+   "wantTop": 360.1,
+   "top": 360.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ],
+   "screenshot": "screenshots/tag-390-lantern-24-run-twenty.png"
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Tick Show continuation probabilities.",
+   "target": "lantern-g-chips",
+   "targetBox": [
+    22.8,
+    879.1,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 850.4,
+   "top": 850.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Tick Show continuation probabilities.",
+   "target": "chances-toggle",
+   "targetBox": [
+    12.4,
+    343.5,
+    333.2,
+    37.1
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 314.8,
+   "top": 314.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Selection rule SamplePick the ",
+     "px": 1549,
+     "pctOfControl": 19
+    }
+   ],
+   "screenshot": "screenshots/tag-390-lantern-34-chances-toggle.png"
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, choose Sample.",
+   "target": "rule-select",
+   "targetBox": [
+    12.4,
+    294.5,
+    333.2,
+    49
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 265.9,
+   "top": 265.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Run 20. Compare warm glow's count with 20 × 37.5% = 7.5.",
+   "target": "run-twenty",
+   "targetBox": [
+    83.4,
+    388.8,
+    65.1,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 94.4,
+   "left": 94.4,
+   "dx": 0,
+   "wantTop": 360.1,
+   "top": 360.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ],
+   "screenshot": "screenshots/tag-390-lantern-44-run-twenty.png"
+  },
+  {
+   "width": 390,
+   "lab": "lantern",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Each roll is even with probability 1/2. Turn on Show model outlines.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    609.2,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 580.6,
+   "top": 580.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Each roll is even with probability 1/2. Turn on Show model outlines.",
+   "target": "show-model",
+   "targetBox": [
+    156.6,
+    319.4,
+    180.2,
+    21.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 167.6,
+   "left": 167.6,
+   "dx": 0,
+   "wantTop": 290.7,
+   "top": 290.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "roll-hundred",
+     "px": 1664,
+     "pctOfControl": 38
+    }
+   ],
+   "screenshot": "screenshots/tag-390-evens-14-show-model.png"
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Each batch rolls a die 10 times and counts the even rolls. Press Roll ",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    609.2,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 580.6,
+   "top": 580.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Each batch rolls a die 10 times and counts the even rolls. Press Roll ",
+   "target": "roll-one",
+   "targetBox": [
+    21.2,
+    280.2,
+    108.1,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 251.5,
+   "top": 251.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Roll 100 batches.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    609.2,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 580.6,
+   "top": 580.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Roll 100 batches.",
+   "target": "roll-hundred",
+   "targetBox": [
+    138.9,
+    280.2,
+    129.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 149.9,
+   "left": 149.9,
+   "dx": 0,
+   "wantTop": 251.5,
+   "top": 251.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, press Reset.",
+   "target": "reset-die",
+   "targetBox": [
+    278.3,
+    280.2,
+    55.5,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 289.3,
+   "left": 280.9,
+   "dx": -8.5,
+   "wantTop": 251.5,
+   "top": 251.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "predict",
+   "text": "Press Roll 100 batches.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    609.2,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 580.6,
+   "top": 580.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Roll 100 batches.",
+   "target": "roll-hundred",
+   "targetBox": [
+    138.9,
+    280.2,
+    129.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 149.9,
+   "left": 149.9,
+   "dx": 0,
+   "wantTop": 251.5,
+   "top": 251.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "evens",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "In Count even rolls, the model stayed fixed and the batches piled up. ",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    852.6,
+    312.4,
+    51.9
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 823.9,
+   "top": 823.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "In Count even rolls, the model stayed fixed and the batches piled up. ",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    270.1,
+    310.8,
+    71.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 241.4,
+   "top": 241.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "Drag the slider until your model's mean is as close as you can get to ",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    848.6,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 819.9,
+   "top": 819.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "Drag the slider until your model's mean is as close as you can get to ",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    270.1,
+    310.8,
+    71.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 241.4,
+   "top": 241.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "setup",
+   "text": "First, drag the slider up to 40% or more.",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    270.1,
+    310.8,
+    71.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 241.4,
+   "top": 241.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Now drag the slider slowly down to 0% and watch the average gap.",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    852.6,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 823.9,
+   "top": 823.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Now drag the slider slowly down to 0% and watch the average gap.",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    270.1,
+    310.8,
+    71.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 241.4,
+   "top": 241.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "fit",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, press Start on the west side.",
+   "target": "start-west",
+   "targetBox": [
+    21.2,
+    283.4,
+    165.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 254.7,
+   "top": 254.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "terrain-canvas",
+     "px": 1477,
+     "pctOfControl": 2
+    }
+   ],
+   "screenshot": "screenshots/tag-390-terrain-14-start-west.png"
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "On the climber's map, click a spot a few units along the arrow. Watch ",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    421.3,
+    335.2,
+    288.9
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 392.7,
+   "top": 392.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ],
+   "screenshot": "screenshots/tag-390-terrain-14-terrain-map.png"
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Keep clicking along the arrow until Steepness in the readout falls bel",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    421.3,
+    335.2,
+    288.9
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 392.7,
+   "top": 392.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, press Start on the east side.",
+   "target": "start-east",
+   "targetBox": [
+    21.2,
+    321.8,
+    163,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 293.1,
+   "top": 293.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "start-west",
+     "px": 1707,
+     "pctOfControl": 31
+    }
+   ],
+   "screenshot": "screenshots/tag-390-terrain-34-start-east.png"
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Now climb the same way you did from the west.",
+   "target": "terrain-g-chips",
+   "targetBox": [
+    22.8,
+    914.5,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 885.9,
+   "top": 885.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Now climb the same way you did from the west.",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    421.3,
+    335.2,
+    288.9
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 392.7,
+   "top": 392.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Show whole terrain on 2D map. Compare where your two climbs stop",
+   "target": "show-whole",
+   "targetBox": [
+    11.4,
+    841,
+    225.7,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 812.3,
+   "top": 812.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "terrain",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "On the terrain we climbed height. Here we climb the log-likelihood. Cl",
+   "target": "phone-g-chips",
+   "targetBox": [
+    22.8,
+    928.6,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 899.9,
+   "top": 899.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "On the terrain we climbed height. Here we climb the log-likelihood. Cl",
+   "target": "candidate-map",
+   "targetBox": [
+    11.4,
+    658.5,
+    335.2,
+    266
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 629.9,
+   "top": 629.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show path preview",
+     "px": 702,
+     "pctOfControl": 22
+    }
+   ],
+   "screenshot": "screenshots/tag-390-phone-14-candidate-map.png"
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Turn on Tower B, then Tower C. Watch the rings on the map and the peak",
+   "target": "tower-b",
+   "targetBox": [
+    97.6,
+    327.6,
+    70.4,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 108.6,
+   "left": 108.6,
+   "dx": 0,
+   "wantTop": 299,
+   "top": 299,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "phone-canvas",
+     "px": 1477,
+     "pctOfControl": 2
+    }
+   ],
+   "screenshot": "screenshots/tag-390-phone-24-tower-b.png"
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Turn on Tower B, then Tower C. Watch the rings on the map and the peak",
+   "target": "tower-c",
+   "targetBox": [
+    21.2,
+    365.2,
+    70.6,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 336.6,
+   "top": 336.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tower-a",
+     "px": 1453,
+     "pctOfControl": 60
+    },
+    {
+     "control": "tower-b",
+     "px": 159,
+     "pctOfControl": 7
+    }
+   ],
+   "screenshot": "screenshots/tag-390-phone-24-tower-c.png"
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, choose start x −12, y 0.",
+   "target": "start-form",
+   "targetBox": [
+    11.4,
+    928.5,
+    335.2,
+    30.3
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 899.9,
+   "top": 899.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, type 5 in the step size α box.",
+   "target": "alpha",
+   "targetBox": [
+    217,
+    541.2,
+    62.4,
+    29.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 228,
+   "left": 228,
+   "dx": 0,
+   "wantTop": 512.5,
+   "top": 512.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Step. Watch Log-likelihood.",
+   "target": "phone-g-chips",
+   "targetBox": [
+    22.8,
+    1187,
+    312.4,
+    82.1
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 1158.3,
+   "top": 1158.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Step. Watch Log-likelihood.",
+   "target": "step",
+   "targetBox": [
+    286.5,
+    539.2,
+    48.6,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 297.5,
+   "left": 280.9,
+   "dx": -16.7,
+   "wantTop": 510.5,
+   "top": 510.5,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [],
+   "screenshot": "screenshots/tag-390-phone-34-step.png"
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, set α to 0.5.",
+   "target": "alpha",
+   "targetBox": [
+    217,
+    541.2,
+    62.4,
+    29.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 228,
+   "left": 228,
+   "dx": 0,
+   "wantTop": 512.5,
+   "top": 512.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Set α to 0.5, then press Run. Watch the trail in the 3D view.",
+   "target": "run",
+   "targetBox": [
+    21.2,
+    577.5,
+    43.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 548.9,
+   "top": 548.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1293,
+     "pctOfControl": 32
+    }
+   ],
+   "screenshot": "screenshots/tag-390-phone-44-run.png"
+  },
+  {
+   "width": 390,
+   "lab": "phone",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "setup",
+   "text": "First, choose the Open sailboat.",
+   "target": "boat-0",
+   "targetBox": [
+    11.4,
+    625.7,
+    164.8,
+    52.8
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 597.1,
+   "top": 597.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribut",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    928.5,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 899.8,
+   "top": 899.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribut",
+   "target": "w2-ctl",
+   "targetBox": [
+    26,
+    474.2,
+    306,
+    45
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 445.6,
+   "top": 445.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w1",
+     "px": 1154,
+     "pctOfControl": 24
+    }
+   ],
+   "screenshot": "screenshots/tag-390-boat-13-w2-ctl.png"
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "setup",
+   "text": "First, press Reset to bring back the start settings and the Sailboat w",
+   "target": "reset",
+   "targetBox": [
+    276.5,
+    527.2,
+    55.5,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 287.5,
+   "left": 280.9,
+   "dx": -6.6,
+   "wantTop": 498.6,
+   "top": 498.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w2",
+     "px": 742,
+     "pctOfControl": 16
+    }
+   ],
+   "screenshot": "screenshots/tag-390-boat-23-reset.png"
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "The neuron predicts the Sailboat with a cabin is not a sailboat. Raise",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    1132.8,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 1104.2,
+   "top": 1104.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "The neuron predicts the Sailboat with a cabin is not a sailboat. Raise",
+   "target": "w1-ctl",
+   "targetBox": [
+    26,
+    421.3,
+    306,
+    45
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 392.6,
+   "top": 392.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Drag the bias b by 1 or more and watch which boats the line passes.",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    986.4,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 957.7,
+   "top": 957.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Drag the bias b by 1 or more and watch which boats the line passes.",
+   "target": "bias-ctl",
+   "targetBox": [
+    26,
+    527.2,
+    237.7,
+    45
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 498.6,
+   "top": 498.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w2",
+     "px": 1154,
+     "pctOfControl": 24
+    }
+   ],
+   "screenshot": "screenshots/tag-390-boat-33-bias-ctl.png"
+  },
+  {
+   "width": 390,
+   "lab": "boat",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Click the edited 3 where h3's map is green. Watch h3's activation and ",
+   "target": "attack-g-chips",
+   "targetBox": [
+    22.8,
+    964.5,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 935.9,
+   "top": 935.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Click the edited 3 where h3's map is green. Watch h3's activation and ",
+   "target": "edited-digit",
+   "targetBox": [
+    11.4,
+    201.9,
+    335.2,
+    335.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 173.3,
+   "top": 173.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Now click where h1's map is pink. h1 votes for 3. Watch its activation",
+   "target": "edited-digit",
+   "targetBox": [
+    11.4,
+    201.9,
+    335.2,
+    335.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 173.3,
+   "top": 173.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, open Three ways to pick pixels.",
+   "target": "tab-2",
+   "targetBox": [
+    129.6,
+    39.5,
+    187.5,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 140.6,
+   "left": 140.6,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Run on all three ways.",
+   "target": "attack-g-chips",
+   "targetBox": [
+    22.8,
+    903.2,
+    312.4,
+    108.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 874.5,
+   "top": 874.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-every",
+   "targetBox": [
+    294,
+    306.8,
+    43.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 305,
+   "left": 280.9,
+   "dx": -24.2,
+   "wantTop": 278.1,
+   "top": 278.1,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Try every pixel",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ],
+   "screenshot": "screenshots/tag-390-attack-34-run-every.png"
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-neuron",
+   "targetBox": [
+    294,
+    399.8,
+    43.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 305,
+   "left": 280.9,
+   "dx": -24.2,
+   "wantTop": 371.1,
+   "top": 371.1,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Wake the strongest 'not a 3' neuron",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ],
+   "screenshot": "screenshots/tag-390-attack-34-run-neuron.png"
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-grad",
+   "targetBox": [
+    294,
+    492.8,
+    43.8,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 305,
+   "left": 280.9,
+   "dx": -24.2,
+   "wantTop": 464.1,
+   "top": 464.1,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Follow the gradient",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ],
+   "screenshot": "screenshots/tag-390-attack-34-run-grad.png"
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Click the Try every pixel row to show its edited 3 beside the start. D",
+   "target": "show-every",
+   "targetBox": [
+    20.2,
+    273.4,
+    73.5,
+    66.8
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 31.2,
+   "left": 31.2,
+   "dx": 0,
+   "wantTop": 244.7,
+   "top": 244.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "finished": true
+  },
+  {
+   "width": 390,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, open Edit by hand.",
+   "target": "tab-1",
+   "targetBox": [
+    11.4,
+    39.5,
+    102.9,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [],
+   "note": "opened Three ways first so step 1 asks for Edit by hand"
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, open Rare by chance?",
+   "target": "tab-crash",
+   "targetBox": [
+    11.4,
+    39.5,
+    165.2,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    734.7,
+    312.4,
+    130.4
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 706.1,
+   "top": 706.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.",
+   "target": "cutoff",
+   "targetBox": [
+    11.4,
+    381.4,
+    335.2,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 352.7,
+   "top": 352.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "setup",
+   "text": "First, open Who gets missed?",
+   "target": "tab-misses",
+   "targetBox": [
+    181.4,
+    39.5,
+    165.2,
+    33.6
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 192.4,
+   "left": 192.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    805.1,
+    312.4,
+    78.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 776.4,
+   "top": 776.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-city-label",
+   "targetBox": [
+    179.9,
+    446.1,
+    97.3,
+    21.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 190.9,
+   "left": 190.9,
+   "dx": 0,
+   "wantTop": 417.4,
+   "top": 417.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-day-label",
+   "targetBox": [
+    16.2,
+    472.6,
+    107,
+    21.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 27.2,
+   "left": 27.2,
+   "dx": 0,
+   "wantTop": 444,
+   "top": 444,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-bdd-label",
+     "px": 290,
+     "pctOfControl": 16
+    }
+   ],
+   "screenshot": "screenshots/tag-390-audit-24-dataset-day-label.png"
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-night-label",
+   "targetBox": [
+    134.4,
+    472.6,
+    116.8,
+    21.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 145.4,
+   "left": 145.4,
+   "dx": 0,
+   "wantTop": 444,
+   "top": 444,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-bdd-label",
+     "px": 503,
+     "pctOfControl": 28
+    },
+    {
+     "control": "dataset-city-label",
+     "px": 809,
+     "pctOfControl": 38
+    }
+   ],
+   "screenshot": "screenshots/tag-390-audit-24-dataset-night-label.png"
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, open Can stickers fool it?",
+   "target": "tab-stop",
+   "targetBox": [
+    11.4,
+    77.9,
+    165.2,
+    53.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 49.3,
+   "top": 49.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tab-crash",
+     "px": 1707,
+     "pctOfControl": 31
+    }
+   ],
+   "screenshot": "screenshots/tag-390-audit-34-tab-stop.png"
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Turn the stickers on. Compare the human reading with the classifier's.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    615,
+    312.4,
+    100.2
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 586.3,
+   "top": 586.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "How the test works",
+     "px": 43,
+     "pctOfControl": 7
+    }
+   ],
+   "screenshot": "screenshots/tag-390-audit-34-audit-g-chips.png"
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Turn the stickers on. Compare the human reading with the classifier's.",
+   "target": "stickers-on-label",
+   "targetBox": [
+    134.8,
+    325.2,
+    36.5,
+    21.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 145.8,
+   "left": 145.8,
+   "dx": 0,
+   "wantTop": 296.6,
+   "top": 296.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, open Does 80% mean 80%?",
+   "target": "tab-calibration",
+   "targetBox": [
+    181.4,
+    77.9,
+    165.2,
+    53.5
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 192.4,
+   "left": 192.4,
+   "dx": 0,
+   "wantTop": 49.3,
+   "top": 49.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tab-misses",
+     "px": 1707,
+     "pctOfControl": 31
+    }
+   ],
+   "screenshot": "screenshots/tag-390-audit-44-tab-calibration.png"
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "predict",
+   "text": "Choose 60%. Compare its point with the dashed line, where probability ",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    726.6,
+    312.4,
+    130.4
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 697.9,
+   "top": 697.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Choose 60%. Compare its point with the dashed line, where probability ",
+   "target": "prob-60-label",
+   "targetBox": [
+    278.5,
+    390.4,
+    47.6,
+    21.7
+   ],
+   "labWidth": 358,
+   "tagWidth": 72.1,
+   "wantLeft": 289.5,
+   "left": 280.9,
+   "dx": -8.6,
+   "wantTop": 361.8,
+   "top": 361.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 390,
+   "lab": "audit",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "Set Given to F: even. Watch which faces remain.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    776.3,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 747.6,
+   "top": 747.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "Set Given to F: even. Watch which faces remain.",
+   "target": "given-select",
+   "targetBox": [
+    21.2,
+    370.2,
+    261.6,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 341.6,
+   "top": 341.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Event E Roll a sixRoll a multi",
+     "px": 1664,
+     "pctOfControl": 20
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "Set Event E to Roll a multiple of three.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    776.3,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 747.6,
+   "top": 747.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "Set Event E to Roll a multiple of three.",
+   "target": "event-select",
+   "targetBox": [
+    21.2,
+    331,
+    281.2,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 302.4,
+   "top": 302.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "setup",
+   "text": "First, set Given to F: even.",
+   "target": "given-select",
+   "targetBox": [
+    21.2,
+    370.2,
+    261.6,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 341.6,
+   "top": 341.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Event E Roll a sixRoll a multi",
+     "px": 1664,
+     "pctOfControl": 20
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Set Event E to Roll an odd number.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    776.3,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 747.6,
+   "top": 747.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Set Event E to Roll an odd number.",
+   "target": "event-select",
+   "targetBox": [
+    21.2,
+    331,
+    281.2,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 302.4,
+   "top": 302.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "faces",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "A token's probability can also depend on the token before it. Press Ru",
+   "target": "run-one",
+   "targetBox": [
+    21.2,
+    368.2,
+    56.6,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 339.5,
+   "top": 339.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "setup",
+   "text": "First, choose Pick the highest.",
+   "target": "rule-select",
+   "targetBox": [
+    12.4,
+    273.9,
+    303.2,
+    49
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 245.3,
+   "top": 245.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Press Run 20. Watch the counts.",
+   "target": "lantern-g-chips",
+   "targetBox": [
+    22.8,
+    858.5,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 829.8,
+   "top": 829.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Press Run 20. Watch the counts.",
+   "target": "run-twenty",
+   "targetBox": [
+    83.4,
+    368.2,
+    65.1,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 94.4,
+   "left": 94.4,
+   "dx": 0,
+   "wantTop": 339.5,
+   "top": 339.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Tick Show continuation probabilities.",
+   "target": "lantern-g-chips",
+   "targetBox": [
+    22.8,
+    858.5,
+    282.4,
+    121.9
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 829.8,
+   "top": 829.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Tick Show continuation probabilities.",
+   "target": "chances-toggle",
+   "targetBox": [
+    12.4,
+    322.9,
+    303.2,
+    37.1
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 294.2,
+   "top": 294.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Selection rule SamplePick the ",
+     "px": 1549,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, choose Sample.",
+   "target": "rule-select",
+   "targetBox": [
+    12.4,
+    273.9,
+    303.2,
+    49
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 245.3,
+   "top": 245.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Run 20. Compare warm glow's count with 20 × 37.5% = 7.5.",
+   "target": "run-twenty",
+   "targetBox": [
+    83.4,
+    368.2,
+    65.1,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 94.4,
+   "left": 94.4,
+   "dx": 0,
+   "wantTop": 339.5,
+   "top": 339.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "lantern",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Each roll is even with probability 1/2. Turn on Show model outlines.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    600.2,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 571.5,
+   "top": 571.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Each roll is even with probability 1/2. Turn on Show model outlines.",
+   "target": "show-model",
+   "targetBox": [
+    126.6,
+    304.4,
+    180.2,
+    21.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 137.6,
+   "left": 137.6,
+   "dx": 0,
+   "wantTop": 275.7,
+   "top": 275.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "roll-hundred",
+     "px": 1214,
+     "pctOfControl": 28
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Each batch rolls a die 10 times and counts the even rolls. Press Roll ",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    620.6,
+    282.4,
+    78.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 591.9,
+   "top": 591.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Each batch rolls a die 10 times and counts the even rolls. Press Roll ",
+   "target": "roll-one",
+   "targetBox": [
+    21.2,
+    259.3,
+    108.1,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 230.6,
+   "top": 230.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Roll 100 batches.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    620.6,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 591.9,
+   "top": 591.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Roll 100 batches.",
+   "target": "roll-hundred",
+   "targetBox": [
+    138.9,
+    259.3,
+    129.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 149.9,
+   "left": 149.9,
+   "dx": 0,
+   "wantTop": 230.6,
+   "top": 230.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, press Reset.",
+   "target": "reset-die",
+   "targetBox": [
+    21.2,
+    298.5,
+    55.5,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 269.8,
+   "top": 269.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "roll-one",
+     "px": 1664,
+     "pctOfControl": 46
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "predict",
+   "text": "Press Roll 100 batches.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    620.6,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 591.9,
+   "top": 591.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Roll 100 batches.",
+   "target": "roll-hundred",
+   "targetBox": [
+    138.9,
+    259.3,
+    129.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 149.9,
+   "left": 149.9,
+   "dx": 0,
+   "wantTop": 230.6,
+   "top": 230.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "evens",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "In Count even rolls, the model stayed fixed and the batches piled up. ",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    892.6,
+    282.4,
+    82.1
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 863.9,
+   "top": 863.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "In Count even rolls, the model stayed fixed and the batches piled up. ",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    274.2,
+    280.8,
+    71.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 245.5,
+   "top": 245.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "Drag the slider until your model's mean is as close as you can get to ",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    892.6,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 863.9,
+   "top": 863.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "Drag the slider until your model's mean is as close as you can get to ",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    274.2,
+    280.8,
+    71.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 245.5,
+   "top": 245.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "setup",
+   "text": "First, drag the slider up to 40% or more.",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    274.2,
+    280.8,
+    71.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 245.5,
+   "top": 245.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Now drag the slider slowly down to 0% and watch the average gap.",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    820,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 791.3,
+   "top": 791.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Now drag the slider slowly down to 0% and watch the average gap.",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    274.2,
+    280.8,
+    71.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 245.5,
+   "top": 245.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "fit",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, press Start on the west side.",
+   "target": "start-west",
+   "targetBox": [
+    21.2,
+    286.4,
+    165.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 257.8,
+   "top": 257.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "terrain-canvas",
+     "px": 1477,
+     "pctOfControl": 2
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "On the climber's map, click a spot a few units along the arrow. Watch ",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    424.4,
+    305.2,
+    288.9
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 395.7,
+   "top": 395.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Keep clicking along the arrow until Steepness in the readout falls bel",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    424.4,
+    305.2,
+    288.9
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 395.7,
+   "top": 395.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, press Start on the east side.",
+   "target": "start-east",
+   "targetBox": [
+    21.2,
+    324.8,
+    163,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 296.2,
+   "top": 296.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "start-west",
+     "px": 1707,
+     "pctOfControl": 31
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Now climb the same way you did from the west.",
+   "target": "terrain-g-chips",
+   "targetBox": [
+    22.8,
+    948,
+    282.4,
+    78.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 919.3,
+   "top": 919.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Now climb the same way you did from the west.",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    424.4,
+    305.2,
+    288.9
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 395.7,
+   "top": 395.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Show whole terrain on 2D map. Compare where your two climbs stop",
+   "target": "show-whole",
+   "targetBox": [
+    11.4,
+    874.4,
+    225.7,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 845.8,
+   "top": 845.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "terrain",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "On the terrain we climbed height. Here we climb the log-likelihood. Cl",
+   "target": "phone-g-chips",
+   "targetBox": [
+    22.8,
+    895.7,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 867,
+   "top": 867,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "On the terrain we climbed height. Here we climb the log-likelihood. Cl",
+   "target": "candidate-map",
+   "targetBox": [
+    11.4,
+    688.9,
+    305.2,
+    266
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 660.3,
+   "top": 660.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show path preview",
+     "px": 702,
+     "pctOfControl": 22
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Turn on Tower B, then Tower C. Watch the rings on the map and the peak",
+   "target": "tower-b",
+   "targetBox": [
+    21.2,
+    344.2,
+    70.4,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 315.5,
+   "top": 315.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tower-a",
+     "px": 1453,
+     "pctOfControl": 60
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Turn on Tower B, then Tower C. Watch the rings on the map and the peak",
+   "target": "tower-c",
+   "targetBox": [
+    21.2,
+    381.8,
+    70.6,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 353.1,
+   "top": 353.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tower-b",
+     "px": 1453,
+     "pctOfControl": 60
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, choose start x −12, y 0.",
+   "target": "start-form",
+   "targetBox": [
+    11.4,
+    958.9,
+    305.2,
+    30.3
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 930.3,
+   "top": 930.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, type 5 in the step size α box.",
+   "target": "alpha",
+   "targetBox": [
+    217,
+    573.6,
+    62.4,
+    29.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 228,
+   "left": 228,
+   "dx": 0,
+   "wantTop": 544.9,
+   "top": 544.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Step. Watch Log-likelihood.",
+   "target": "phone-g-chips",
+   "targetBox": [
+    22.8,
+    1292.3,
+    282.4,
+    78.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 1263.6,
+   "top": 1263.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Step. Watch Log-likelihood.",
+   "target": "step",
+   "targetBox": [
+    21.2,
+    608,
+    48.6,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 579.3,
+   "top": 579.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1437,
+     "pctOfControl": 35
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, set α to 0.5.",
+   "target": "alpha",
+   "targetBox": [
+    217,
+    573.6,
+    62.4,
+    29.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 228,
+   "left": 228,
+   "dx": 0,
+   "wantTop": 544.9,
+   "top": 544.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Set α to 0.5, then press Run. Watch the trail in the 3D view.",
+   "target": "run",
+   "targetBox": [
+    77,
+    608,
+    43.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 88,
+   "left": 88,
+   "dx": 0,
+   "wantTop": 579.3,
+   "top": 579.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1437,
+     "pctOfControl": 35
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "phone",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "setup",
+   "text": "First, choose the Open sailboat.",
+   "target": "boat-0",
+   "targetBox": [
+    11.4,
+    616.5,
+    149.8,
+    52.8
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 587.9,
+   "top": 587.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribut",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    895.9,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 867.3,
+   "top": 867.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribut",
+   "target": "w2-ctl",
+   "targetBox": [
+    26,
+    465.1,
+    276,
+    45
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 436.4,
+   "top": 436.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w1",
+     "px": 1154,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "setup",
+   "text": "First, press Reset to bring back the start settings and the Sailboat w",
+   "target": "reset",
+   "targetBox": [
+    246.5,
+    518,
+    55.5,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 257.5,
+   "left": 250.9,
+   "dx": -6.6,
+   "wantTop": 489.4,
+   "top": 489.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w2",
+     "px": 742,
+     "pctOfControl": 17
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "The neuron predicts the Sailboat with a cabin is not a sailboat. Raise",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    1122,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 1093.4,
+   "top": 1093.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "The neuron predicts the Sailboat with a cabin is not a sailboat. Raise",
+   "target": "w1-ctl",
+   "targetBox": [
+    26,
+    412.1,
+    276,
+    45
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 383.4,
+   "top": 383.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Drag the bias b by 1 or more and watch which boats the line passes.",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    977.5,
+    282.4,
+    78.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 948.9,
+   "top": 948.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Drag the bias b by 1 or more and watch which boats the line passes.",
+   "target": "bias-ctl",
+   "targetBox": [
+    26,
+    518,
+    207.7,
+    45
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 489.4,
+   "top": 489.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w2",
+     "px": 1154,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "boat",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Click the edited 3 where h3's map is green. Watch h3's activation and ",
+   "target": "attack-g-chips",
+   "targetBox": [
+    22.8,
+    964.9,
+    282.4,
+    78.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 936.3,
+   "top": 936.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Click the edited 3 where h3's map is green. Watch h3's activation and ",
+   "target": "edited-digit",
+   "targetBox": [
+    11.4,
+    221.8,
+    305.2,
+    305.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 193.1,
+   "top": 193.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Now click where h1's map is pink. h1 votes for 3. Watch its activation",
+   "target": "edited-digit",
+   "targetBox": [
+    11.4,
+    221.8,
+    305.2,
+    305.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 193.1,
+   "top": 193.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, open Three ways to pick pixels.",
+   "target": "tab-2",
+   "targetBox": [
+    129.4,
+    39.5,
+    187.2,
+    53.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 140.4,
+   "left": 140.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Run on all three ways.",
+   "target": "attack-g-chips",
+   "targetBox": [
+    22.8,
+    907.6,
+    282.4,
+    108.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 878.9,
+   "top": 878.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-every",
+   "targetBox": [
+    264,
+    366.7,
+    43.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 275,
+   "left": 250.9,
+   "dx": -24.2,
+   "wantTop": 338,
+   "top": 338,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Try every pixel",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-neuron",
+   "targetBox": [
+    264,
+    459.7,
+    43.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 275,
+   "left": 250.9,
+   "dx": -24.2,
+   "wantTop": 431,
+   "top": 431,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Wake the strongest 'not a 3' neuron",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-grad",
+   "targetBox": [
+    264,
+    552.7,
+    43.8,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 275,
+   "left": 250.9,
+   "dx": -24.2,
+   "wantTop": 524,
+   "top": 524,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Follow the gradient",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Click the Try every pixel row to show its edited 3 beside the start. D",
+   "target": "show-every",
+   "targetBox": [
+    20.2,
+    333.3,
+    63,
+    66.8
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 31.2,
+   "left": 31.2,
+   "dx": 0,
+   "wantTop": 304.6,
+   "top": 304.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "finished": true
+  },
+  {
+   "width": 360,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, open Edit by hand.",
+   "target": "tab-1",
+   "targetBox": [
+    11.4,
+    39.5,
+    99.2,
+    53.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [],
+   "note": "opened Three ways first so step 1 asks for Edit by hand"
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, open Rare by chance?",
+   "target": "tab-crash",
+   "targetBox": [
+    11.4,
+    39.5,
+    150.2,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    769.3,
+    282.4,
+    130.4
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 740.6,
+   "top": 740.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.",
+   "target": "cutoff",
+   "targetBox": [
+    11.4,
+    361.3,
+    305.2,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 332.7,
+   "top": 332.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "setup",
+   "text": "First, open Who gets missed?",
+   "target": "tab-misses",
+   "targetBox": [
+    166.4,
+    39.5,
+    150.2,
+    33.6
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 177.4,
+   "left": 177.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    566.6,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 537.9,
+   "top": 537.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-city-label",
+   "targetBox": [
+    179.9,
+    439.9,
+    97.3,
+    21.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 190.9,
+   "left": 190.9,
+   "dx": 0,
+   "wantTop": 411.2,
+   "top": 411.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-day-label",
+   "targetBox": [
+    16.2,
+    466.4,
+    107,
+    21.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 27.2,
+   "left": 27.2,
+   "dx": 0,
+   "wantTop": 437.8,
+   "top": 437.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-bdd-label",
+     "px": 290,
+     "pctOfControl": 16
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-night-label",
+   "targetBox": [
+    134.4,
+    466.4,
+    116.8,
+    21.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 145.4,
+   "left": 145.4,
+   "dx": 0,
+   "wantTop": 437.8,
+   "top": 437.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-bdd-label",
+     "px": 503,
+     "pctOfControl": 28
+    },
+    {
+     "control": "dataset-city-label",
+     "px": 809,
+     "pctOfControl": 38
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, open Can stickers fool it?",
+   "target": "tab-stop",
+   "targetBox": [
+    11.4,
+    97.8,
+    150.2,
+    53.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 69.2,
+   "top": 69.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tab-crash",
+     "px": 1707,
+     "pctOfControl": 21
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Turn the stickers on. Compare the human reading with the classifier's.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    693.3,
+    282.4,
+    100.2
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 664.6,
+   "top": 664.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Turn the stickers on. Compare the human reading with the classifier's.",
+   "target": "stickers-on-label",
+   "targetBox": [
+    134.8,
+    310.5,
+    36.5,
+    21.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 145.8,
+   "left": 145.8,
+   "dx": 0,
+   "wantTop": 281.9,
+   "top": 281.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, open Does 80% mean 80%?",
+   "target": "tab-calibration",
+   "targetBox": [
+    166.4,
+    77.9,
+    150.2,
+    53.5
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 177.4,
+   "left": 177.4,
+   "dx": 0,
+   "wantTop": 49.3,
+   "top": 49.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tab-misses",
+     "px": 1707,
+     "pctOfControl": 34
+    }
+   ]
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "predict",
+   "text": "Choose 60%. Compare its point with the dashed line, where probability ",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    732.9,
+    282.4,
+    130.4
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 704.2,
+   "top": 704.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Choose 60%. Compare its point with the dashed line, where probability ",
+   "target": "prob-60-label",
+   "targetBox": [
+    16.2,
+    395.6,
+    47.6,
+    21.7
+   ],
+   "labWidth": 328,
+   "tagWidth": 72.1,
+   "wantLeft": 27.2,
+   "left": 27.2,
+   "dx": 0,
+   "wantTop": 367,
+   "top": 367,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 360,
+   "lab": "audit",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "Set Given to F: even. Watch which faces remain.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    796.8,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 768.1,
+   "top": 768.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "Set Given to F: even. Watch which faces remain.",
+   "target": "given-select",
+   "targetBox": [
+    21.2,
+    363.4,
+    245.6,
+    60.9
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 334.7,
+   "top": 334.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Event E Roll a sixRoll a multi",
+     "px": 1664,
+     "pctOfControl": 13
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "Set Event E to Roll a multiple of three.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    796.8,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 768.1,
+   "top": 768.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "Set Event E to Roll a multiple of three.",
+   "target": "event-select",
+   "targetBox": [
+    21.2,
+    296.9,
+    245.6,
+    60.9
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 268.2,
+   "top": 268.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 2 of 3",
+   "phase": "setup",
+   "text": "First, set Given to F: even.",
+   "target": "given-select",
+   "targetBox": [
+    21.2,
+    363.4,
+    245.6,
+    60.9
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 334.7,
+   "top": 334.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Event E Roll a sixRoll a multi",
+     "px": 1664,
+     "pctOfControl": 13
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Set Event E to Roll an odd number.",
+   "target": "faces-g-chips",
+   "targetBox": [
+    22.8,
+    796.8,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 768.1,
+   "top": 768.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Set Event E to Roll an odd number.",
+   "target": "event-select",
+   "targetBox": [
+    21.2,
+    296.9,
+    245.6,
+    60.9
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 268.2,
+   "top": 268.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "faces",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "A token's probability can also depend on the token before it. Press Ru",
+   "target": "run-one",
+   "targetBox": [
+    21.2,
+    419.3,
+    56.6,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 390.7,
+   "top": 390.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "setup",
+   "text": "First, choose Pick the highest.",
+   "target": "rule-select",
+   "targetBox": [
+    12.4,
+    266.6,
+    263.2,
+    107.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 237.9,
+   "top": 237.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Press Run 20. Watch the counts.",
+   "target": "lantern-g-chips",
+   "targetBox": [
+    22.8,
+    909.6,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 881,
+   "top": 881,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Press Run 20. Watch the counts.",
+   "target": "run-twenty",
+   "targetBox": [
+    83.4,
+    419.3,
+    65.1,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 94.4,
+   "left": 94.4,
+   "dx": 0,
+   "wantTop": 390.7,
+   "top": 390.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Tick Show continuation probabilities.",
+   "target": "lantern-g-chips",
+   "targetBox": [
+    22.8,
+    909.6,
+    242.4,
+    121.9
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 881,
+   "top": 881,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Tick Show continuation probabilities.",
+   "target": "chances-toggle",
+   "targetBox": [
+    12.4,
+    374,
+    263.2,
+    37.1
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 345.4,
+   "top": 345.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "About the rule",
+     "px": 502,
+     "pctOfControl": 77
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, choose Sample.",
+   "target": "rule-select",
+   "targetBox": [
+    12.4,
+    266.6,
+    263.2,
+    107.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 23.4,
+   "left": 23.4,
+   "dx": 0,
+   "wantTop": 237.9,
+   "top": 237.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Run 20. Compare warm glow's count with 20 × 37.5% = 7.5.",
+   "target": "run-twenty",
+   "targetBox": [
+    83.4,
+    419.3,
+    65.1,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 94.4,
+   "left": 94.4,
+   "dx": 0,
+   "wantTop": 390.7,
+   "top": 390.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show continuation probabilitie",
+     "px": 958,
+     "pctOfControl": 19
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "lantern",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Each roll is even with probability 1/2. Turn on Show model outlines.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    599.6,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 571,
+   "top": 571,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Each roll is even with probability 1/2. Turn on Show model outlines.",
+   "target": "show-model",
+   "targetBox": [
+    86.6,
+    309.8,
+    180.2,
+    21.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 97.6,
+   "left": 97.6,
+   "dx": 0,
+   "wantTop": 281.1,
+   "top": 281.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "roll-hundred",
+     "px": 1232,
+     "pctOfControl": 28
+    },
+    {
+     "control": "reset-die",
+     "px": 211,
+     "pctOfControl": 11
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Each batch rolls a die 10 times and counts the even rolls. Press Roll ",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    620,
+    242.4,
+    130.4
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 591.4,
+   "top": 591.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Each batch rolls a die 10 times and counts the even rolls. Press Roll ",
+   "target": "roll-one",
+   "targetBox": [
+    21.2,
+    195.4,
+    108.1,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 166.7,
+   "top": 166.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Roll 100 batches.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    620,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 591.4,
+   "top": 591.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Roll 100 batches.",
+   "target": "roll-hundred",
+   "targetBox": [
+    21.2,
+    234.6,
+    129.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 205.9,
+   "top": 205.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "roll-one",
+     "px": 1664,
+     "pctOfControl": 46
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, press Reset.",
+   "target": "reset-die",
+   "targetBox": [
+    160.6,
+    234.6,
+    55.5,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 171.6,
+   "left": 171.6,
+   "dx": 0,
+   "wantTop": 205.9,
+   "top": 205.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "predict",
+   "text": "Press Roll 100 batches.",
+   "target": "evens-g-chips",
+   "targetBox": [
+    22.8,
+    620,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 591.4,
+   "top": 591.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Roll 100 batches.",
+   "target": "roll-hundred",
+   "targetBox": [
+    21.2,
+    234.6,
+    129.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 205.9,
+   "top": 205.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "roll-one",
+     "px": 1664,
+     "pctOfControl": 46
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "evens",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "In Count even rolls, the model stayed fixed and the batches piled up. ",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    892.5,
+    242.4,
+    78.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 863.8,
+   "top": 863.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "In Count even rolls, the model stayed fixed and the batches piled up. ",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    247.5,
+    240.8,
+    71.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 218.9,
+   "top": 218.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "Drag the slider until your model's mean is as close as you can get to ",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    757.7,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 729,
+   "top": 729,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "Drag the slider until your model's mean is as close as you can get to ",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    247.5,
+    240.8,
+    71.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 218.9,
+   "top": 218.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "setup",
+   "text": "First, drag the slider up to 40% or more.",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    247.5,
+    240.8,
+    71.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 218.9,
+   "top": 218.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Now drag the slider slowly down to 0% and watch the average gap.",
+   "target": "fit-g-chips",
+   "targetBox": [
+    22.8,
+    901.8,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 873.2,
+   "top": 873.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Now drag the slider slowly down to 0% and watch the average gap.",
+   "target": "rate-ctl",
+   "targetBox": [
+    23.6,
+    247.5,
+    240.8,
+    71.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 34.6,
+   "left": 34.6,
+   "dx": 0,
+   "wantTop": 218.9,
+   "top": 218.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "fit",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, press Start on the west side.",
+   "target": "start-west",
+   "targetBox": [
+    21.2,
+    258.4,
+    165.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 229.7,
+   "top": 229.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "terrain-canvas",
+     "px": 1477,
+     "pctOfControl": 3
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "On the climber's map, click a spot a few units along the arrow. Watch ",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    434.7,
+    265.2,
+    308.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 406,
+   "top": 406,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Keep clicking along the arrow until Steepness in the readout falls bel",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    434.7,
+    265.2,
+    308.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 406,
+   "top": 406,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, press Start on the east side.",
+   "target": "start-east",
+   "targetBox": [
+    21.2,
+    296.8,
+    163,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 268.1,
+   "top": 268.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "start-west",
+     "px": 1707,
+     "pctOfControl": 31
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Now climb the same way you did from the west.",
+   "target": "terrain-g-chips",
+   "targetBox": [
+    22.8,
+    1020.4,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 991.7,
+   "top": 991.7,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Now climb the same way you did from the west.",
+   "target": "terrain-map",
+   "targetBox": [
+    11.4,
+    434.7,
+    265.2,
+    308.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 406,
+   "top": 406,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "3D",
+     "px": 417,
+     "pctOfControl": 34
+    },
+    {
+     "control": "Top",
+     "px": 369,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Press Show whole terrain on 2D map. Compare where your two climbs stop",
+   "target": "show-whole",
+   "targetBox": [
+    11.4,
+    966,
+    225.7,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 937.3,
+   "top": 937.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "terrain",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "On the terrain we climbed height. Here we climb the log-likelihood. Cl",
+   "target": "phone-g-chips",
+   "targetBox": [
+    22.8,
+    896.3,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 867.6,
+   "top": 867.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "On the terrain we climbed height. Here we climb the log-likelihood. Cl",
+   "target": "candidate-map",
+   "targetBox": [
+    11.4,
+    711.3,
+    265.2,
+    266
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 682.6,
+   "top": 682.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Show path preview",
+     "px": 702,
+     "pctOfControl": 22
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Turn on Tower B, then Tower C. Watch the rings on the map and the peak",
+   "target": "tower-b",
+   "targetBox": [
+    21.2,
+    316.1,
+    70.4,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 287.5,
+   "top": 287.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tower-a",
+     "px": 1453,
+     "pctOfControl": 60
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Turn on Tower B, then Tower C. Watch the rings on the map and the peak",
+   "target": "tower-c",
+   "targetBox": [
+    21.2,
+    353.7,
+    70.6,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 325,
+   "top": 325,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tower-b",
+     "px": 1453,
+     "pctOfControl": 60
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, choose start x −12, y 0.",
+   "target": "start-form",
+   "targetBox": [
+    11.4,
+    981.3,
+    265.2,
+    64.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 952.6,
+   "top": 952.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, type 5 in the step size α box.",
+   "target": "alpha",
+   "targetBox": [
+    21.2,
+    593.9,
+    62.4,
+    29.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 565.3,
+   "top": 565.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1568,
+     "pctOfControl": 38
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Step. Watch Log-likelihood.",
+   "target": "phone-g-chips",
+   "targetBox": [
+    22.8,
+    1365.6,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 1336.9,
+   "top": 1336.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Step. Watch Log-likelihood.",
+   "target": "step",
+   "targetBox": [
+    90.8,
+    591.9,
+    48.6,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 101.8,
+   "left": 101.8,
+   "dx": 0,
+   "wantTop": 563.3,
+   "top": 563.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1553,
+     "pctOfControl": 38
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, set α to 0.5.",
+   "target": "alpha",
+   "targetBox": [
+    21.2,
+    593.9,
+    62.4,
+    29.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 32.2,
+   "left": 32.2,
+   "dx": 0,
+   "wantTop": 565.3,
+   "top": 565.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1568,
+     "pctOfControl": 38
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Set α to 0.5, then press Run. Watch the trail in the 3D view.",
+   "target": "run",
+   "targetBox": [
+    146.6,
+    591.9,
+    43.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 157.6,
+   "left": 157.6,
+   "dx": 0,
+   "wantTop": 563.3,
+   "top": 563.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step size α",
+     "px": 1124,
+     "pctOfControl": 27
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "phone",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "setup",
+   "text": "First, choose the Open sailboat.",
+   "target": "boat-0",
+   "targetBox": [
+    11.4,
+    640.4,
+    131.3,
+    52.8
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 611.8,
+   "top": 611.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "predict",
+   "text": "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribut",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    896.1,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 867.4,
+   "top": 867.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 1 of 3",
+   "phase": "action",
+   "text": "Drag the cabin weight w₂ and watch the Open sailboat's cabin contribut",
+   "target": "w2-ctl",
+   "targetBox": [
+    26,
+    426,
+    236,
+    45
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 397.3,
+   "top": 397.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w1",
+     "px": 1154,
+     "pctOfControl": 32
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "setup",
+   "text": "First, press Reset to bring back the start settings and the Sailboat w",
+   "target": "reset",
+   "targetBox": [
+    116.2,
+    532,
+    55.5,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 127.2,
+   "left": 127.2,
+   "dx": 0,
+   "wantTop": 503.3,
+   "top": 503.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "bias",
+     "px": 1154,
+     "pctOfControl": 32
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "predict",
+   "text": "The neuron predicts the Sailboat with a cabin is not a sailboat. Raise",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    1086.3,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 1057.6,
+   "top": 1057.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 2 of 3",
+   "phase": "action",
+   "text": "The neuron predicts the Sailboat with a cabin is not a sailboat. Raise",
+   "target": "w1-ctl",
+   "targetBox": [
+    26,
+    373,
+    236,
+    45
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 344.3,
+   "top": 344.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 3 of 3",
+   "phase": "predict",
+   "text": "Drag the bias b by 1 or more and watch which boats the line passes.",
+   "target": "boat-g-chips",
+   "targetBox": [
+    22.8,
+    905,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 876.3,
+   "top": 876.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "step": "Step 3 of 3",
+   "phase": "action",
+   "text": "Drag the bias b by 1 or more and watch which boats the line passes.",
+   "target": "bias-ctl",
+   "targetBox": [
+    26,
+    479,
+    236,
+    45
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 37,
+   "left": 37,
+   "dx": 0,
+   "wantTop": 450.3,
+   "top": 450.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "w2",
+     "px": 1154,
+     "pctOfControl": 32
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "boat",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Click the edited 3 where h3's map is green. Watch h3's activation and ",
+   "target": "attack-g-chips",
+   "targetBox": [
+    22.8,
+    895.9,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 867.2,
+   "top": 867.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Click the edited 3 where h3's map is green. Watch h3's activation and ",
+   "target": "edited-digit",
+   "targetBox": [
+    11.4,
+    260.2,
+    265.2,
+    265.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 231.5,
+   "top": 231.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "h4's map",
+     "px": 500,
+     "pctOfControl": 42
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Now click where h1's map is pink. h1 votes for 3. Watch its activation",
+   "target": "edited-digit",
+   "targetBox": [
+    11.4,
+    260.2,
+    265.2,
+    265.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 231.5,
+   "top": 231.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "h4's map",
+     "px": 500,
+     "pctOfControl": 42
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, open Three ways to pick pixels.",
+   "target": "tab-2",
+   "targetBox": [
+    115,
+    39.5,
+    161.6,
+    53.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 126,
+   "left": 126,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Press Run on all three ways.",
+   "target": "attack-g-chips",
+   "targetBox": [
+    22.8,
+    926.2,
+    242.4,
+    108.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 897.5,
+   "top": 897.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-every",
+   "targetBox": [
+    224.6,
+    387.9,
+    43.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 235.6,
+   "left": 210.9,
+   "dx": -24.7,
+   "wantTop": 359.3,
+   "top": 359.3,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Try every pixel",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-neuron",
+   "targetBox": [
+    224.6,
+    480.9,
+    43.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 235.6,
+   "left": 210.9,
+   "dx": -24.7,
+   "wantTop": 452.3,
+   "top": 452.3,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Wake the strongest 'not a 3' neuron",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Press Run on all three ways.",
+   "target": "run-grad",
+   "targetBox": [
+    224.6,
+    573.9,
+    43.8,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 235.6,
+   "left": 210.9,
+   "dx": -24.7,
+   "wantTop": 545.3,
+   "top": 545.3,
+   "dy": 0,
+   "startsOver": false,
+   "above": true,
+   "covers": [
+    {
+     "control": "Step: Follow the gradient",
+     "px": 1150,
+     "pctOfControl": 70
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Click the Try every pixel row to show its edited 3 beside the start. D",
+   "target": "show-every",
+   "targetBox": [
+    20.2,
+    354.5,
+    52,
+    66.8
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 31.2,
+   "left": 31.2,
+   "dx": 0,
+   "wantTop": 325.8,
+   "top": 325.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "finished": true
+  },
+  {
+   "width": 320,
+   "lab": "attack",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, open Edit by hand.",
+   "target": "tab-1",
+   "targetBox": [
+    11.4,
+    39.5,
+    86.9,
+    53.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [],
+   "note": "opened Three ways first so step 1 asks for Edit by hand"
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "setup",
+   "text": "First, open Rare by chance?",
+   "target": "tab-crash",
+   "targetBox": [
+    11.4,
+    39.5,
+    130.2,
+    53.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "predict",
+   "text": "Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    800.3,
+    242.4,
+    130.4
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 771.6,
+   "top": 771.6,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 1 of 4",
+   "phase": "action",
+   "text": "Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.",
+   "target": "cutoff",
+   "targetBox": [
+    11.4,
+    354.5,
+    265.2,
+    33.6
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 325.8,
+   "top": 325.8,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "setup",
+   "text": "First, open Who gets missed?",
+   "target": "tab-misses",
+   "targetBox": [
+    146.4,
+    39.5,
+    130.2,
+    53.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 157.4,
+   "left": 157.4,
+   "dx": 0,
+   "wantTop": 10.9,
+   "top": 10.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "predict",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    576.5,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 547.9,
+   "top": 547.9,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-city-label",
+   "targetBox": [
+    16.2,
+    431.6,
+    97.3,
+    21.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 27.2,
+   "left": 27.2,
+   "dx": 0,
+   "wantTop": 403,
+   "top": 403,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-bdd-label",
+     "px": 290,
+     "pctOfControl": 16
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-day-label",
+   "targetBox": [
+    124.7,
+    431.6,
+    107,
+    21.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 135.7,
+   "left": 135.7,
+   "dx": 0,
+   "wantTop": 403,
+   "top": 403,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-bdd-label",
+     "px": 711,
+     "pctOfControl": 39
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 2 of 4",
+   "phase": "action",
+   "text": "Click through all four datasets. Watch the adult and child bars.",
+   "target": "dataset-night-label",
+   "targetBox": [
+    16.2,
+    458.2,
+    116.8,
+    21.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 27.2,
+   "left": 27.2,
+   "dx": 0,
+   "wantTop": 429.5,
+   "top": 429.5,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "dataset-city-label",
+     "px": 1553,
+     "pctOfControl": 73
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "setup",
+   "text": "First, open Can stickers fool it?",
+   "target": "tab-stop",
+   "targetBox": [
+    11.4,
+    97.8,
+    130.2,
+    53.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 22.4,
+   "left": 22.4,
+   "dx": 0,
+   "wantTop": 69.2,
+   "top": 69.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tab-crash",
+     "px": 1707,
+     "pctOfControl": 25
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "predict",
+   "text": "Turn the stickers on. Compare the human reading with the classifier's.",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    750,
+    242.4,
+    100.2
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 721.3,
+   "top": 721.3,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 3 of 4",
+   "phase": "action",
+   "text": "Turn the stickers on. Compare the human reading with the classifier's.",
+   "target": "stickers-on-label",
+   "targetBox": [
+    134.8,
+    310.8,
+    36.5,
+    21.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 145.8,
+   "left": 145.8,
+   "dx": 0,
+   "wantTop": 282.1,
+   "top": 282.1,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "setup",
+   "text": "First, open Does 80% mean 80%?",
+   "target": "tab-calibration",
+   "targetBox": [
+    146.4,
+    97.8,
+    130.2,
+    53.5
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 157.4,
+   "left": 157.4,
+   "dx": 0,
+   "wantTop": 69.2,
+   "top": 69.2,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": [
+    {
+     "control": "tab-misses",
+     "px": 1707,
+     "pctOfControl": 25
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "predict",
+   "text": "Choose 60%. Compare its point with the dashed line, where probability ",
+   "target": "audit-g-chips",
+   "targetBox": [
+    22.8,
+    780,
+    242.4,
+    130.4
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 33.8,
+   "left": 33.8,
+   "dx": 0,
+   "wantTop": 751.4,
+   "top": 751.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "step": "Step 4 of 4",
+   "phase": "action",
+   "text": "Choose 60%. Compare its point with the dashed line, where probability ",
+   "target": "prob-60-label",
+   "targetBox": [
+    16.2,
+    387,
+    47.6,
+    21.7
+   ],
+   "labWidth": 288,
+   "tagWidth": 72.1,
+   "wantLeft": 27.2,
+   "left": 27.2,
+   "dx": 0,
+   "wantTop": 358.4,
+   "top": 358.4,
+   "dy": 0,
+   "startsOver": true,
+   "above": true,
+   "covers": []
+  },
+  {
+   "width": 320,
+   "lab": "audit",
+   "finished": true
+  }
+ ],
+ "errors": []
+}

@@ -109,6 +109,7 @@
       if (!el) { tag.hidden = true; return; }
       el.classList.add('act');
       tag.hidden = false;
+      if (window.PAI_TAG_PROTO && window.PAI_TAG_PROTO.place(lab, tag, el)) return; // PROTOTYPE #117, throw away
       var L = lab.getBoundingClientRect(), A = el.getBoundingClientRect(), T = tag.getBoundingClientRect();
       var left = Math.max(6, Math.min(A.left - L.left + 10, L.width - T.width - 6));
       tag.style.left = left + 'px';

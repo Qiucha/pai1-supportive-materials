@@ -69,14 +69,14 @@ const url = file => pathToFileURL(path.join(root, file)).href;
     const b = page.locator(`.check [data-chip="${name}"]`, { hasText: chip });
     await b.click();
     assert.equal(await b.getAttribute('aria-pressed'), 'true');
-    assert.match(await text(`[data-note="${name}"]`), new RegExp(`You chose: ${chip}\\.`));
+    assert.equal(await text(`[data-note="${name}"]`), `You chose: ${chip}. Open the reveal to compare.`);
   }
   for (const id of ['#check-one', '#check-two', '#check-three']) {
     await page.locator(id + ' > summary').focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.locator(id).evaluate(d => d.open), true);
   }
-  await page.waitForTimeout(50); // the details toggle event is async
+  await page.waitForFunction(() => [...document.querySelectorAll('.check .chip-note')].every(n => !n.textContent.includes('Open the reveal'))); // the details toggle event is async
   for (const [name, chip] of [['c1', 'Almost all'], ['c2', 'Maybe'], ['c3', 'Underconfident']]) {
     assert.equal(await text(`[data-note="${name}"]`), `You chose: ${chip}.`);
   }

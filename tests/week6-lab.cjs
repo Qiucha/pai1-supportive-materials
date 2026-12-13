@@ -85,7 +85,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   // Start state: the crash tab, k = 57, BDD100K, stickers off, no probability chosen.
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true);
   assert.equal(await text('#audit-title'), 'Is it ready for the road?');
-  assert.deepEqual(await lab.locator('[role=tab]').allInnerTexts(), ['Rare by chance?', 'Who gets missed?', 'Can stickers fool it?', 'Does 80% mean 80%?']);
+  assert.deepEqual(await lab.locator('[role=tab]').allInnerTexts(), ['Is 3 low?', 'Who gets missed?', 'Can stickers fool it?', 'Does 80% mean 80%?']);
   assert.deepEqual(await state(page), START);
   assert.equal(await lab.locator('.piece').count(), 17); // the spec's 16 piece ids plus the guide's chips
   for (const id of ['case-tabs', 'claim-card', 'cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'dataset-picker', 'scene', 'miss-chart', 'miss-result', 'stickers', 'sign-figure', 'attack-result', 'prob-picker', 'cal-chart', 'cal-result'])
@@ -94,7 +94,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   assert.equal((await lab.locator('label[for=cutoff-k]').textContent()).replace(/\s+/g, ' ').trim(), 'Crashes up to k =');
   assert.deepEqual(await claimRows(), ['a Waymo car in a serious-injury-or-worse crash', '271.3 M rider-only miles', 'the 57.876 crashes expected at the human rate']);
   // P(X ≤ k) under Poi(57.876), from the spec's facts.
-  assert.equal(await text('#tail-result'), 'At the human rate, the chance of 57 or fewer crashes is P(X ≤ 57) ≈ 0.4890. The expected count stays at 57.876.');
+  assert.equal(await text('#tail-result'), 'At the human rate, the probability of 57 or fewer crashes is P(X ≤ 57) ≈ 0.4890. The expected count stays at 57.876.');
   const tail = await page.evaluate(() => [40, 20, 3].map(k => window.Week6.logTail(k) / Math.LN10));
   assert.ok(Math.abs(Math.pow(10, tail[0]) - 0.0084) < 0.0001);
   assert.ok(Math.abs(Math.pow(10, tail[1] + 9) - 8.1) < 0.1);
@@ -107,14 +107,14 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   // The chips appear only once the tab opens; let them settle a frame, or Playwright's click retry scrolls the page.
   const choose = async name => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await lab.locator(`[data-chip="${name}"]`).click(); };
   // Step 1: open the tab, even though it is already showing; then predict, then drag k to 3.
-  assert.equal(await text('.g-text'), 'First, open Rare by chance?');
+  assert.equal(await text('.g-text'), 'First, open Is 3 low?');
   assert.equal(await chipsHidden(), true); // no guessing before the tab is open
   assert.equal(await act('tab-crash'), true); // the tag and ring sit on the tab to click
   assert.equal(await spot('case-tabs'), true);
   assert.ok(await lab.evaluate(l => { const t = l.querySelector('.g-tag').getBoundingClientRect(), b = l.querySelector('#tab-crash').getBoundingClientRect(); return t.left >= b.left && t.left < b.right && t.bottom <= b.top + 1; }));
   await fit(page, lab); await stripFits(); await snapshot('w6-step1');
   await lab.locator('#tab-crash').click();
-  assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, what is the chance of 3 or fewer crashes\?/);
+  assert.match(await text('.g-chips'), /^Choose one:\s*At the human rate, what is the probability of 3 or fewer crashes\?/);
   assert.equal(await chipsAct(), true);
   await fit(page, lab); await stripFits();
   await choose('Far smaller');
@@ -123,13 +123,13 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   for (const id of ['cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'claim-card']) assert.equal(await spot(id), true);
   await lab.locator('#cutoff-k').fill('40');
   assert.match(await text('.g-text'), /^Drag k/); // not done until k = 3
-  assert.equal(await text('#tail-result'), 'At the human rate, the chance of 40 or fewer crashes is P(X ≤ 40) ≈ 0.0084. The expected count stays at 57.876.');
+  assert.equal(await text('#tail-result'), 'At the human rate, the probability of 40 or fewer crashes is P(X ≤ 40) ≈ 0.0084. The expected count stays at 57.876.');
   await lab.locator('#cutoff-k').fill('3');
-  assert.equal(await text('#tail-result'), 'At the human rate, the chance of 3 or fewer crashes is P(X ≤ 3) ≈ 2.49 × 10-21. The expected count stays at 57.876.');
-  assert.equal(await text('.g-text'), "You said Far smaller ✓. At the human rate, the chance of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe.");
+  assert.equal(await text('#tail-result'), 'At the human rate, the probability of 3 or fewer crashes is P(X ≤ 3) ≈ 2.49 × 10-21. The expected count stays at 57.876.');
+  assert.equal(await text('.g-text'), "You said Far smaller ✓. At the human rate, the probability of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe.");
   await fit(page, lab); await stripFits(); await snapshot('w6-step1-done');
   await page.waitForTimeout(500);
-  assert.match(await lab.locator('#say').textContent(), /^At the human rate, the chance of 3 or fewer crashes is P\(X ≤ 3\) ≈ 2\.49 × 10 to the power -21\./); // announced once the slider settles
+  assert.match(await lab.locator('#say').textContent(), /^At the human rate, the probability of 3 or fewer crashes is P\(X ≤ 3\) ≈ 2\.49 × 10 to the power -21\./); // announced once the slider settles
 
   // Step 2: open the tab (setup) first, then predict, then show all four datasets.
   await next();
@@ -326,7 +326,7 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   await lab.locator('#tab-misses').click();
   assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true);
   assert.equal((await state(page)).case, 'misses');
-  assert.equal(await text('.g-text'), 'First, open Rare by chance?');
+  assert.equal(await text('.g-text'), 'First, open Is 3 low?');
   await ctx.close();
 
   // ---------- Motion: the "▼ here" tag bobs only when reduced motion is off ----------

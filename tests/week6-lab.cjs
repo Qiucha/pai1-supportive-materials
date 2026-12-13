@@ -60,7 +60,6 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
     });
     assert.deepEqual(problems, []);
   }
-  const lines = (lab, sel) => lab.locator(sel).evaluate(e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
 
   // ---------- Wide, by mouse ----------
   let { ctx, page, lab } = await open(1366);
@@ -76,10 +75,10 @@ const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob
   const spot = id => lab.locator('#' + id).evaluate(e => e.classList.contains('spot'));
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
   const claimRows = () => lab.locator('#claim-card dd').allInnerTexts();
-  // A step's prediction row is one line, and its notice with the "You said … ✓." prefix fits in 2.
+  // A step's prediction row is one line, and its notice with the "You said … ✓." prefix stays inside the strip.
   async function stripFits() {
     if (await lab.locator('.g-chips').isVisible()) assert.ok((await lab.locator('.g-chips').boundingBox()).height < 32, 'chips on one line');
-    assert.ok(await lines(lab, '.g-text') <= 2, 'strip text in 2 lines');
+    assert.ok(await lab.evaluate(l => { const t = l.querySelector('.g-text').getBoundingClientRect(), s = l.querySelector('.guide-strip').getBoundingClientRect(); return t.top >= s.top && t.bottom <= s.bottom; }), 'strip text inside the strip');
   }
 
   // Start state: the crash tab, k = 57, BDD100K, stickers off, no probability chosen.

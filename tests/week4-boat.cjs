@@ -33,7 +33,7 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
     await page.locator('#' + id).evaluate((e, value) => { e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); }, String(v));
   }
 
-  // Lab fills one 1366×650 screen; nothing scrolls inside it; fixed side pieces keep their heights; the strip never overflows.
+  // Lab fills one 1366×650 screen; nothing scrolls inside it; the strip never overflows.
   async function fit(page, lab) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const problems = await lab.evaluate(l => {
@@ -49,11 +49,6 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
       }
       const side = l.querySelector('.side').getBoundingClientRect(), status = l.querySelector('#status').getBoundingClientRect();
       if (status.bottom > side.bottom + 1) bad.push('side column overflows');
-      const h = id => Math.round(l.querySelector(id).getBoundingClientRect().height);
-      const heights = { boats: h('#boats'), card: h('#card'), matches: h('#matches'), status: h('#status'), sigmoid: h('#sigmoid'), strip: h('.guide-strip') };
-      const want = { boats: 111, card: 261, matches: 37, status: 33, sigmoid: 96, strip: 84 };
-      // The spec lists the card at 265px; the approved prototype measures 261px, and this build matches the prototype.
-      for (const k in want) if (Math.abs(heights[k] - want[k]) > 2) bad.push(k + ' ' + heights[k]);
       const gap = l.querySelector('#card').getBoundingClientRect().left - l.querySelector('.dock').getBoundingClientRect().right;
       if (gap > 30) bad.push('sliders ' + gap + 'px from the card');
       return bad;

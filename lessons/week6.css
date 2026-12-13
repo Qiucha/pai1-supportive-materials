@@ -88,7 +88,7 @@ textarea { display: block; width: 100%; margin-block: .5rem; padding: .6rem; bac
 #claim-card dd { margin: 0; line-height: 1.35; }
 #audit .side .readout { margin: 0; padding: .5rem .65rem; line-height: 1.4; }
 @media (min-width: 64rem) {
-  #claim-card dl { grid-template-rows: repeat(3, 2.7em); align-items: start; }
+  #claim-card dl { grid-template-rows: repeat(3, minmax(2.7em, auto)); align-items: start; }
   #audit .side .readout { block-size: 6.2rem; overflow: hidden; }
 }
 #audit .side-case { display: flex; flex-direction: column; gap: .5rem; }

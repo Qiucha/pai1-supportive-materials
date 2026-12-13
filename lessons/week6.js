@@ -14,7 +14,7 @@
   const START = { case: 'crash', cutoff: 57, dataset: 'bdd', stickers: 'off', prob: null };
   const S = Object.assign({ seen: new Set(), opened: null }, START);
 
-  // ---------- Rare by chance? ----------
+  // ---------- Is 3 low? ----------
   const lambda = 57.876;
   const logMass = [-lambda];
   for (let j = 1; j <= 220; j++) logMass[j] = logMass[j - 1] + Math.log(lambda) - Math.log(j);
@@ -41,7 +41,7 @@
   }
   function crashReadout() {
     const k = S.cutoff, lv = logTail(k);
-    return 'At the human rate, the chance of ' + (k === 0 ? 'zero crashes' : k + ' or fewer crashes') +
+    return 'At the human rate, the probability of ' + (k === 0 ? 'zero crashes' : k + ' or fewer crashes') +
       ' is P(X &le; ' + k + ') &approx; ' + formatTail(k, lv) + '. The expected count stays at 57.876.';
   }
   function renderCrash() {
@@ -51,7 +51,7 @@
     $('tail-result').innerHTML = crashReadout();
     // Counts 0-100 on a linear scale.
     const x0 = 56, bw = 5.76, yBase = 300, yScale = 4200; // 6% reaches y = 48
-    let s = text(x0, 22, 'Chance of each crash count at the human rate') + '<path class="axis" d="M' + x0 + ' 36 V' + yBase + ' H636"/>';
+    let s = text(x0, 22, 'Probability of each crash count at the human rate') + '<path class="axis" d="M' + x0 + ' 36 V' + yBase + ' H636"/>';
     [0, 0.02, 0.04, 0.06].forEach(p => {
       const y = yBase - p * yScale;
       s += '<path class="grid" d="M' + x0 + ' ' + y + ' H636"/>' + text(x0 - 6, y + 5, (p * 100) + '%', 'end');
@@ -213,12 +213,12 @@
   const SCRIPT = {
     steps: [
       { enter: () => { S.opened = null; },
-        setup: () => S.opened === 'crash', setupTarget: 'tab-crash', setupText: 'First, open Rare by chance?',
-        predict: { q: 'At the human rate, what is the chance of 3 or fewer crashes?', choices: ['About 0.05', 'About 0.000001', 'Far smaller'], answer: 'Far smaller' },
+        setup: () => S.opened === 'crash', setupTarget: 'tab-crash', setupText: 'First, open Is 3 low?',
+        predict: { q: 'At the human rate, what is the probability of 3 or fewer crashes?', choices: ['About 0.05', 'About 0.000001', 'Far smaller'], answer: 'Far smaller' },
         text: 'Drag k down to the observed 3. Watch P(X ≤ k) and the log scale.',
         target: 'cutoff', highlight: ['cutoff', 'crash-chart', 'tail-chart', 'tail-result', 'claim-card'],
         done: e => e.type === 'cutoff' && S.cutoff === 3,
-        notice: "At the human rate, the chance of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe." },
+        notice: "At the human rate, the probability of 3 or fewer is about 2.5 × 10⁻²¹. So Waymo's rate is very likely lower. That isn't the same as safe." },
       { enter: () => { S.opened = null; S.seen = new Set([S.dataset]); },
         setup: () => S.opened === 'misses', setupTarget: 'tab-misses', setupText: 'First, open Who gets missed?',
         predict: { q: 'Which group does YOLOX miss more often?', choices: ['Adults', 'Children'], answer: 'Children' },
@@ -324,7 +324,7 @@
     if (!threshold) { $('rain-result').textContent = 'Choose a threshold to compare it with the gap.'; return; }
     $('rain-result').textContent = 'Your threshold is ' + threshold + ' points, and the gap is 5. ' + (5 >= threshold
       ? "So you'd look closer, and that's right: the gap is big enough to look closer, and too small, on 100 people each, to be sure."
-      : "So you wouldn't look closer yet. The gap could be chance, but it could also be real: 100 people each is too few to tell.");
+      : "So you wouldn't look closer yet. The gap could have happened at random, but it could also be real: 100 people each is too few to tell.");
   }
   $('rain-threshold').addEventListener('change', renderRain);
   $('rain-reveal').addEventListener('click', () => { $('rain-answer').hidden = false; renderRain(); });

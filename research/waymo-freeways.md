@@ -1,6 +1,6 @@
 # Waymo freeway rides and the Safety Impact hub's human baseline
 
-Research for issue https://github.com/Qiucha/pai1-supportive-materials/issues/121. Researched 2026-12-12. All URLs were accessed on 2026-12-12.
+Research for issue https://github.com/Qiucha/pai1-supportive-materials/issues/121. First researched 2026-12-12. **Corrected 2026-12-13:** the first version said Waymo currently gives public freeway rides. It doesn't. Freeway rides have been paused in every market since mid-November 2026 (section 1). URLs added in the correction were accessed on 2026-12-13; all others on 2026-12-12.
 
 ## The sentence under review
 
@@ -10,29 +10,61 @@ From `lessons/week6.html` on `self-guided`, the "Designing a fair safety test" d
 
 ## Short answer
 
-- **Freeway rides are public, but access is gradual.** Waymo opened freeway rides to some public riders in the SF Bay Area, Phoenix and Los Angeles on 2025-11-12. It added Miami on 2026-04-15 and Austin (through Uber) around 2026-09-23. The Austin date comes from news reports only. Dallas is in freeway testing (2026-08-04). I found no freeway-ride announcement for Atlanta.
+- **Freeway rides are paused everywhere as of 2026-12-13.** Waymo's Help Center says: "Freeway routes are currently paused." California's DMV barred Waymo from operating or testing driverless cars on California freeways. The order was issued 2026-11-11 and made public 2026-11-17. Waymo then paused driverless freeway rides in all its markets: the SF Bay Area, Los Angeles, Phoenix, Miami and Austin. Neither Waymo nor the DMV has given a date for resuming. The DMV says the restriction stays "until Waymo demonstrates it has taken effective corrective actions." The DMV order itself is known only through news reports; I found no DMV press release.
+- **History of public freeway rides:**
+  - 2025-11-12: launched for some public riders in the SF Bay Area, Phoenix and LA (Waymo blog).
+  - 2026-04-15: Miami added (Waymo blog).
+  - About 2026-05-19 to 2026-07-29: paused in SF, LA, Phoenix and Miami over trouble in construction zones (news). Return began in Phoenix on 2026-07-29, with LA and the Bay Area following.
+  - About 2026-09-23: Austin added through Uber (news only).
+  - About 2026-11-17: paused again, in every market.
+  - Access was always gradual, never open to all riders. Dallas reached freeway testing only (2026-08-04). I found no freeway-ride announcement for Atlanta.
 - **The hub's crash rates do not include freeway crashes.** The hub compares "surface streets" only. In the June 2026 CSVs, the crash counts used in the comparison equal the surface-street-only counts. Waymo's 9 freeway crashes are listed but left out.
+- **The pauses change nothing in the hub comparison or the lesson's number.** The comparison was already surface-streets-only, with data through June 2026. The November incidents fall after that window, and no hub release covering them was found. The 2.5 × 10^−21 figure is unchanged.
 - **The human benchmark is adjusted for road type and location, not weather.** Road type is a filter: freeways and non-passenger vehicles are excluded. Location works in two steps: crash data from Waymo's own counties only, then reweighting by where in those counties Waymo drives. There is **no weather adjustment**. Snow is missing from both datasets because Waymo's cities don't get appreciable snow. Time of day is explicitly not adjusted either.
 - **Still accurate:** "highways" is excluded from the human rate; the hub does adjust the human rate toward where Waymo drives; the 2.5 × 10^−21 figure still matches the June 2026 data; the "only says the human rate doesn't fit" caveat holds.
-- **No longer accurate or imprecise:** "a car that drives city streets" (Waymo now drives riders on freeways in five metros); "in snow" as something the hub adjusts for (it doesn't); "match the roads" understates what the location adjustment actually does.
+- **Imprecise or unstable:**
+  - "In snow" reads as an adjustment the hub doesn't make.
+  - "Match the roads" understates what the location adjustment actually does.
+  - "A car that drives city streets" happens to describe today's service while freeways are paused. But Waymo has carried riders on freeways in five metros and is trying to resume, so it is a fact that can flip at any time.
 
 ## 1. Are Waymo freeway rides public, where, and since when?
 
-| Area | Status | Date | Primary source |
-|---|---|---|---|
-| SF Bay Area, Phoenix, Los Angeles | Public riders, gradual rollout | 2025-11-12 | Waymo blog, "Taking riders further, safely with freeways": https://waymo.com/blog/2025/11/taking-riders-further-safely-with-freeways/ |
-| Miami | Highway trips introduced, opt in through the app | 2026-04-15 | Waymo blog, "Florida's New Way to Ride": https://waymo.com/blog/2026/04/floridas-new-way-to-ride/ |
-| Austin (via Uber) | Freeways on "select trips", gradual | ~2026-09-23 (news) | No Waymo post found. CBS Austin, 2026-09-23: https://cbsaustin.com/news/local/story/waymo-begins-offering-driverless-freeway-rides-in-austin ; Spectrum News, 2026-09-24: https://spectrumlocalnews.com/tx/south-texas-el-paso/news/2026/09/24/waymo-expands-fully-autonomous-freeways-rides-in-austin |
-| Dallas | Fully autonomous freeway **testing**, not rides yet | 2026-08-04 | Waymo short: https://waymo.com/blog/shorts/dallas-open-to-all/ ("we'll soon begin fully autonomous testing on Dallas freeways") |
-| Atlanta | Named as a future freeway market in Nov 2025. No launch announcement found as of 2026-12-12 | — | Nov 2025 blog above |
+### Status as of 2026-12-13: paused in every market
 
-Details:
+- **Waymo Help Center, "Freeway routes"** (https://support.google.com/waymo/answer/16580405, linked from https://waymo.com/faq/): "Freeway routes are currently paused. While we work to resume these routes, pay attention to your dropoff time before requesting a ride." The page also still says "Freeway access is currently limited, so not all riders can take freeway trips yet." It gives no date and no timeline for resuming.
+- **California DMV order (news only).** I found no press release on the DMV newsroom (https://www.dmv.ca.gov/portal/news-and-media/). Its latest AV release found is from 2026-04-28, about new regulations. The details below agree across outlets:
+  - The order was issued 2026-11-11 and made public 2026-11-17.
+  - It bars Waymo from operating or testing driverless vehicles on California freeways.
+  - It calls Waymo's driverless freeway operations an "imminent hazard to public safety".
+  - It cites two incidents: three Waymo cars entering an active construction closure on US-101 near Burlingame (2026-11-05), and a Waymo trying to pass a CHP traffic break on I-280 in San Francisco (2026-11-06).
+  - It notes similar incidents on 2026-05-18, despite an earlier restriction and corrective actions.
+  - It stays in place "until Waymo demonstrates it has taken effective corrective actions."
+  - Sources: TechCrunch, 2026-11-17 (https://techcrunch.com/2026/11/17/waymo-suspends-freeway-rides-nationwide-after-california-dmv-order/); SF Standard, 2026-11-17 (https://sfstandard.com/2026/11/17/california-dmv-bans-waymo-from-freeways/); AP via KOMO, 2026-11-18 (https://komonews.com/news/nation-world/waymo-suspends-driverless-freeway-rides-after-california-safety-order).
+- **Waymo statement (to TechCrunch):** "we have also temporarily restricted freeway operations across our other operating markets to evaluate our performance."
+  - Waymo says it is working with the DMV and other state officials "to resume freeway operations". It gave no timeline.
+  - Surface-street service continues.
+  - Waymo is still testing on freeways with trained specialists behind the wheel (AP via KOMO).
+  - The markets paused were the SF Bay Area, Los Angeles, Phoenix, Miami and Austin (AP via KOMO).
+- I found no report of freeway rides resuming between 2026-11-17 and 2026-12-13.
 
-- **Nov 2025 post:** freeway access goes to "a growing number of public riders", with more added over time and an in-app sign-up for early access. It cites "millions of miles logged on freeways" with employees and guests. It also announced curbside service at San Jose airport (SJC) and said freeways would come to "Austin, Atlanta, and beyond". Corroborated by NBC News (https://www.nbcnews.com/tech/innovation/waymo-says-self-driving-taxis-will-drive-customers-freeways-rcna242426) and TechCrunch (https://techcrunch.com/2025/11/12/waymo-robotaxis-are-now-giving-rides-on-freeways-in-these-3-cities), both 2025-11-12.
-- **2026-01-29 SFO post** (https://waymo.com/blog/2026/01/waymo-rides-at-sfo/): airport rides to SFO and SJC benefit from "our recently offered freeway access".
-- **2026-04-15 Miami post:** "we're also beginning to introduce highway travel to our Miami service … You'll be joining our riders across Phoenix, San Francisco, and Los Angeles, where the Waymo Driver already provides safe, efficient highway trips every day."
-- **Austin, news only:** fully autonomous freeway testing began in February 2026. Riders booking through Uber "may now be routed onto freeways on select trips". CBS Austin also reports Waymo has "more than 1 million fully autonomous freeway miles with riders" across its freeway markets.
-- **Waymo FAQ** (https://waymo.com/faq/): "We're gradually rolling out freeway access to riders." Not every ride or rider gets freeways. The Nov 2025 post says freeway routes are used when they are meaningfully faster.
+### Earlier history
+
+| Date | Event | Source |
+|---|---|---|
+| 2025-11-12 | Public freeway rides begin (gradual rollout) in the SF Bay Area, Phoenix and LA | Waymo blog: https://waymo.com/blog/2025/11/taking-riders-further-safely-with-freeways/ |
+| 2026-01-29 | SFO and SJC airport rides use "our recently offered freeway access" | Waymo blog: https://waymo.com/blog/2026/01/waymo-rides-at-sfo/ |
+| 2026-04-15 | Miami highway trips introduced, opt in through the app | Waymo blog: https://waymo.com/blog/2026/04/floridas-new-way-to-ride/ |
+| ~2026-05-19 | Freeway rides paused in SF, LA, Phoenix and Miami over construction-zone handling. Waymo: "expect to resume these routes soon" | News: TechCrunch, 2026-05-21 (https://techcrunch.com/2026/05/21/waymo-halts-freeway-rides-after-robotaxis-struggle-in-construction-zones/); ABC7, 2026-05-22 (https://abc7news.com/post/waymo-pauses-freeway-rides-robotaxis-san-francisco-la-phoenix-miami-improve-response-construction-zones/19150225/). The 05-19 start date comes from later reports. The DMV later referred to a restriction after the 05-18 incidents. |
+| 2026-07-29 | Gradual return starts in Phoenix, announced in a Waymo post on X. LA and the Bay Area follow "in the coming days". Waymo cited software updates for freeway construction zones | News: TechCrunch, 2026-07-29 (https://techcrunch.com/2026/07/29/waymo-robotaxis-are-starting-to-return-to-freeways/); KJZZ, 2026-07-30 (https://www.kjzz.org/business/2026-07-30/after-a-2-month-pause-for-updates-waymos-gradually-return-to-phoenix-freeways). I didn't verify the X post itself. |
+| 2026-08-04 | Dallas: fully autonomous freeway **testing** to begin soon, not rides | Waymo short: https://waymo.com/blog/shorts/dallas-open-to-all/ |
+| ~2026-09-23 | Austin (via Uber): freeways on "select trips", gradual. No Waymo post found | News only: CBS Austin, 2026-09-23 (https://cbsaustin.com/news/local/story/waymo-begins-offering-driverless-freeway-rides-in-austin); Spectrum News, 2026-09-24 (https://spectrumlocalnews.com/tx/south-texas-el-paso/news/2026/09/24/waymo-expands-fully-autonomous-freeways-rides-in-austin) |
+| 2026-11-11 / 11-17 | California DMV order; Waymo pauses freeway rides in every market | See above |
+| Atlanta | Named as a future freeway market in Nov 2025. No launch announcement found | Nov 2025 blog |
+
+Notes:
+
+- **Nov 2025 post:** freeway access goes to "a growing number of public riders", with more added over time and an in-app sign-up for early access. It cites "millions of miles logged on freeways" with employees and guests, and announced curbside service at SJC. Corroborated by NBC News (https://www.nbcnews.com/tech/innovation/waymo-says-self-driving-taxis-will-drive-customers-freeways-rcna242426), 2025-11-12.
+- **Austin, news only:** CBS Austin reports fully autonomous freeway testing in Austin from February 2026, and "more than 1 million fully autonomous freeway miles with riders" across Waymo's freeway markets as of September 2026.
 
 ## 2. Do the hub's crash rates include freeway miles?
 
@@ -83,7 +115,7 @@ All quotes are from the hub's methodology and FAQ (https://waymo.com/safety/impa
 |---|---|---|
 | "Human drivers on highways … aren't a fair comparison" | Accurate in spirit | The benchmark excludes freeway crashes and VMT. |
 | "… and in snow" | Misleading as written | Nothing adjusts for snow. Snow is absent from both datasets because Waymo's cities lack appreciable snowfall, and the human data come from those same counties. |
-| "for a car that drives city streets" | Out of date | Waymo gives public freeway rides in the SF Bay Area, Phoenix and LA (since 2025-11-12), Miami (2026-04-15) and Austin (~2026-09, news). The hub's *comparison* is still surface-streets-only. |
+| "for a car that drives city streets" | True for now, but unstable | Waymo carried public riders on freeways in five metros between 2025-11-12 and ~2026-11-17. Freeway rides have been paused in every market since then (Help Center: "currently paused"), and Waymo is working to resume them. The hub's *comparison* is surface-streets-only either way. |
 | "the Waymo hub adjusts the human rate to match the roads Waymo drives" | Partly accurate, understated | Road type is a filter (no freeways, passenger vehicles only). The main adjustment is location: Waymo's counties, reweighted by S2 cell to where Waymo drives. "Roads" could suggest road type only. |
 | "a tiny chance like 2.5 × 10^−21" | Accurate (June 2026 data) | Reproduced from CSV3: Poi(57.876), P(X ≤ 3) = 2.49 × 10^−21. |
 | "only says the human rate doesn't fit Waymo's count" | Accurate | This is a statistical caveat that doesn't depend on any of the facts above. |
@@ -94,13 +126,15 @@ Wording is the human's decision. Based on the sources above, a rewrite should no
 
 - the human benchmark is adjusted for weather or snow;
 - it is adjusted for time of day;
-- Waymo drives only city or surface streets;
-- all Waymo riders, or all rides, get freeway trips;
+- Waymo has never driven riders on freeways, or that it cannot (it did in five metros until the November 2026 pause);
+- Waymo currently gives public freeway rides (paused in every market as of 2026-12-13), or that it will resume on a particular date (neither Waymo nor the DMV has given one);
+- all Waymo riders, or all rides, got freeway trips while freeway rides were offered;
+- the freeway pause changes the hub's comparison or the 2.5 × 10^−21 figure (it doesn't: the comparison was surface-only and the data end in June 2026);
 - the hub's crash rates include freeway driving;
 - Waymo offers freeway rides in Atlanta or Dallas (testing only in Dallas; no announcement found for Atlanta);
 - the hub *states* that its mileage excludes freeway miles. The methodology paper says so, but the hub page and data dictionary don't spell it out for the current release.
 
-## Sources (all accessed 2026-12-12)
+## Sources (accessed 2026-12-12 unless marked)
 
 - Waymo Safety Impact hub: https://waymo.com/safety/impact/
 - Hub release notes (2026-10-02): https://storage.googleapis.com/waymo-uploads/files/documents/safety/safety-impact-data/Waymo_Safety_Impact_Data_Hub_Release_Notes_20261002.pdf
@@ -114,3 +148,6 @@ Wording is the human's decision. Based on the sources above, a rewrite should no
 - Waymo short, 2026-08-04: https://waymo.com/blog/shorts/dallas-open-to-all/
 - Waymo FAQ: https://waymo.com/faq/
 - News corroboration: NBC News and TechCrunch (2025-11-12), CBS Austin (2026-09-23), Spectrum News (2026-09-24), linked above
+- Added 2026-12-13: Waymo Help Center, "Freeway routes": https://support.google.com/waymo/answer/16580405
+- Added 2026-12-13: California DMV newsroom (no release found on the freeway order): https://www.dmv.ca.gov/portal/news-and-media/
+- Added 2026-12-13, news: TechCrunch, 2026-05-21, 2026-07-29 and 2026-11-17; ABC7, 2026-05-22; KJZZ, 2026-07-30; SF Standard, 2026-11-17; AP via KOMO, 2026-11-18. All linked in section 1.

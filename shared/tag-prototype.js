@@ -4,7 +4,7 @@
  *   now  today's placement (shared/guide.js placeTag)
  *   A    above the control, follows it: flips to "here ▼" near the right edge, drops below if the row above is busy;
  *        if every spot covers another control, it shrinks to C's badge
- *   B    beside the control on the same row ("◀ here" / "here ▶"), else A's spots, else C's badge
+ *   B    beside the control on the same row ("◄ here" / "here ►"; not ◀ ▶, which can turn into emoji and load a font late), else A's spots, else C's badge
  *   C    no floating tag: a small "here" badge sits on the control's own top edge
  * Variants A–C only switch on when the lab is narrower than 600px, so desktop and tablet keep today's tag.
  * The bar shows, for the tag on screen: does its arrow sit over its control, and which other control it covers (% of that control's area).
@@ -40,7 +40,15 @@
   function setLook(tag, text, cls) {
     if (tag.textContent !== text) tag.textContent = text;
     tag.className = 'g-tag' + (cls ? ' ' + cls : '');
-    tag.style.left = '0px'; // measure at full width: near the lab's right edge the old spot squeezes it
+  }
+  // Measure a look on an invisible copy at the lab's left edge, so the live tag never changes while we measure.
+  function size(lab, tag, text, cls) {
+    var m = lab.querySelector('.proto-measure');
+    if (!m) { m = tag.cloneNode(); m.hidden = false; m.style.cssText = 'visibility:hidden;left:0;top:0;animation:none'; lab.appendChild(m); }
+    m.textContent = text;
+    m.className = 'g-tag proto-measure' + (cls ? ' ' + cls : '');
+    var r = m.getBoundingClientRect();
+    return { w: r.width, h: r.height };
   }
   function put(lab, tag, x, y) { // x, y relative to the lab's border box, like guide.js
     tag.style.left = (x - lab.clientLeft) + 'px';
@@ -52,8 +60,7 @@
     var L = lab.getBoundingClientRect(), nb = neighbours(lab, tag, el), best = null;
     for (var k = 0; k < cands.length; k++) {
       var c = cands[k];
-      setLook(tag, c.text, c.cls);
-      var T = tag.getBoundingClientRect(), w = T.width, h = T.height;
+      var T = size(lab, tag, c.text, c.cls), w = T.w, h = T.h;
       var x = c.x(w, h), y = c.y(w, h);
       if (x < GAP || x + w > L.width - GAP || y < 2) continue;
       var box = { left: L.left + x - (c.bobX || 0), right: L.left + x + w + (c.bobX || 0), top: L.top + y - Math.max(0, c.bobY || 0), bottom: L.top + y + h + Math.max(0, -(c.bobY || 0)) };
@@ -70,9 +77,9 @@
   // The badge sits astride the control's top-left edge: 4px on the control, the rest inside the amber ring.
   function badge(lab, tag, el) {
     var L = lab.getBoundingClientRect(), A = el.getBoundingClientRect();
+    var T = size(lab, tag, 'here', 'badge');
     setLook(tag, 'here', 'badge');
-    var T = tag.getBoundingClientRect();
-    put(lab, tag, A.left - L.left + 4, A.top - L.top - T.height + 4);
+    put(lab, tag, A.left - L.left + 4, A.top - L.top - T.h + 4);
     return true;
   }
   function aboveBelow(A, L) {
@@ -87,8 +94,8 @@
   function beside(A, L) {
     var ax = A.left - L.left, ay = A.top - L.top, mid = function (w, h) { return ay + (A.height - h) / 2; };
     return [
-      { text: '◀ here', cls: 'side', x: function () { return ax + A.width + GAP + 3; }, y: mid, bobX: BOB },
-      { text: 'here ▶', cls: 'side', x: function (w) { return ax - GAP - 3 - w; }, y: mid, bobX: BOB },
+      { text: '◄ here', cls: 'side', x: function () { return ax + A.width + GAP + 3; }, y: mid, bobX: BOB },
+      { text: 'here ►', cls: 'side', x: function (w) { return ax - GAP - 3 - w; }, y: mid, bobX: BOB },
     ];
   }
 
@@ -165,14 +172,15 @@
   }
 
   window.PAI_TAG_PROTO = { place: place };
-  // A tag anchored by its right edge needs its real width, which can settle a frame late (the ▶ glyph's
-  // fallback font): place again whenever the tag's size changes.
-  var sizes = new WeakMap();
+  // The tag's width can settle a few frames after it is placed (seen on Week 4 Boat step 2), which would push a
+  // right-anchored tag onto its control: place again whenever the live tag's width changes.
+  var widths = new WeakMap();
   var watch = window.ResizeObserver && new ResizeObserver(function (es) {
     es.forEach(function (e) {
       var w = Math.round(e.contentRect.width);
-      if (sizes.get(e.target) !== w) { sizes.set(e.target, w); window.dispatchEvent(new Event('resize')); }
+      if (widths.get(e.target) !== w) { widths.set(e.target, w); window.dispatchEvent(new Event('resize')); }
     });
   });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar();
 })();

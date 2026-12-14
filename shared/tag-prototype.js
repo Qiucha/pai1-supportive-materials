@@ -1,21 +1,24 @@
 /* PROTOTYPE, throw away. Question for issue #117: how should the "▼ here" tag sit on a phone so it points at
  * its control and never hides a neighbouring control?
- * Open any lesson with ?variant=now|A|B|C, or switch with the bar at the top (or the ← → keys).
+ * Open any lesson with ?variant=now|C|C2|C3|C4|A|B, or switch with the bar at the top (or the ← → keys).
  *   now  today's placement (shared/guide.js placeTag)
  *   A    above the control, follows it: flips to "here ▼" near the right edge, drops below if the row above is busy;
  *        if every spot covers another control, it shrinks to C's badge
  *   B    beside the control on the same row ("◄ here" / "here ►"; not ◀ ▶, which can turn into emoji and load a font late), else A's spots, else C's badge
  *   C    no floating tag: a small "here" badge sits on the control's own top edge
- * Variants A–C only switch on when the lab is narrower than 600px, so desktop and tablet keep today's tag.
+ *   C2   C, bigger: "▼ here" in a larger badge that pulses in place (no movement, so it never swings over a neighbour)
+ *   C3   C's badge, and the control itself is filled with a light amber tint and a thicker ring
+ *   C4   C's badge, and the lab's other controls fade while the guide waits for this one
+ * Variants A–C4 only switch on when the lab is narrower than 600px, so desktop and tablet keep today's tag.
  * The bar shows, for the tag on screen: does its arrow sit over its control, and which other control it covers (% of that control's area).
  */
 (function () {
   'use strict';
   var NARROW = 600, GAP = 6, BOB = 6;
-  var names = { now: 'Today', A: 'Above or below', B: 'Beside', C: 'Badge on the control' };
+  var names = { now: 'Today', C: 'Badge on the control', C2: 'Bigger pulsing badge', C3: 'Badge + filled control', C4: 'Badge + other controls fade', A: 'Above or below', B: 'Beside' };
   var keys = Object.keys(names);
   var cur = new URLSearchParams(location.search).get('variant');
-  if (!names[cur]) cur = 'A';
+  if (!names[cur]) cur = 'C';
   var labs = [], replacing = false;
   var CONTROLS = 'button, input:not([type=hidden]), select, label, [role=radio], [role=tab], a[href], [tabindex="0"]';
 
@@ -75,11 +78,13 @@
   }
 
   // The badge sits astride the control's top-left edge: 4px on the control, the rest inside the amber ring.
-  function badge(lab, tag, el) {
+  function badge(lab, tag, el, big) {
     var L = lab.getBoundingClientRect(), A = el.getBoundingClientRect();
-    var T = size(lab, tag, 'here', 'badge');
-    setLook(tag, 'here', 'badge');
-    put(lab, tag, A.left - L.left + 4, A.top - L.top - T.h + 4);
+    var text = big ? '▼ here' : 'here', cls = big ? 'badge big' : 'badge';
+    var T = size(lab, tag, text, cls);
+    setLook(tag, text, cls);
+    // The big badge reaches 6px onto the control, so it sticks out above about as far as the ring does.
+    put(lab, tag, A.left - L.left + 4, A.top - L.top - T.h + (big ? 6 : 4));
     return true;
   }
   function aboveBelow(A, L) {
@@ -102,11 +107,14 @@
   function place(lab, tag, el) {
     if (labs.indexOf(lab) < 0) { labs.push(lab); if (watch) watch.observe(tag); }
     var L = lab.getBoundingClientRect(), A = el.getBoundingClientRect();
-    var handled = false;
-    if (cur !== 'now' && L.width < NARROW) {
+    var handled = false, narrow = cur !== 'now' && L.width < NARROW;
+    lab.classList.toggle('proto-fill', narrow && cur === 'C3');
+    lab.classList.toggle('proto-dim', narrow && cur === 'C4');
+    if (narrow) {
       if (cur === 'A') handled = choose(lab, tag, el, aboveBelow(A, L));
       if (cur === 'B') handled = choose(lab, tag, el, beside(A, L).concat(aboveBelow(A, L)));
-      if (cur === 'C') handled = badge(lab, tag, el);
+      if (cur === 'C' || cur === 'C3' || cur === 'C4') handled = badge(lab, tag, el);
+      if (cur === 'C2') handled = badge(lab, tag, el, true);
     }
     if (!handled) setLook(tag, '▼ here', '');
     // The lab may still reflow after a click (readouts change width): place once more on the next frame.
@@ -145,6 +153,11 @@
       'body{padding-top:62px}' +
       '.lab .g-tag.up{animation-name:proto-bob-up}.lab .g-tag.side{animation-name:proto-bob-x}' +
       '.lab .g-tag.badge{animation:none;font-size:.62rem;padding:0 .3rem;line-height:1.25;border-radius:.6rem;box-shadow:0 1px 3px rgba(0,0,0,.35)}' +
+      '.lab .g-tag.badge.big{font-size:.78rem;padding:.05rem .4rem;line-height:1.2;border-radius:.4rem;transform-origin:0 100%;animation:proto-pulse 1.4s ease-in-out infinite;box-shadow:0 2px 6px rgba(0,0,0,.4)}' +
+      '@keyframes proto-pulse{50%{transform:scale(1.1)}}' +
+      '.lab.guided.proto-fill .act{background:color-mix(in srgb,var(--chart-4) 22%,var(--card)) !important;outline-width:4px}' +
+      '.lab.guided.proto-dim :is(button,select,input,label,[role=tab],[role=radio],a[href]):not(.act):not(.act *):not(:has(.act)):not(.guide-strip *){opacity:.4;transition:opacity .2s}' +
+      '@media (prefers-reduced-motion: reduce){.lab .g-tag.badge.big{animation:none !important}}' +
       '@keyframes proto-bob-up{50%{transform:translateY(6px)}}@keyframes proto-bob-x{50%{transform:translateX(6px)}}';
     document.head.appendChild(css);
     var b = document.createElement('div');

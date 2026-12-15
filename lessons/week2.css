@@ -48,7 +48,7 @@
 #fit .mean-predicted .num { color: var(--chart-3); }
 #rate-model { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.35; }
 #rate-model .h { display: block; margin-block-end: .1rem; font-weight: 650; }
-#rate-model .row { display: block; min-block-size: 1.5em; white-space: nowrap; overflow: hidden; }
+#rate-model .row { display: block; min-block-size: 1.5em; white-space: nowrap; overflow-x: auto; overflow-y: hidden; } /* a long formula under large text scrolls instead of being cut off */
 #rate-model .info, #rate-legend .info, #rate-gap .info { margin-inline-start: .3rem; vertical-align: middle; }
 #rate-legend { margin: 0; padding: .4rem .6rem; font-size: .82rem; line-height: 1.5; }
 #rate-sizes { margin: 0; font-size: .8rem; color: var(--muted); block-size: 2.7em; line-height: 1.35; } /* fixed 2 lines */

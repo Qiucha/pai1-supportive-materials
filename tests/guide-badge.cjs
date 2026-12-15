@@ -19,10 +19,15 @@ function measure(labId) {
   const tag = lab.querySelector('.g-tag');
   const el = lab.querySelector('.act');
   const controls = 'button, input:not([type=hidden]), select, label, [role=radio], [role=tab], a[href], [tabindex="0"]';
-  const faded = [...lab.querySelectorAll(controls)].filter(c => c.getClientRects().length && getComputedStyle(c).opacity === '0.4');
+  const faded = [...lab.querySelectorAll(controls)].filter(c => c.getClientRects().length && !c.closest('.guide-strip') &&
+    [0.4, 0.4 / 0.88].some(f => Math.abs(+getComputedStyle(c).opacity - f) < 0.001)); // the badge fade, or its .piece.dim-compensated value
+  // What the eye sees: the control's opacity times every ancestor's up to the lab (a .piece.dim is 0.88).
+  const seen = c => { let o = 1; for (let e = c; e && e !== lab.parentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
   const base = { step: (lab.querySelector('.g-count') || {}).textContent || '', badgeMode: lab.classList.contains('g-badge-mode'), faded: faded.length,
     // A control inside a faded control (a radio in its label) must not fade again: each fades once, to 0.4.
-    doubled: faded.filter(c => faded.some(o => o !== c && o.contains(c))).map(c => c.id || c.tagName.toLowerCase()) };
+    doubled: faded.filter(c => faded.some(o => o !== c && o.contains(c))).map(c => c.id || c.tagName.toLowerCase()),
+    // Each faded control must look exactly 0.4, also inside a mildly dimmed piece.
+    notPoint4: faded.filter(c => Math.abs(seen(c) - 0.4) > 0.005).map(c => (c.id || c.tagName.toLowerCase()) + '=' + seen(c).toFixed(3)) };
   if (tag.hidden || !el) return { ...base, tag: false };
   const L = lab.getBoundingClientRect(), A = el.getBoundingClientRect(), T = tag.getBoundingClientRect();
   const name = c => c.id || c.getAttribute('data-chip') || c.getAttribute('aria-label') || (c.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) || c.tagName.toLowerCase();
@@ -90,6 +95,7 @@ function measure(labId) {
           }
           assert.ok(m.faded > 0, where + ': other controls fade');
           assert.deepEqual(m.doubled, [], where + ': controls faded twice');
+          assert.deepEqual(m.notPoint4, [], where + ': faded controls must look exactly 0.4');
         } else {
           assert.equal(!m.badge && !m.badgeMode && m.text === '▼ here', true, where + ': "▼ here" tag');
           assert.equal(m.above, true, where + ': tag above its control');

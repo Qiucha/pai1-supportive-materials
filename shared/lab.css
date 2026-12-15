@@ -177,8 +177,9 @@
   animation: none;
 }
 .lab.guided.g-badge-mode :is(button, select, input, label, [role=tab], [role=radio], a[href]) { transition: opacity .2s, filter .2s; }
+/* Each control fades once: one already inside a faded control (a radio in its label) keeps its own opacity. */
 @media (forced-colors: none) {
-  .lab.guided.g-badge-mode :is(button, select, input, label, [role=tab], [role=radio], a[href]):not(.act, .act *, :has(.act), .guide-strip *) { opacity: .4; }
+  .lab.guided.g-badge-mode :is(button, select, input, label, [role=tab], [role=radio], a[href]):not(.act, .act *, :has(.act), .guide-strip *):not(:is(button, select, input, label, [role=tab], [role=radio], a[href]):not(.act, .act *, :has(.act), .guide-strip *) *) { opacity: .4; }
 }
 @keyframes lab-bob { 50% { transform: translateY(-6px); } }
 @keyframes lab-ring {

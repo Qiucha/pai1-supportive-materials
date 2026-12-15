@@ -81,7 +81,9 @@ const noWebGL = () => {
   // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
   const tagOn = id => lab.evaluate((l, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
     const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = l.querySelector('#' + id).getBoundingClientRect();
-    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+    // Under 600px it is a small "here" badge astride the control's top-left edge instead (#117).
+    const badge = l.getBoundingClientRect().width < 600;
+    done(!t.hidden && t.classList.contains('badge') === badge && r.left >= b.left && r.left < b.right && (badge ? r.top < b.top && r.bottom > b.top : r.bottom <= b.top + 1));
   }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
 

@@ -106,10 +106,24 @@
       var pieces = lab.querySelectorAll('.act');
       for (var k = 0; k < pieces.length; k++) pieces[k].classList.remove('act');
       var el = id && document.getElementById(id);
-      if (!el) { tag.hidden = true; return; }
+      if (!el) { lab.classList.remove('g-badge-mode'); tag.hidden = true; return; }
       el.classList.add('act');
       tag.hidden = false;
-      var L = lab.getBoundingClientRect(), A = el.getBoundingClientRect(), T = tag.getBoundingClientRect();
+      var L = lab.getBoundingClientRect(), A = el.getBoundingClientRect(), badge = L.width < 600;
+      // A narrow lab has no room for the floating tag: a small "here" badge sits on the control's own
+      // top-left edge instead, and the lab's other controls fade while the guide waits on this one.
+      lab.classList.toggle('g-badge-mode', badge);
+      tag.classList.toggle('badge', badge);
+      var words = badge ? 'here' : '▼ here';
+      if (tag.textContent !== words) tag.textContent = words;
+      if (badge) {
+        // Anchor at the control's corner; CSS lifts the badge so 4px of it rest on the control. Never measure
+        // the badge itself: its size can read wrong for a frame after a step change.
+        tag.style.left = (A.left - L.left - lab.clientLeft) + 'px';
+        tag.style.top = (A.top - L.top - lab.clientTop) + 'px';
+        return;
+      }
+      var T = tag.getBoundingClientRect();
       var left = Math.max(6, Math.min(A.left - L.left + 10, L.width - T.width - 6));
       tag.style.left = left + 'px';
       tag.style.top = Math.max(4, A.top - L.top - T.height - 6) + 'px';
@@ -202,7 +216,7 @@
     function finish() {
       var lastDone = i === n - 1 && done[n - 1];
       i = -1;
-      lab.classList.remove('guided');
+      lab.classList.remove('guided', 'g-badge-mode');
       var pieces = lab.querySelectorAll('.piece');
       for (var k = 0; k < pieces.length; k++) pieces[k].classList.remove('dim', 'spot', 'act');
       var acts = lab.querySelectorAll('.act');

@@ -24,7 +24,9 @@ const url = (dir, week) => pathToFileURL(path.join(dir, `lessons/week${week}.htm
   // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
   const tagOn = (l, id) => l.evaluate((e, id) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
     const t = e.querySelector('.g-tag'), r = t.getBoundingClientRect(), b = e.querySelector('#' + id).getBoundingClientRect();
-    done(!t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+    // Under 600px it is a small "here" badge astride the control's top-left edge instead (#117).
+    const badge = e.getBoundingClientRect().width < 600;
+    done(!t.hidden && t.classList.contains('badge') === badge && r.left >= b.left && r.left < b.right && (badge ? r.top < b.top && r.bottom > b.top : r.bottom <= b.top + 1));
   }))), id);
   const snapshot = name => page.screenshot({ path: path.join(output, name + '.png'), animations: 'disabled' });
   async function fit() {

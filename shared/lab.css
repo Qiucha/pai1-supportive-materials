@@ -166,13 +166,30 @@
   border-radius: .4rem; box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
   animation: lab-bob .9s ease-in-out infinite;
 }
+/* Narrow lab (under 600px, set by guide.js): a small "here" badge astride the control's top-left edge, 4px on it,
+ * so it never slides onto a neighbour. It doesn't bob. The lab's other controls fade while the guide waits;
+ * they stay clickable, and the guide strip's own buttons and chips keep full strength. */
+.lab .g-tag.badge {
+  padding: 0 .3rem;
+  font-size: .62rem; line-height: 1.25;
+  border-radius: .6rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  transform: translate(4px, calc(-100% + 4px));
+  animation: none;
+}
+.lab.guided.g-badge-mode :is(button, select, input, label, [role=tab], [role=radio], a[href]) { transition: opacity .2s, filter .2s; }
+/* Each control fades once: one already inside a faded control (a radio in its label) keeps its own opacity. */
+@media (forced-colors: none) {
+  .lab.guided.g-badge-mode :is(button, select, input, label, [role=tab], [role=radio], a[href]):not(.act, .act *, :has(.act), .guide-strip *):not(:is(button, select, input, label, [role=tab], [role=radio], a[href]):not(.act, .act *, :has(.act), .guide-strip *) *) { opacity: var(--g-fade, .4); }
+  /* Inside a mildly dimmed piece (.88 above), fade less so the control still looks exactly 0.4. */
+  .lab.guided.g-badge-mode .piece.dim * { --g-fade: calc(.4 / .88); }
+}
 @keyframes lab-bob { 50% { transform: translateY(-6px); } }
 @keyframes lab-ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-4) 60%, transparent); }
   100% { box-shadow: 0 0 0 14px transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lab.guided .piece { transition: none; }
+  .lab.guided .piece, .lab.guided.g-badge-mode :is(button, select, input, label, [role=tab], [role=radio], a[href]) { transition: none; }
   .lab .g-tag, .lab.guided .act { animation: none !important; }
   .lab.guided .act { box-shadow: 0 0 0 6px color-mix(in srgb, var(--chart-4) 35%, transparent); }
 }

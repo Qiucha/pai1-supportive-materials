@@ -25,10 +25,12 @@ const root = path.resolve(__dirname, '..');
       const next = () => lab.locator('[data-a=next]').click();
       const setRate = v => page.locator('#rate').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
       // The ring is on this control, and the tag sits just above it, starting over it.
+      // Under 600px it is a small "here" badge astride the control's top-left edge instead (#117).
       // Wait two frames first: reduced motion still gives the tag a 0.01ms move.
       const tagOn = target => lab.evaluate((l, target) => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
         const t = l.querySelector('.g-tag'), r = t.getBoundingClientRect(), el = l.querySelector('#' + target), b = el.getBoundingClientRect();
-        done(el.classList.contains('act') && !t.hidden && r.left >= b.left && r.left < b.right && r.bottom <= b.top + 1);
+        const badge = l.getBoundingClientRect().width < 600;
+        done(el.classList.contains('act') && !t.hidden && t.classList.contains('badge') === badge && r.left >= b.left && r.left < b.right && (badge ? r.top < b.top && r.bottom > b.top : r.bottom <= b.top + 1));
       }))), target);
       const expectTag = async target => assert.equal(await tagOn(target), true, `${width}px ${id}: tag on #${target} for "${await text()}"`);
 

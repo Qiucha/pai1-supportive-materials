@@ -47,7 +47,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
     await page.setViewportSize({ width, height: 650 });
     await page.goto(url('index.html'));
     const note = page.locator('.hub-intro p.muted');
-    assert.equal(await note.innerText(), 'The labs work best on a laptop or desktop screen. On a phone or other narrow screen, each lab stacks into one column that you scroll.');
+    assert.equal(await note.innerText(), 'The labs work best on a laptop or desktop screen. On a phone or other narrow screen, each lab stacks into one column that you scroll. If you need larger text, use a laptop, desktop or tablet and zoom in with your browser. On a phone, large text can push parts of a lab past the edge of the screen.');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}px`);
   }
   assert.deepEqual(errors, []);

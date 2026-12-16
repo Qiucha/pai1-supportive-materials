@@ -26,6 +26,10 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   const answer = page.locator('#grid-why');
   assert.equal(await answer.evaluate(e => e.inert && e.classList.contains('is-hidden') && e.getAttribute('aria-hidden') === 'true'), true);
   assert.match(await page.locator('.think-q').innerText(), /Why climb step by step instead of checking every spot\?/);
+  // Every think-first question is bold (#131).
+  const thinkWeights = await page.locator('.think-q').evaluateAll(els => els.map(e => getComputedStyle(e).fontWeight));
+  assert.ok(thinkWeights.length > 0, 'Week 3 has a think-first question');
+  assert.deepEqual(thinkWeights, thinkWeights.map(() => '600'), 'every think-first question is bold');
   await page.locator('.think-reveal').focus();
   await page.keyboard.press('Enter');
   assert.equal(await answer.evaluate(e => !e.inert && !e.classList.contains('is-hidden') && !e.hasAttribute('aria-hidden')), true);

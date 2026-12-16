@@ -19,6 +19,10 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.equal(await answer.getAttribute('aria-hidden'), 'true', 'the sampling answer starts hidden');
   assert.equal(await answer.evaluate(e => e.inert && e.classList.contains('is-hidden')), true);
   assert.match(await page.locator('.think-q').innerText(), /Would you ever design a language model to choose a less likely token\?/);
+  // Every think-first question is bold (#131).
+  const thinkWeights = await page.locator('.think-q').evaluateAll(els => els.map(e => getComputedStyle(e).fontWeight));
+  assert.ok(thinkWeights.length > 0, 'Week 1 has a think-first question');
+  assert.deepEqual(thinkWeights, thinkWeights.map(() => '600'), 'every think-first question is bold');
   await page.locator('.think-reveal').focus();
   await page.keyboard.press('Enter');
   assert.equal(await answer.getAttribute('aria-hidden'), null, 'Reveal shows the answer');

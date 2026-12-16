@@ -36,7 +36,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   // Reading: corrected Week 4 bridge + training bridge sentence, picks up Week 4's "bend".
   const reading = await page.locator('section.model').innerText();
   assert.match(reading, /In Week 4 a person rated each boat's two features, mast and cabin, from 0 to 1, and we set the weights and bias by hand\./);
-  assert.match(reading, /We didn't set these weights by hand\. A computer found them with Week 4's climb, using thousands of labelled digits\./);
+  assert.match(reading, /We didn't set these weights by hand\. A computer found them with Week 4's climb, using thousands of labeled digits\./);
   assert.match(reading, /That's the bend Week 4 promised\./);
 
   // Check 1: intro, Choose one chips, Score number line + live h3 slider.

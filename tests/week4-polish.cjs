@@ -88,7 +88,8 @@ const url = file => pathToFileURL(path.join(root, file)).href;
       `${width}px: the answer starts blurred`);
     assert.equal(await outer.locator('.think-q').evaluate(e => getComputedStyle(e).fontWeight), '600', `${width}px: the question is bold`);
     const button = outer.locator('.think-reveal[aria-controls="test-why"]');
-    await button.click();
+    // Keyboard on the wide screen, a tap on the phone.
+    if (width === 1440) { await button.focus(); await p.keyboard.press('Enter'); } else await button.click();
     assert.equal(await answer.evaluate(e => !e.inert && !e.classList.contains('is-hidden') && !e.hasAttribute('aria-hidden')), true,
       `${width}px: the answer is revealed`);
     assert.equal(await button.isVisible(), false, `${width}px: the button hides`);

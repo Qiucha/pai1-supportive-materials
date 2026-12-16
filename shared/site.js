@@ -175,6 +175,7 @@
     ['.table-scroll, #rates', 'Table, scrolls sideways']
   ];
   var scrollFrame = 0;
+  var scrollSettle = 0;
 
   // Returns true if any box gained or lost its tab stop.
   function refreshScrollBoxes() {
@@ -203,12 +204,17 @@
 
   // WebKit can report a box as overflowing for a few frames after a resize while
   // its content settles, without the box itself resizing again (mini council on #126).
-  // So after any change, look once more a little later, until nothing changes.
+  // So check on the next frame, and once more 500ms after things go quiet, even if
+  // the first check changed nothing (#138). If that later check changes something, look again.
   function queueScrollBoxes() {
+    clearTimeout(scrollSettle);
+    scrollSettle = setTimeout(function () {
+      if (refreshScrollBoxes()) queueScrollBoxes();
+    }, 500);
     if (!scrollFrame) {
       scrollFrame = requestAnimationFrame(function () {
         scrollFrame = 0;
-        if (refreshScrollBoxes()) setTimeout(queueScrollBoxes, 500);
+        refreshScrollBoxes();
       });
     }
   }

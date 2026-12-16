@@ -43,11 +43,21 @@ const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-s
   assert.deepEqual(await mean.evaluate(e => [e.getAttribute('tabindex'), e.getAttribute('role'), e.getAttribute('aria-label')]),
     ['0', 'group', 'Formula, scrolls sideways']);
   await tabIntoAndScroll(week2, mean, '320px week2 #model-mean');
-  // Widening the page so the row fits takes the tab stop away.
+  // While the row has focus, widening the page keeps its tab stop, so focus isn't lost.
   await week2.setViewportSize({ width: 1440, height: 800 });
+  await week2.waitForTimeout(300);
+  assert.equal(await mean.evaluate(e => e === document.activeElement && e.getAttribute('tabindex')), '0', '1440px week2: focused #model-mean keeps focus');
+  // Once focus moves on, the row fits, so it loses the tab stop.
+  await mean.evaluate(e => e.blur());
   await week2.waitForTimeout(300);
   assert.deepEqual(await mean.evaluate(e => [e.getAttribute('tabindex'), e.getAttribute('role'), e.getAttribute('aria-label')]),
     [null, null, null], '1440px week2: #model-mean has no tab stop');
+  // A box that overflows by just 1px still gets a tab stop: WebKit won't Tab to it otherwise.
+  await week2.setViewportSize({ width: 320, height: 800 });
+  await week2.waitForTimeout(300);
+  await mean.evaluate(e => { e.style.inlineSize = (e.scrollWidth - 1) + 'px'; });
+  await week2.waitForTimeout(300);
+  assert.deepEqual(await mean.evaluate(e => [e.scrollWidth - e.clientWidth, e.getAttribute('tabindex')]), [1, '0'], '1px overflow: #model-mean has a tab stop');
   await week2.context().close();
 
   // Week 4 at 320px: the boat table, once opened, overflows and scrolls with the keyboard.

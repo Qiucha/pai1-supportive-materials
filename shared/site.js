@@ -180,11 +180,11 @@
     scrollBoxes.forEach(function (pair) {
       document.querySelectorAll(pair[0]).forEach(function (box) {
         var x = getComputedStyle(box).overflowX;
-        if ((x === 'auto' || x === 'scroll') && box.scrollWidth > box.clientWidth + 1) {
+        if ((x === 'auto' || x === 'scroll') && box.scrollWidth > box.clientWidth) {
           box.setAttribute('tabindex', '0');
           box.setAttribute('role', 'group');
           box.setAttribute('aria-label', pair[1]);
-        } else if (box.getAttribute('aria-label') === pair[1]) {
+        } else if (box.getAttribute('aria-label') === pair[1] && box !== document.activeElement) {
           box.removeAttribute('tabindex');
           box.removeAttribute('role');
           box.removeAttribute('aria-label');
@@ -213,11 +213,10 @@
     window.addEventListener('resize', queueScrollBoxes);
     window.addEventListener('load', queueScrollBoxes);
     document.addEventListener('toggle', queueScrollBoxes, true);
+    document.addEventListener('focusout', queueScrollBoxes);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueScrollBoxes);
     refreshScrollBoxes();
   }
-
-  window.PAI.refreshScrollBoxes = refreshScrollBoxes;
 
   function boot() {
     initControls();

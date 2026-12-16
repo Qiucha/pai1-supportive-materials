@@ -176,34 +176,46 @@
   ];
   var scrollFrame = 0;
 
+  // Returns true if any box gained or lost its tab stop.
   function refreshScrollBoxes() {
+    var changed = false;
     scrollBoxes.forEach(function (pair) {
       document.querySelectorAll(pair[0]).forEach(function (box) {
         var x = getComputedStyle(box).overflowX;
+        var marked = box.getAttribute('aria-label') === pair[1];
         if ((x === 'auto' || x === 'scroll') && box.scrollWidth > box.clientWidth) {
-          box.setAttribute('tabindex', '0');
-          box.setAttribute('role', 'group');
-          box.setAttribute('aria-label', pair[1]);
-        } else if (box.getAttribute('aria-label') === pair[1] && box !== document.activeElement) {
+          if (!marked) {
+            box.setAttribute('tabindex', '0');
+            box.setAttribute('role', 'group');
+            box.setAttribute('aria-label', pair[1]);
+            changed = true;
+          }
+        } else if (marked && box !== document.activeElement) {
           box.removeAttribute('tabindex');
           box.removeAttribute('role');
           box.removeAttribute('aria-label');
+          changed = true;
         }
       });
     });
+    return changed;
   }
 
+  // WebKit can report a box as overflowing for a few frames after a resize while
+  // its content settles, without the box itself resizing again (mini council on #126).
+  // So after any change, look once more a little later, until nothing changes.
   function queueScrollBoxes() {
     if (!scrollFrame) {
       scrollFrame = requestAnimationFrame(function () {
         scrollFrame = 0;
-        refreshScrollBoxes();
+        if (refreshScrollBoxes()) setTimeout(queueScrollBoxes, 500);
       });
     }
   }
 
   function watchScrollBoxes() {
     var boxes = document.querySelectorAll(scrollBoxes.map(function (pair) { return pair[0]; }).join(', '));
+    if (!boxes.length) return;
     var resize = window.ResizeObserver && new ResizeObserver(queueScrollBoxes);
     var mutate = window.MutationObserver && new MutationObserver(queueScrollBoxes);
     boxes.forEach(function (box) {
@@ -215,7 +227,7 @@
     document.addEventListener('toggle', queueScrollBoxes, true);
     document.addEventListener('focusout', queueScrollBoxes);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueScrollBoxes);
-    refreshScrollBoxes();
+    queueScrollBoxes();
   }
 
   function boot() {

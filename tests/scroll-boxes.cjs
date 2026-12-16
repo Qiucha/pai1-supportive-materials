@@ -1,0 +1,79 @@
+/* Run with Node and Playwright installed (or PLAYWRIGHT_MODULE pointing to it).
+ * Checks that sideways-scrolling boxes get a tab stop in WebKit only while they overflow (#126):
+ * Tab reaches them, the arrow keys scroll them, they show a focus ring, and boxes that fit stay out of the Tab order.
+ */
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { webkit } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = path.resolve(__dirname, '..');
+const url = name => pathToFileURL(path.join(root, 'lessons', name)).href;
+const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-scroll';
+
+(async () => {
+  const browser = await webkit.launch({ headless: true });
+  const errors = [];
+  const open = async (width, name) => {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(name + ': ' + error.message));
+    await page.goto(url(name));
+    await page.waitForTimeout(300);
+    return page;
+  };
+  // Focus a throwaway spot just before the box, press Tab, and check the box gets focus, a ring, and scrolls with ArrowRight.
+  const tabIntoAndScroll = async (page, box, label) => {
+    await box.scrollIntoViewIfNeeded();
+    await box.evaluate(e => { const s = document.createElement('span'); s.tabIndex = -1; s.className = 'test-before'; e.before(s); s.focus(); });
+    await page.keyboard.press('Tab');
+    assert.equal(await box.evaluate(e => e === document.activeElement), true, `${label}: Tab reaches the box`);
+    const ring = await box.evaluate(e => { const s = getComputedStyle(e); return [s.outlineStyle, parseFloat(s.outlineWidth)]; });
+    assert.notEqual(ring[0], 'none', `${label}: focus ring shows`);
+    assert.ok(ring[1] > 0, `${label}: focus ring has width`);
+    const before = await box.evaluate(e => e.scrollLeft);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(300);
+    assert.ok(await box.evaluate(e => e.scrollLeft) > before, `${label}: ArrowRight scrolls the box`);
+  };
+
+  // Week 2 at 320px: the model's mean row is wider than its box.
+  const week2 = await open(320, 'week2.html');
+  const mean = week2.locator('#model-mean');
+  assert.ok(await mean.evaluate(e => e.scrollWidth > e.clientWidth + 1), '320px week2: #model-mean overflows');
+  assert.deepEqual(await mean.evaluate(e => [e.getAttribute('tabindex'), e.getAttribute('role'), e.getAttribute('aria-label')]),
+    ['0', 'group', 'Formula, scrolls sideways']);
+  await tabIntoAndScroll(week2, mean, '320px week2 #model-mean');
+  // Widening the page so the row fits takes the tab stop away.
+  await week2.setViewportSize({ width: 1440, height: 800 });
+  await week2.waitForTimeout(300);
+  assert.deepEqual(await mean.evaluate(e => [e.getAttribute('tabindex'), e.getAttribute('role'), e.getAttribute('aria-label')]),
+    [null, null, null], '1440px week2: #model-mean has no tab stop');
+  await week2.context().close();
+
+  // Week 4 at 320px: the boat table, once opened, overflows and scrolls with the keyboard.
+  const week4 = await open(320, 'week4.html');
+  await week4.locator('.boat-table summary').click();
+  await week4.waitForTimeout(300);
+  const table = week4.locator('.boat-table .table-scroll');
+  assert.ok(await table.evaluate(e => e.scrollWidth > e.clientWidth + 1), '320px week4: boat table overflows');
+  assert.equal(await table.getAttribute('aria-label'), 'Table, scrolls sideways');
+  await tabIntoAndScroll(week4, table, '320px week4 boat table');
+  await week4.context().close();
+
+  // At 1440px nothing overflows, so no box gains a tab stop on any lesson.
+  for (let week = 1; week <= 6; week++) {
+    const page = await open(1440, `week${week}.html`);
+    const marked = await page.evaluate(sel => [...document.querySelectorAll(sel)]
+      .filter(e => e.hasAttribute('tabindex') || e.hasAttribute('role') || e.hasAttribute('aria-label'))
+      .map(e => e.id || e.className), boxes);
+    assert.deepEqual(marked, [], `1440px week${week}: no scroll box has a tab stop`);
+    await page.context().close();
+  }
+
+  await browser.close();
+  assert.deepEqual(errors, []);
+  console.log('scroll-boxes: ok');
+})().catch(error => {
+  console.error(error);
+  process.exit(1);
+});

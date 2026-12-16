@@ -11,7 +11,7 @@
 .credit { font-size: .84rem; }
 /* Think-first question (same rules as Weeks 1, 3 and 4). */
 .think-first { margin-block: .5rem; }
-.model .think-q, .reading-prose .think-q { font-weight: 600; }
+.think-first .think-q { font-weight: 600; }
 .think-reveal { margin-block-start: .5rem; }
 .think-a { margin-block-start: .6rem; transition: filter .3s; }
 .think-a.is-hidden { filter: blur(6px); user-select: none; }

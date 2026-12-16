@@ -167,9 +167,61 @@
   window.PAI.renderMath = renderMath;
   window.PAI.onAppearanceChange = onAppearanceChange;
 
+  // Safari only lets Tab reach a sideways-scrolling box that has tabindex (#126),
+  // so give one to each box that overflows right now, and take it away when it fits.
+  var scrollBoxes = [
+    ['.formula, #rate-model .row', 'Formula, scrolls sideways'],
+    ['.foundations-scroll', 'Foundations list, scrolls sideways'],
+    ['.table-scroll, #rates', 'Table, scrolls sideways']
+  ];
+  var scrollFrame = 0;
+
+  function refreshScrollBoxes() {
+    scrollBoxes.forEach(function (pair) {
+      document.querySelectorAll(pair[0]).forEach(function (box) {
+        var x = getComputedStyle(box).overflowX;
+        if ((x === 'auto' || x === 'scroll') && box.scrollWidth > box.clientWidth) {
+          box.setAttribute('tabindex', '0');
+          box.setAttribute('role', 'group');
+          box.setAttribute('aria-label', pair[1]);
+        } else if (box.getAttribute('aria-label') === pair[1] && box !== document.activeElement) {
+          box.removeAttribute('tabindex');
+          box.removeAttribute('role');
+          box.removeAttribute('aria-label');
+        }
+      });
+    });
+  }
+
+  function queueScrollBoxes() {
+    if (!scrollFrame) {
+      scrollFrame = requestAnimationFrame(function () {
+        scrollFrame = 0;
+        refreshScrollBoxes();
+      });
+    }
+  }
+
+  function watchScrollBoxes() {
+    var boxes = document.querySelectorAll(scrollBoxes.map(function (pair) { return pair[0]; }).join(', '));
+    var resize = window.ResizeObserver && new ResizeObserver(queueScrollBoxes);
+    var mutate = window.MutationObserver && new MutationObserver(queueScrollBoxes);
+    boxes.forEach(function (box) {
+      if (resize) resize.observe(box);
+      if (mutate) mutate.observe(box, { childList: true, subtree: true, characterData: true });
+    });
+    window.addEventListener('resize', queueScrollBoxes);
+    window.addEventListener('load', queueScrollBoxes);
+    document.addEventListener('toggle', queueScrollBoxes, true);
+    document.addEventListener('focusout', queueScrollBoxes);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueScrollBoxes);
+    refreshScrollBoxes();
+  }
+
   function boot() {
     initControls();
     renderMath(document.body);
+    watchScrollBoxes();
   }
 
   if (document.readyState === 'loading') {

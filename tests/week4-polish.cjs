@@ -1,7 +1,7 @@
 /* Run with Node and Playwright installed (or PLAYWRIGHT_MODULE pointing to it).
  * Checks the Week 4 polish text (PR 2, ticket #67, fixes from #65): the fixed terms, the blurred question,
  * the section after the lab, the checks' generated text, the bias sketch, Going deeper, and Week 3's last line.
- * Also checks Going deeper's test-boats reveal opens and stays inside its disclosure on phones and wide screens.
+ * Also checks Going deeper's blurred test-boats question reveals and stays inside its disclosure on phones and wide screens.
  */
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -27,10 +27,11 @@ const url = file => pathToFileURL(path.join(root, file)).href;
 
   // The push question starts blurred and reveals by keyboard.
   const answer = page.locator('#push-why');
-  assert.equal(await page.locator('.think-first').count(), 1);
+  assert.equal(await page.locator('.model .think-first').count(), 1);
   assert.equal(await answer.evaluate(e => e.inert && e.classList.contains('is-hidden') && e.getAttribute('aria-hidden') === 'true'), true);
-  assert.match(await page.locator('.think-q').innerText(), /Which push wins\?/);
-  await page.locator('.think-reveal').focus();
+  assert.match(await page.locator('.model .think-q').innerText(), /Which push wins\?/);
+  assert.equal(await page.locator('.model .think-q').evaluate(e => getComputedStyle(e).fontWeight), '600', 'the push question is bold');
+  await page.locator('.model .think-reveal').focus();
   await page.keyboard.press('Enter');
   assert.equal(await answer.evaluate(e => !e.inert && !e.classList.contains('is-hidden') && !e.hasAttribute('aria-hidden')), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'push-why');
@@ -74,29 +75,34 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   assert.doesNotMatch(text, /parameters|class probability|linear score|log-odds|score offset|scoring|clues?\b|input features?|\binputs?\b|\bthe Interactive|threshold|decision rule|cabin sailboat|sensitivity|recall|specificity|precision|training set|test set|held-out|\bsplit|generaliz|validation|weight decay|non-positive|geometric mean|strictly|finite/i);
   assert.equal(text.match(/decision boundary/g).length, 2, 'named once above the lab and once in the checks');
 
-  // Going deeper's test-boats reveal: closed until asked, then two paragraphs that stay inside the disclosure.
+  // Going deeper's test-boats question: blurred until asked, then two paragraphs that stay inside the disclosure.
   for (const width of [390, 1440]) {
     const p = await browser.newPage({ viewport: { width, height: 900 } });
     p.on('pageerror', error => errors.push(error.message));
     await p.goto(url('lessons/week4.html'));
     const outer = p.locator('.deeper > details.disclosure');
-    const reveal = outer.locator('#test-reveal');
-    assert.equal(await reveal.count(), 1, `${width}px: one test-boats reveal inside Going deeper`);
+    const answer = outer.locator('#test-why');
+    assert.equal(await answer.count(), 1, `${width}px: one test-boats answer inside Going deeper`);
     await outer.locator(':scope > summary').click();
-    assert.equal(await reveal.evaluate(d => d.open), false, `${width}px: the reveal starts closed`);
-    assert.equal(await reveal.locator('p').first().isVisible(), false);
-    await reveal.locator('summary').click();
-    const paras = reveal.locator('.disclosure-body > p');
+    assert.equal(await answer.evaluate(e => e.inert && e.classList.contains('is-hidden') && e.getAttribute('aria-hidden') === 'true'), true,
+      `${width}px: the answer starts blurred`);
+    assert.equal(await outer.locator('.think-q').evaluate(e => getComputedStyle(e).fontWeight), '600', `${width}px: the question is bold`);
+    const button = outer.locator('.think-reveal[aria-controls="test-why"]');
+    await button.click();
+    assert.equal(await answer.evaluate(e => !e.inert && !e.classList.contains('is-hidden') && !e.hasAttribute('aria-hidden')), true,
+      `${width}px: the answer is revealed`);
+    assert.equal(await button.isVisible(), false, `${width}px: the button hides`);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'test-why');
+    const paras = answer.locator(':scope > p');
     assert.equal(await paras.count(), 2);
-    assert.ok(await paras.nth(0).isVisible() && await paras.nth(1).isVisible(), `${width}px: both paragraphs show`);
     assert.match(await paras.nth(0).innerText(), /training boats/);
     assert.match(await paras.nth(1).innerText(), /overfitting/);
-    const spill = await reveal.evaluate(d => {
+    const spill = await answer.evaluate(d => {
       const box = d.closest('.disclosure-body').getBoundingClientRect();
       return [d, ...d.querySelectorAll('*')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > box.right + 0.5)
         .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : ''));
     });
-    assert.deepEqual(spill, [], `${width}px: the reveal spills past its disclosure`);
+    assert.deepEqual(spill, [], `${width}px: the answer spills past its disclosure`);
     await p.close();
   }
 

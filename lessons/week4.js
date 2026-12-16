@@ -203,11 +203,13 @@
 
   // ---------- KaTeX in the lab, the blurred question, and the checks ----------
   document.querySelectorAll('#boat .tx').forEach(function (s) { if (window.katex) window.katex.render(s.dataset.tex, s, { throwOnError: false }); });
-  document.querySelector('.think-reveal').onclick = function (e) {
-    var answer = el('push-why');
-    answer.classList.remove('is-hidden'); answer.removeAttribute('aria-hidden'); answer.inert = false;
-    e.currentTarget.setAttribute('aria-expanded', 'true'); e.currentTarget.hidden = true; answer.focus();
-  };
+  document.querySelectorAll('.think-reveal').forEach(function (btn) {
+    btn.onclick = function () {
+      var answer = el(btn.getAttribute('aria-controls'));
+      answer.classList.remove('is-hidden'); answer.removeAttribute('aria-hidden'); answer.inert = false;
+      btn.setAttribute('aria-expanded', 'true'); btn.hidden = true; answer.focus();
+    };
+  });
   function buildReveals() {
     el('weight-reveal').innerHTML = [1, 0].map(function (i) {
       var b = boats[i];

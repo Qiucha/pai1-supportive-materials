@@ -232,17 +232,17 @@
         <div class="disclosure-body">
           <svg class="diagram" viewBox="0 0 480 270" role="img" aria-labelledby="training-title training-desc">
             <title id="training-title">Training and attacking change different things</title>
-            <desc id="training-desc">Training keeps labelled digits fixed and changes the weights and biases to raise log p. Attacking keeps the weights and biases fixed and changes pixels to lower log p.</desc>
+            <desc id="training-desc">Training keeps labeled digits fixed and changes the weights and biases to raise log p. Attacking keeps the weights and biases fixed and changes pixels to lower log p.</desc>
             <rect x="15" y="15" width="450" height="110" rx="8"/>
             <text x="30" y="42">Training</text>
-            <text x="30" y="70">Keep labelled digits fixed.</text>
+            <text x="30" y="70">Keep labeled digits fixed.</text>
             <text x="30" y="98">Change weights and biases to raise log p.</text>
             <rect x="15" y="145" width="450" height="110" rx="8"/>
             <text x="30" y="172">Attacking</text>
             <text x="30" y="200">Keep weights and biases fixed.</text>
             <text x="30" y="228">Change pixels to lower log p.</text>
           </svg>
-          <p>Training and attacking use the same number, $\log p$ (the log-likelihood of the right label), and the same gradient. Training keeps the labelled digits fixed and changes the weights and biases to push $\log p$ up. Attacking keeps the weights and biases fixed and changes the pixels to push $\log p$ down.</p>
+          <p>Training and attacking use the same number, $\log p$ (the log-likelihood of the right label), and the same gradient. Training keeps the labeled digits fixed and changes the weights and biases to push $\log p$ up. Attacking keeps the weights and biases fixed and changes the pixels to push $\log p$ down.</p>
           <p>In Stage 2, Follow the gradient makes one forward pass and one backward pass. Why is one backward pass enough for all 784 pixels? The forward pass computes each neuron's activation and stores it. The backward pass walks back through the same connections once, applying the chain rule at each layer, so it costs about as much as one forward pass — not 784 of them.</p>
           <p>Adding ink raises a pixel's rating from 0 to 1, so we pick a dark pixel whose gradient is negative. Removing ink lowers a pixel's rating from 1 to 0, so we pick an ink pixel whose gradient is positive.</p>
           <p>If pixels could take any brightness between 0 and 1, all three ways would still work. Try every pixel would need a choice of how much to brighten each pixel. Wake a neuron would still use h3's weights to pick which pixels to brighten, keeping every pixel between 0 and 1.</p>

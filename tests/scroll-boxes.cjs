@@ -68,6 +68,18 @@ const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-s
   await tabIntoAndScroll(week4, table, '320px week4 boat table');
   await week4.context().close();
 
+  // Week 3 at 320px, while the guide spotlights #rates: focus must look different from the spotlight alone (#137).
+  const week3 = await open(320, 'week3.html');
+  const rates = week3.locator('#rates');
+  await rates.evaluate(e => { e.closest('.lab').classList.add('guided'); e.classList.add('spot'); });
+  await week3.waitForTimeout(300);
+  assert.ok(await rates.evaluate(e => e.scrollWidth > e.clientWidth + 1), '320px week3: #rates overflows');
+  const outline = () => rates.evaluate(e => { const s = getComputedStyle(e); return [s.outlineStyle, s.outlineWidth, s.outlineOffset].join(' '); });
+  const spotOnly = await outline();
+  await tabIntoAndScroll(week3, rates, '320px week3 #rates (spotlit)');
+  assert.notEqual(await outline(), spotOnly, '320px week3: focused spotlit #rates has a different outline from the spotlight');
+  await week3.context().close();
+
   // Week 5 with every <details> open, desktop -> phone -> desktop: after each resize settles,
   // a box has a tab stop exactly when it overflows (WebKit's overflow settles a few frames late).
   const week5 = await open(1440, 'week5.html');

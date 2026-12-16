@@ -10,7 +10,7 @@ textarea { display: block; width: 100%; margin-block: .5rem; padding: .6rem; bac
 .prompt { margin: .6rem 0; padding-inline-start: .8rem; border-inline-start: 2px solid var(--accent); }
 /* Think-first question and Choose-one chips (same rules as Week 5). */
 .think-first { margin-block: .5rem; }
-.think-q { font-weight: 600; }
+.think-first .think-q { font-weight: 600; }
 .think-reveal { margin-block-start: .5rem; }
 .think-a { margin-block-start: .6rem; transition: filter .3s; }
 .think-a.is-hidden { filter: blur(6px); user-select: none; }

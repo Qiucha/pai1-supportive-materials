@@ -29,6 +29,10 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   // Hook: one noun, plain numbers, chips, then a blurred answer that introduces "baseline" (#89 10).
   const hook = await text('.hook');
   assert.doesNotMatch(hook, /57\.876|kilometers|exposure|vehicles/);
+  // Every think-first question is bold (#131).
+  const thinkWeights = await page.locator('.think-q').evaluateAll(els => els.map(e => getComputedStyle(e).fontWeight));
+  assert.ok(thinkWeights.length > 0, 'Week 6 has a think-first question');
+  assert.deepEqual(thinkWeights, thinkWeights.map(() => '600'), 'every think-first question is bold');
   const hookAns = page.locator('#hook-why');
   assert.equal(await hookAns.evaluate(e => e.inert && e.classList.contains('is-hidden') && e.getAttribute('aria-hidden') === 'true'), true);
   await page.locator('.hook [data-chip="hook"]', { hasText: "I can't tell yet" }).click();

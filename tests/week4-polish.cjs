@@ -71,7 +71,7 @@ const url = file => pathToFileURL(path.join(root, file)).href;
   await page.evaluate(() => document.querySelector('.foundations').remove());
   const text = await page.evaluate(() => document.querySelector('main').innerText + ' ' +
     [...document.querySelectorAll('main [aria-label]')].map(e => e.getAttribute('aria-label')).join(' '));
-  assert.doesNotMatch(text, /parameters|class probability|linear score|log-odds|score offset|scoring|clues?\b|input features?|\binputs?\b|\bthe Interactive|threshold|decision rule|cabin sailboat|sensitivity|recall|specificity|precision|training set|test set|non-positive|geometric mean|strictly|finite/i);
+  assert.doesNotMatch(text, /parameters|class probability|linear score|log-odds|score offset|scoring|clues?\b|input features?|\binputs?\b|\bthe Interactive|threshold|decision rule|cabin sailboat|sensitivity|recall|specificity|precision|training set|test set|held-out|\bsplit|generaliz|validation|weight decay|non-positive|geometric mean|strictly|finite/i);
   assert.equal(text.match(/decision boundary/g).length, 2, 'named once above the lab and once in the checks');
 
   // Going deeper's test-boats reveal: closed until asked, then two paragraphs that stay inside the disclosure.

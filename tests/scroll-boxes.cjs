@@ -98,7 +98,10 @@ const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-s
 
   // Week 5, desktop -> phone, with a tab stop already on every formula, so no check after the resize changes anything (#138).
   // WebKit reports the third formula as overflowing for a few frames, then it fits, so it must end with no tab stop.
+  // Let the load-time checks finish first, so they can't clear the preset before the resize.
   const week5b = await open(1440, 'week5.html');
+  await week5b.evaluate(() => document.fonts.ready);
+  await week5b.waitForTimeout(1000);
   await week5b.evaluate(() => document.querySelectorAll('.formula').forEach(e => {
     e.setAttribute('tabindex', '0'); e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Formula, scrolls sideways');
   }));

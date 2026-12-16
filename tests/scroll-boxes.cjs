@@ -52,10 +52,8 @@ const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-s
   await week2.waitForTimeout(300);
   assert.deepEqual(await mean.evaluate(e => [e.getAttribute('tabindex'), e.getAttribute('role'), e.getAttribute('aria-label')]),
     [null, null, null], '1440px week2: #model-mean has no tab stop');
-  // A box that overflows by just 1px still gets a tab stop: WebKit won't Tab to it otherwise.
-  await week2.setViewportSize({ width: 320, height: 800 });
-  await week2.waitForTimeout(300);
-  await mean.evaluate(e => { e.style.inlineSize = (e.scrollWidth - 1) + 'px'; });
+  // A box that overflows by just 1px gains a tab stop: WebKit won't Tab to it otherwise.
+  await mean.evaluate(e => { e.style.inlineSize = '0px'; const content = e.scrollWidth; e.style.inlineSize = (content - 1) + 'px'; });
   await week2.waitForTimeout(300);
   assert.deepEqual(await mean.evaluate(e => [e.scrollWidth - e.clientWidth, e.getAttribute('tabindex')]), [1, '0'], '1px overflow: #model-mean has a tab stop');
   await week2.context().close();
@@ -69,6 +67,22 @@ const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-s
   assert.equal(await table.getAttribute('aria-label'), 'Table, scrolls sideways');
   await tabIntoAndScroll(week4, table, '320px week4 boat table');
   await week4.context().close();
+
+  // Week 5 with every <details> open, desktop -> phone -> desktop: after each resize settles,
+  // a box has a tab stop exactly when it overflows (WebKit's overflow settles a few frames late).
+  const week5 = await open(1440, 'week5.html');
+  await week5.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+  await week5.evaluate(() => document.fonts.ready);
+  await week5.waitForTimeout(1000);
+  const stale = () => week5.evaluate(sel => [...document.querySelectorAll(sel)]
+    .filter(e => (e.getAttribute('tabindex') === '0') !== (e.scrollWidth > e.clientWidth))
+    .map(e => `${e.id || e.className} ${e.scrollWidth}/${e.clientWidth} tabindex=${e.getAttribute('tabindex')}`), boxes);
+  for (const width of [320, 1440]) {
+    await week5.setViewportSize({ width, height: 800 });
+    await week5.waitForTimeout(1500);
+    assert.deepEqual(await stale(), [], `${width}px week5 (details open): tab stops match overflow`);
+  }
+  await week5.context().close();
 
   // At 1440px nothing overflows, so no box gains a tab stop on any lesson.
   for (let week = 1; week <= 6; week++) {

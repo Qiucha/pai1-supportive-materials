@@ -96,6 +96,21 @@ const boxes = '.formula, .foundations-scroll, #rate-model .row, #rates, .table-s
   }
   await week5.context().close();
 
+  // Week 5, desktop -> phone, with a tab stop already on every formula, so no check after the resize changes anything (#138).
+  // WebKit reports the third formula as overflowing for a few frames, then it fits, so it must end with no tab stop.
+  // Let the load-time checks finish first, so they can't clear the preset before the resize.
+  const week5b = await open(1440, 'week5.html');
+  await week5b.evaluate(() => document.fonts.ready);
+  await week5b.waitForTimeout(1000);
+  await week5b.evaluate(() => document.querySelectorAll('.formula').forEach(e => {
+    e.setAttribute('tabindex', '0'); e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Formula, scrolls sideways');
+  }));
+  await week5b.setViewportSize({ width: 320, height: 800 });
+  await week5b.waitForTimeout(1200);
+  assert.deepEqual(await week5b.locator('.formula').nth(2).evaluate(e => [e.scrollWidth > e.clientWidth, e.getAttribute('tabindex'), e.getAttribute('role'), e.getAttribute('aria-label')]),
+    [false, null, null, null], '320px week5: .formula[2] that fits has no tab stop after a resize');
+  await week5b.context().close();
+
   // At 1440px nothing overflows, so no box gains a tab stop on any lesson.
   for (let week = 1; week <= 6; week++) {
     const page = await open(1440, `week${week}.html`);

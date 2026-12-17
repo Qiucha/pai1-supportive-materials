@@ -24,6 +24,7 @@ const noWebGL = () => {
     const ctx = await browser.newContext({ viewport: { width, height: 650 }, reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
     if (opts.noWebGL) await ctx.addInitScript(noWebGL);
     const page = await ctx.newPage();
+    if (opts.clock) await page.clock.install();
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(pageUrl);
@@ -313,33 +314,35 @@ const noWebGL = () => {
   await ctx.close();
 
   // ---------- Animated Run and Stop ----------
-  ({ ctx, page, lab } = await open(1366, { motion: true }));
+  ({ ctx, page, lab } = await open(1366, { motion: true, clock: true }));
   await lab.locator('[data-a=skip]').click();
   for (const t of ['b', 'c']) await lab.locator('#tower-' + t).click();
+  // Pause the clock before Run so the 30 ms step interval cannot race the "Climbing…" read (#140).
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
   await lab.locator('#run').click();
   assert.equal(await text('#stop-line'), 'Climbing…');
   assert.equal(await lab.locator('#step').isDisabled(), true);
   await lab.locator('#stop').click();
   assert.equal(await text('#stop-line'), 'You stopped the climb.');
+  await page.clock.resume();
   await lab.locator('#run').click();
   await page.waitForFunction(() => !Week3.state().running, null, { timeout: 5000 });
   assert.equal((await state(page)).reason, 'flat');
   await ctx.close();
 
-  // ---------- Step 3's setup only counts a Step at α = 5 from an untouched start (normal timers) ----------
-  ({ ctx, page, lab } = await open(1366, { motion: true }));
+  // ---------- Step 3's setup only counts a Step at α = 5 from an untouched start (animated Run) ----------
+  ({ ctx, page, lab } = await open(1366, { motion: true, clock: true }));
   const guideText = () => lab.locator('.g-text').innerText();
   const chipsShown = async () => !(await lab.locator('.g-chips').isHidden());
-  // Press Run, then Stop as soon as the climber has made exactly one move.
-  const runOneMove = () => page.evaluate(() => new Promise(resolve => {
-    document.getElementById('run').click();
-    const id = setInterval(() => {
-      if (Week3.state().trail.length < 2) return;
-      clearInterval(id);
-      document.getElementById('stop').click();
-      resolve(Week3.state().trail.length);
-    }, 1);
-  }));
+  // Press Run, advance exactly one 30 ms tick, then Stop so load cannot sneak a second step in (#140).
+  const runOneMove = async () => {
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10000);
+    await lab.locator('#run').click();
+    await page.clock.runFor(30);
+    await lab.locator('#stop').click();
+    await page.clock.resume();
+    return (await state(page)).trail.length;
+  };
   await lab.locator('[data-a=next]').click(); await lab.locator('[data-a=next]').click();
   await lab.locator('#tower-b').click(); await lab.locator('#tower-c').click();
   // A Step at α = 5 elsewhere, then a Run at α = 4.5 from (−12, 0) stopped after one move.

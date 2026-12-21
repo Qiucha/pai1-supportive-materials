@@ -1,5 +1,9 @@
 # PAI1 supporting materials
 
+## Self-guided lessons
+
+[Open the self-guided lessons](https://qiucha.github.io/pai1-supportive-materials/): six weekly lessons with interactive labs, Week 1 Chance to Week 6 Breaking and auditing. The site is served from the [`self-guided`](https://github.com/Qiucha/pai1-supportive-materials/tree/self-guided) branch and runs in the browser with no install.
+
 ## Week 3: Maximum likelihood estimation
 
 [Cellphone localization demo](cellphone_localization_3d.html) — explore how reception measurements from three cell towers constrain a phone's position, and how gradient ascent searches for a maximum-likelihood estimate.

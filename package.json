@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "bash tests/run-all.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

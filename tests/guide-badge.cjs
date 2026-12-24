@@ -6,12 +6,27 @@
  * The walks follow research/phone-fixes-audit/tag-audit.cjs (branch research/phone-fixes-audit).
  */
 const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
 const url = n => pathToFileURL(path.join(root, `lessons/week${n}.html`)).href;
+const SIZES = [[390, 844], [360, 844], [320, 844], [1366, 650]];
 const MAX_COVER = 25; // % of a neighbouring control's area; today's tag covers up to 77% at 320px
+
+// Each width walks every lab, which takes about 30 s, so the widths run side by side, each in its own process.
+const only = Number(process.argv[2]);
+if (!only) {
+  const run = ([width]) => new Promise(done => spawn(process.execPath, [__filename, width], { stdio: 'inherit' }).on('exit', done));
+  Promise.all(SIZES.map(run)).then(codes => {
+    if (codes.some(code => code !== 0)) process.exit(1);
+    console.log('PASS: every guide step in Weeks 1–6 shows the "here" badge on its control under 600px (other controls fade), and the "▼ here" tag with no fade at 1366×650.');
+  });
+  return;
+}
+const sizes = SIZES.filter(([width]) => width === only);
+assert.equal(sizes.length, 1, `no such width: ${process.argv[2]}`);
 
 // In-page: the tag against its control, the share of each other control it covers, and which controls are faded.
 function measure(labId) {
@@ -56,7 +71,7 @@ function measure(labId) {
   const errors = [];
   const worst = {};
 
-  for (const [width, height] of [[390, 844], [360, 844], [320, 844], [1366, 650]]) {
+  for (const [width, height] of sizes) {
     const narrow = width < 600;
     worst[width] = { pct: 0, where: 'nothing' };
     async function open(week, labId) {
@@ -73,7 +88,15 @@ function measure(labId) {
       const check = async label => {
         await page.waitForTimeout(100);
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-        const m = await page.evaluate(measure, labId);
+        // On a busy machine the layout can still be moving: measure until two readings 100 ms apart agree.
+        let m = await page.evaluate(measure, labId);
+        for (let i = 0; i < 30; i++) {
+          await page.waitForTimeout(100);
+          const again = await page.evaluate(measure, labId);
+          const same = JSON.stringify(again) === JSON.stringify(m);
+          m = again;
+          if (same) break;
+        }
         const where = `${width}px ${labId} ${m.step} after ${label}` + (m.tag ? ` (#${m.target})` : '');
         if (!m.tag) {
           // A finished step waits on Next: no control is named, so nothing fades.
@@ -301,5 +324,4 @@ function measure(labId) {
   await browser.close();
   assert.deepEqual(errors, []);
   for (const w in worst) if (w < 600) console.log(`${w}px worst neighbour coverage: ${worst[w].pct}% (${worst[w].where})`);
-  console.log('PASS: every guide step in Weeks 1–6 shows the "here" badge on its control under 600px (other controls fade), and the "▼ here" tag with no fade at 1366×650.');
 })().catch(e => { console.error(e); process.exit(1); });

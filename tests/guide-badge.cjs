@@ -71,6 +71,16 @@ function measure(labId) {
   const errors = [];
   const worst = {};
 
+  // The guide ignores scrolls until a frame and 100 ms after load, so wait the same way before scrolling to the lab.
+  async function openGuide(page, week, labId) {
+    await page.goto(url(week));
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 100))));
+    const lab = page.locator('#' + labId);
+    await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
+    await page.waitForSelector(`#${labId}.guided`, { timeout: 3000 });
+    return lab;
+  }
+
   for (const [width, height] of sizes) {
     const narrow = width < 600;
     worst[width] = { pct: 0, where: 'nothing' };
@@ -78,25 +88,21 @@ function measure(labId) {
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       page.on('pageerror', e => errors.push(`${width} ${labId}: ${e.message}`));
-      await page.goto(url(week));
-      await page.waitForTimeout(200);
-      const lab = page.locator('#' + labId);
-      await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
-      await page.waitForTimeout(450);
-      assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true, `${width} ${labId}: guide opened`);
+      const lab = await openGuide(page, week, labId);
       const seen = new Set();
       const check = async label => {
         await page.waitForTimeout(100);
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
         // On a busy machine the layout can still be moving: measure until two readings 100 ms apart agree.
         let m = await page.evaluate(measure, labId);
-        for (let i = 0; i < 30; i++) {
+        let same = false;
+        for (let i = 0; i < 30 && !same; i++) {
           await page.waitForTimeout(100);
           const again = await page.evaluate(measure, labId);
-          const same = JSON.stringify(again) === JSON.stringify(m);
+          same = JSON.stringify(again) === JSON.stringify(m);
           m = again;
-          if (same) break;
         }
+        assert.ok(same, `${width}px ${labId} after ${label}: still moving after 3 s`);
         const where = `${width}px ${labId} ${m.step} after ${label}` + (m.tag ? ` (#${m.target})` : '');
         if (!m.tag) {
           // A finished step waits on Next: no control is named, so nothing fades.
@@ -305,11 +311,7 @@ function measure(labId) {
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', forcedColors: 'active' });
     const page = await ctx.newPage();
-    await page.goto(url(5));
-    await page.waitForTimeout(200);
-    const lab = page.locator('#attack');
-    await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(450);
+    const lab = await openGuide(page, 5, 'attack');
     await lab.locator('[data-a=next]').click();
     await lab.locator('[data-a=next]').click();
     await lab.locator('#tab-2').click();

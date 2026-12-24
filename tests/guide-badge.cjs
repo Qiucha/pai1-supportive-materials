@@ -6,12 +6,27 @@
  * The walks follow research/phone-fixes-audit/tag-audit.cjs (branch research/phone-fixes-audit).
  */
 const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
 const url = n => pathToFileURL(path.join(root, `lessons/week${n}.html`)).href;
+const SIZES = [[390, 844], [360, 844], [320, 844], [1366, 650]];
 const MAX_COVER = 25; // % of a neighbouring control's area; today's tag covers up to 77% at 320px
+
+// Each width walks every lab, which takes about 30 s, so the widths run side by side, each in its own process.
+const only = Number(process.argv[2]);
+if (!only) {
+  const run = ([width]) => new Promise(done => spawn(process.execPath, [__filename, width], { stdio: 'inherit' }).on('exit', done));
+  Promise.all(SIZES.map(run)).then(codes => {
+    if (codes.some(code => code !== 0)) process.exit(1);
+    console.log('PASS: every guide step in Weeks 1–6 shows the "here" badge on its control under 600px (other controls fade), and the "▼ here" tag with no fade at 1366×650.');
+  });
+  return;
+}
+const sizes = SIZES.filter(([width]) => width === only);
+assert.equal(sizes.length, 1, `no such width: ${process.argv[2]}`);
 
 // In-page: the tag against its control, the share of each other control it covers, and which controls are faded.
 function measure(labId) {
@@ -40,7 +55,7 @@ function measure(labId) {
   hits = hits.filter(h => !hits.some(o => o !== h && o.c.contains(h.c))); // a label around its radio counts once
   const strip = lab.querySelector('.guide-strip');
   return {
-    ...base, tag: true, target: el.id, text: tag.textContent, badge: tag.classList.contains('badge'),
+    ...base, tag: true, offset: [T.left - A.left, T.top - A.top], target: el.id, text: tag.textContent, badge: tag.classList.contains('badge'),
     inLab: T.left >= L.left && T.right <= L.right,
     startsOver: T.left >= A.left && T.left < A.right,
     astride: T.top < A.top && T.bottom > A.top,
@@ -56,24 +71,38 @@ function measure(labId) {
   const errors = [];
   const worst = {};
 
-  for (const [width, height] of [[390, 844], [360, 844], [320, 844], [1366, 650]]) {
+  // The guide ignores scrolls until a frame and 100 ms after load, so wait the same way before scrolling to the lab.
+  async function openGuide(page, week, labId) {
+    await page.goto(url(week));
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 100))));
+    const lab = page.locator('#' + labId);
+    await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
+    await page.waitForSelector(`#${labId}.guided`, { timeout: 3000 });
+    return lab;
+  }
+
+  for (const [width, height] of sizes) {
     const narrow = width < 600;
     worst[width] = { pct: 0, where: 'nothing' };
     async function open(week, labId) {
       const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       page.on('pageerror', e => errors.push(`${width} ${labId}: ${e.message}`));
-      await page.goto(url(week));
-      await page.waitForTimeout(200);
-      const lab = page.locator('#' + labId);
-      await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
-      await page.waitForTimeout(450);
-      assert.equal(await lab.evaluate(l => l.classList.contains('guided')), true, `${width} ${labId}: guide opened`);
+      const lab = await openGuide(page, week, labId);
       const seen = new Set();
       const check = async label => {
         await page.waitForTimeout(100);
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-        const m = await page.evaluate(measure, labId);
+        // On a busy machine the layout can still be moving: measure until two readings 100 ms apart agree.
+        let m = await page.evaluate(measure, labId);
+        let same = false;
+        for (let i = 0; i < 30 && !same; i++) {
+          await page.waitForTimeout(100);
+          const again = await page.evaluate(measure, labId);
+          same = JSON.stringify(again) === JSON.stringify(m);
+          m = again;
+        }
+        assert.ok(same, `${width}px ${labId} after ${label}: still moving after 3 s`);
         const where = `${width}px ${labId} ${m.step} after ${label}` + (m.tag ? ` (#${m.target})` : '');
         if (!m.tag) {
           // A finished step waits on Next: no control is named, so nothing fades.
@@ -279,14 +308,10 @@ function measure(labId) {
   }
 
   // ---------- Forced colours: the badge stays, nothing fades ----------
-  {
+  if (only === 390) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', forcedColors: 'active' });
     const page = await ctx.newPage();
-    await page.goto(url(5));
-    await page.waitForTimeout(200);
-    const lab = page.locator('#attack');
-    await lab.evaluate(l => l.scrollIntoView({ block: 'start' }));
-    await page.waitForTimeout(450);
+    const lab = await openGuide(page, 5, 'attack');
     await lab.locator('[data-a=next]').click();
     await lab.locator('[data-a=next]').click();
     await lab.locator('#tab-2').click();
@@ -301,5 +326,4 @@ function measure(labId) {
   await browser.close();
   assert.deepEqual(errors, []);
   for (const w in worst) if (w < 600) console.log(`${w}px worst neighbour coverage: ${worst[w].pct}% (${worst[w].where})`);
-  console.log('PASS: every guide step in Weeks 1–6 shows the "here" badge on its control under 600px (other controls fade), and the "▼ here" tag with no fade at 1366×650.');
 })().catch(e => { console.error(e); process.exit(1); });

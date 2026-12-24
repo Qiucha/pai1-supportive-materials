@@ -2,6 +2,7 @@
 # Run every tests/*.cjs: guide-badge first, because it opens four browsers itself, then the others four at a time.
 # Several tests depend on timing, so one that did not pass is run again alone, and that result counts.
 cd "$(dirname "$0")/.." || exit 1
+ls tests/guide-badge.cjs >/dev/null || exit 1
 out=$(mktemp -d) || exit 1
 export out
 trap 'rm -rf "$out"' EXIT

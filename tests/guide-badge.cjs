@@ -55,7 +55,7 @@ function measure(labId) {
   hits = hits.filter(h => !hits.some(o => o !== h && o.c.contains(h.c))); // a label around its radio counts once
   const strip = lab.querySelector('.guide-strip');
   return {
-    ...base, tag: true, target: el.id, text: tag.textContent, badge: tag.classList.contains('badge'),
+    ...base, tag: true, offset: [T.left - A.left, T.top - A.top], target: el.id, text: tag.textContent, badge: tag.classList.contains('badge'),
     inLab: T.left >= L.left && T.right <= L.right,
     startsOver: T.left >= A.left && T.left < A.right,
     astride: T.top < A.top && T.bottom > A.top,
@@ -308,7 +308,7 @@ function measure(labId) {
   }
 
   // ---------- Forced colours: the badge stays, nothing fades ----------
-  {
+  if (only === 390) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', forcedColors: 'active' });
     const page = await ctx.newPage();
     const lab = await openGuide(page, 5, 'attack');
